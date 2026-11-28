@@ -300,6 +300,30 @@ export async function resolveReport(id: string, hide: boolean): Promise<AdminRes
       .where(eq(schema.reports.id, id))
       .returning();
     const base: Record<string, unknown> = { entity: report?.entity, entityId: report?.entityId };
+    if (report?.entity === "adoption") {
+      const AP = schema.adoptionPosts;
+      const [before] = await tx
+        .select({ id: AP.id, status: AP.status })
+        .from(AP)
+        .where(eq(AP.id, report.entityId))
+        .limit(1);
+      if (!before) return base;
+      if (!hide) {
+        // Taken down by reports (docs/adr/0013) and found fine: back up, the count starts again.
+        if (before.status === "hidden")
+          await tx
+            .update(AP)
+            .set({ status: "available", endedAt: null, reportCount: 0 })
+            .where(eq(AP.id, before.id));
+        return base;
+      }
+      await tx.update(AP).set({ status: "hidden", endedAt: new Date() }).where(eq(AP.id, before.id));
+      // An automatic take-down was an open post: that is what a restore puts back.
+      return {
+        ...base,
+        copy: { id: before.id, status: before.status === "hidden" ? "available" : before.status },
+      };
+    }
     if (!report || !hide) return base;
     if (report.entity === "question") {
       const Q = schema.questions;
@@ -377,7 +401,18 @@ export async function restoreHidden(auditId: number): Promise<AdminResult> {
   if (again) return { ok: false, error: "adminui.restore.already" };
 
   let error: MessageKey | null = null;
-  if (hidden.entity === "question") {
+  if (hidden.entity === "adoption") {
+    const AP = schema.adoptionPosts;
+    const [back] = await db()
+      .update(AP)
+      .set({ status: hidden.copy.status, endedAt: hidden.copy.status === "available" ? null : new Date() })
+      .where(and(eq(AP.id, hidden.copy.id), eq(AP.status, "hidden")))
+      .returning({ id: AP.id });
+    if (!back) {
+      const [row] = await db().select({ id: AP.id }).from(AP).where(eq(AP.id, hidden.copy.id)).limit(1);
+      error = row ? "adminui.restore.taken" : "adminui.restore.gone";
+    }
+  } else if (hidden.entity === "question") {
     const Q = schema.questions;
     const [back] = await db()
       .update(Q)

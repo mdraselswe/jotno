@@ -33,7 +33,11 @@ const reviewCopy = z.object({
 
 const questionCopy = z.object({ id, status: z.enum(["open", "answered"]) });
 
+/** A hidden adoption post keeps its row; the copy is the status to put back. */
+const adoptionCopy = z.object({ id, status: z.enum(["available", "adopted", "closed"]) });
+
 const hiddenMeta = z.discriminatedUnion("entity", [
+  z.object({ entity: z.literal("adoption"), entityId: id, copy: adoptionCopy }),
   z.object({ entity: z.literal("answer"), entityId: id, copy: answerCopy }),
   z.object({ entity: z.literal("review"), entityId: id, copy: reviewCopy }),
   z.object({ entity: z.literal("question"), entityId: id, copy: questionCopy }),

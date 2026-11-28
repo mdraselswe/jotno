@@ -7,6 +7,7 @@ const features: FeaturesConfig = {
   installPrompt: { enabled: true, delaySeconds: 25, snoozeDays: 14 },
   offlineBanner: true,
   toaster: { enabled: true, position: "top-center" },
+  adoption: true,
 };
 
 export const featuresConfig = featuresSchema.parse(features);

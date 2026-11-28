@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { serverEnv } from "@/config/env";
+import { runAdoptionJobs } from "@/features/adoption/server";
 import { runAppointmentJobs } from "@/features/appointments/server";
 import { removeUnconfirmedAccounts } from "@/features/auth/server";
 import { runCallJobs, runConsultJobs } from "@/features/consults/server";
@@ -13,7 +14,8 @@ import { notifyLowStock } from "@/features/shop/server";
  * `Authorization: Bearer $CRON_SECRET`. Every job is idempotent, so a retry or
  * a double call is harmless.
  *   /api/cron/frequent  every 5 min: unpaid holds, chat refunds/closing, unanswered quick help, visit reminders
- *   /api/cron/daily     once a day: vaccine & deworming reminders, low stock, unconfirmed accounts
+ *   /api/cron/daily     once a day: vaccine & deworming reminders, low stock, unconfirmed accounts,
+ *                       adoption posts past 30 days, photos of ended adoption posts
  */
 const JOBS = {
   frequent: async () => ({
@@ -27,6 +29,7 @@ const JOBS = {
     health: await runHealthReminders(),
     stock: await notifyLowStock(),
     accounts: await removeUnconfirmedAccounts(),
+    adoption: await runAdoptionJobs(),
   }),
 } as const;
 

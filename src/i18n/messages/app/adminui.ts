@@ -279,8 +279,12 @@ export const adminui = pack(
     "adminui.report.question": "Question",
     "adminui.report.answer": "Answer",
     "adminui.report.review": "Review",
+    "adminui.report.adoption": "Adoption post",
+    "adminui.report.hideAdoption":
+      "The post is hidden from everyone and nobody can see the contact number. Dismissing a report instead puts a post taken down by reports back up. You can show it again from the audit log.",
     "adminui.report.consultComplaints": "Consult complaints",
-    "adminui.report.emptyBody": "When someone flags a question, an answer or a review, it shows up here.",
+    "adminui.report.emptyBody":
+      "When someone flags a question, an answer, a review or an adoption post, it shows up here.",
     "adminui.report.hideTitle": "Hide this content?",
     "adminui.report.hideQuestion":
       "The question is hidden from everyone and the report is closed. You can show it again from the audit log.",
@@ -389,6 +393,7 @@ export const adminui = pack(
       "The answer comes back as it was, under the same question. The helpful votes it had don't come back.",
     "adminui.restore.review": "The review comes back on the vet's profile and counts in their rating again.",
     "adminui.restore.question": "The question is shown to everyone again.",
+    "adminui.restore.adoption": "The adoption post comes back with the status it had.",
     "adminui.restore.confirm": "Yes, restore",
     "adminui.restore.done": "Restored",
     "adminui.restore.noCopy": "This entry has no saved copy, so it can't be restored.",
@@ -699,8 +704,11 @@ export const adminui = pack(
     "adminui.report.question": "প্রশ্ন",
     "adminui.report.answer": "উত্তর",
     "adminui.report.review": "রিভিউ",
+    "adminui.report.adoption": "দত্তকের পোস্ট",
+    "adminui.report.hideAdoption":
+      "পোস্টটা সবার কাছ থেকে লুকানো হবে, যোগাযোগের নম্বরও কেউ দেখবেন না। বরং রিপোর্টটা বাদ দিলে রিপোর্টের কারণে সরে যাওয়া পোস্ট আবার চালু হবে। অডিট লগ থেকে আবার দেখাতে পারবেন।",
     "adminui.report.consultComplaints": "কনসাল্টের অভিযোগ",
-    "adminui.report.emptyBody": "কেউ কোনো প্রশ্ন, উত্তর বা রিভিউ রিপোর্ট করলে এখানে দেখা যাবে।",
+    "adminui.report.emptyBody": "কেউ কোনো প্রশ্ন, উত্তর, রিভিউ বা দত্তকের পোস্ট রিপোর্ট করলে এখানে দেখা যাবে।",
     "adminui.report.hideTitle": "এই কনটেন্ট লুকাবেন?",
     "adminui.report.hideQuestion":
       "প্রশ্নটা সবার কাছ থেকে লুকানো হবে, রিপোর্ট বন্ধ হবে। অডিট লগ থেকে আবার দেখাতে পারবেন।",
@@ -804,6 +812,7 @@ export const adminui = pack(
     "adminui.restore.answer": "উত্তরটা আগের মতো একই প্রশ্নের নিচে ফিরে আসবে। এর উপকারী ভোটগুলো ফিরবে না।",
     "adminui.restore.review": "রিভিউটা ভেটের প্রোফাইলে ফিরে আসবে, রেটিংয়েও আবার যোগ হবে।",
     "adminui.restore.question": "প্রশ্নটা আবার সবাই দেখতে পাবেন।",
+    "adminui.restore.adoption": "দত্তকের পোস্টটা আগের অবস্থায় ফিরে আসবে।",
     "adminui.restore.confirm": "হ্যাঁ, ফিরিয়ে আনুন",
     "adminui.restore.done": "ফিরিয়ে আনা হয়েছে",
     "adminui.restore.noCopy": "এই এন্ট্রিতে কোনো কপি রাখা নেই, তাই ফেরানো যাবে না।",

@@ -18,6 +18,9 @@ export const ROUTES = {
   articles: "/articles",
   shop: "/shop",
   cart: "/shop/cart",
+  /** Free adoption: pets that need a new home (docs/adr/0013). */
+  adopt: "/adopt",
+  adoptionRules: "/legal/adoption",
   forVets: "/for-vets",
   /** Shareable sign-up page for pet owners. */
   join: "/join",
@@ -36,6 +39,8 @@ export const ROUTES = {
   orders: "/account/orders",
   settings: "/account/settings",
   invite: "/account/invite",
+  myAdoptions: "/account/adoption",
+  newAdoption: "/account/adoption/new",
   chat: "/chat",
   // Vet
   dashboard: "/dashboard",
@@ -87,6 +92,8 @@ export const SITEMAP_ROUTES: readonly string[] = [
   ROUTES.quick,
   ROUTES.articles,
   ROUTES.shop,
+  ROUTES.adopt,
+  ROUTES.adoptionRules,
   ROUTES.forVets,
   ROUTES.join,
   ROUTES.terms,
@@ -120,3 +127,5 @@ export const adminOrderPath = (id: string) => `/admin/shop/orders/${id}`;
 export const orderPath = (id: string) => `/account/orders/${id}`;
 export const payPath = (paymentId: string) => `/pay/${paymentId}`;
 export const quickRequestPath = (id: string) => `/account/quick/${id}`;
+export const adoptPath = (id: string) => `/adopt/${id}`;
+export const editAdoptionPath = (id: string) => `/account/adoption/${id}/edit`;

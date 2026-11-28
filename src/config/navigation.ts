@@ -1,4 +1,5 @@
 import type { MessageKey } from "@/i18n";
+import { featuresConfig } from "./features";
 import { ROUTES, type AppRoute } from "./routes";
 
 export interface NavLink {
@@ -15,17 +16,21 @@ export const NAV_LINKS: readonly NavLink[] = [
   { href: ROUTES.shop, label: "nav.shop" },
 ];
 
-/** Footer links. */
-export const FOOTER_LINKS: readonly NavLink[] = [
-  { href: ROUTES.about, label: "nav.about" },
-  { href: ROUTES.join, label: "nav.join" },
-  { href: ROUTES.forVets, label: "nav.forVets" },
-  { href: ROUTES.emergency, label: "nav.emergency" },
-  { href: ROUTES.terms, label: "nav.terms" },
-  { href: ROUTES.privacy, label: "nav.privacy" },
-  { href: ROUTES.refund, label: "nav.refund" },
-  { href: ROUTES.telemedicine, label: "nav.telemedicine" },
-];
+/** Footer links (the adoption pages only while `features.adoption` is on). */
+export const FOOTER_LINKS: readonly NavLink[] = (
+  [
+    { href: ROUTES.about, label: "nav.about" },
+    { href: ROUTES.join, label: "nav.join" },
+    { href: ROUTES.adopt, label: "adopt.nav" },
+    { href: ROUTES.forVets, label: "nav.forVets" },
+    { href: ROUTES.emergency, label: "nav.emergency" },
+    { href: ROUTES.terms, label: "nav.terms" },
+    { href: ROUTES.privacy, label: "nav.privacy" },
+    { href: ROUTES.refund, label: "nav.refund" },
+    { href: ROUTES.telemedicine, label: "nav.telemedicine" },
+    { href: ROUTES.adoptionRules, label: "adopt.rulesNav" },
+  ] as const satisfies readonly NavLink[]
+).filter((l) => featuresConfig.adoption || (l.href !== ROUTES.adopt && l.href !== ROUTES.adoptionRules));
 
 /** Mobile bottom tab bar: Home · Vets · Ask · Chats · Me. Icons live in the component. */
 export const TAB_LINKS = [

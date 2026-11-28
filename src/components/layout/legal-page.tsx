@@ -20,6 +20,7 @@ const DOCS = [
   { doc: "privacy", route: ROUTES.privacy, label: "nav.privacy" },
   { doc: "refund", route: ROUTES.refund, label: "nav.refund" },
   { doc: "telemedicine", route: ROUTES.telemedicine, label: "nav.telemedicine" },
+  { doc: "adoption", route: ROUTES.adoptionRules, label: "adopt.rulesNav" },
 ] as const;
 
 const sectionId = (i: number) => `section-${i + 1}`;

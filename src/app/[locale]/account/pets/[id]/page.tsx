@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  HeartHandshake,
   HeartPulse,
   MessageCircleQuestion,
   NotebookPen,
@@ -7,13 +8,17 @@ import {
   ShieldCheck,
   Syringe,
 } from "lucide-react";
+import type { Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EmptyState, SectionCard, StatusBadge } from "@/components/layout/app-ui";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Skeleton } from "@/components/ui/skeleton";
-import { petPath, ROUTES } from "@/config/routes";
+import { features } from "@/config";
+import { adoptPath, petPath, ROUTES } from "@/config/routes";
+import { isAdoptionSpecies } from "@/features/adoption";
+import { openPostForPet } from "@/features/adoption/server";
 import { requireViewer } from "@/features/auth/server";
 import { dueState, HealthRing, ringProgress, type HealthKind } from "@/features/health";
 import { PushPrompt } from "@/features/notifications";
@@ -58,6 +63,9 @@ async function PetDetail({ params }: { params: Promise<{ id: string }> }) {
   const found = await getPet(viewer.id, id);
   if (!found) notFound();
   const { pet, records } = found;
+  // Cats, dogs and rabbits can be given a new home through a free adoption post.
+  const canAdopt = features.adoption && isAdoptionSpecies(pet.speciesId);
+  const openPost = canAdopt ? await openPostForPet(viewer.id, pet.id) : null;
   const today = dhakaDay(new Date());
   const day = (d: string) => fmt.date(new Date(`${d}T00:00:00+06:00`));
 
@@ -107,11 +115,24 @@ async function PetDetail({ params }: { params: Promise<{ id: string }> }) {
             <p className="text-sm text-muted-foreground sm:text-base">{petKind(pet, locale)}</p>
             {badge ? <StatusBadge tone={badge.tone}>{t(badge.label)}</StatusBadge> : null}
           </div>
-          <div className="flex gap-2 max-sm:w-full max-sm:*:flex-1">
+          <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:*:flex-1">
             <ButtonLink href={editHref} variant="outline">
               <Pencil aria-hidden="true" />
               {t("common.edit")}
             </ButtonLink>
+            {canAdopt ? (
+              <ButtonLink
+                href={
+                  openPost
+                    ? localeHref(locale, adoptPath(openPost))
+                    : (`${localeHref(locale, ROUTES.newAdoption)}/?pet=${pet.id}` as Route)
+                }
+                variant="outline"
+              >
+                <HeartHandshake aria-hidden="true" />
+                {t(openPost ? "adopt.petOpen" : "adopt.petCta")}
+              </ButtonLink>
+            ) : null}
             <DeletePetButton petId={pet.id} name={pet.name} />
           </div>
         </div>

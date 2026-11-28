@@ -9,6 +9,7 @@ export const UPLOAD_KINDS = {
   vetPhoto: { bucket: "media", types: ["image/jpeg", "image/png", "image/webp"] },
   question: { bucket: "media", types: ["image/jpeg", "image/png", "image/webp"] },
   product: { bucket: "media", types: ["image/jpeg", "image/png", "image/webp"] },
+  adoption: { bucket: "media", types: ["image/jpeg", "image/png", "image/webp"] },
   vetDoc: { bucket: "private", types: ["image/jpeg", "image/png", "image/webp", "application/pdf"] },
   chat: { bucket: "private", types: ["image/jpeg", "image/png", "image/webp"] },
 } as const;

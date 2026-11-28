@@ -39,3 +39,16 @@ on conflict (slug) do nothing;
 insert into public.settings (key, value)
 values ('business', '{"bkash": {"number": "01700000000"}, "nagad": {"number": "01800000000"}}')
 on conflict (key) do nothing;
+
+-- Free adoption posts (cats, dogs, rabbits only), so /adopt has something to show.
+-- Demo numbers only. Dates are relative, so the posts stay open for a while after seeding.
+insert into public.adoption_posts (id, owner_id, name, species_id, breed_id, sex, birth_date, vaccinated, neutered, district_id, area_id, description, photo_paths, contact_phone, on_whatsapp, status, interest_count, expires_at, ended_at, pledged_at, rules_version, is_demo, created_at, updated_at) values
+  ('a0d0e000-0000-4000-8000-000000000001', '9d7baf9e-8e0f-53e7-8091-d8d9a5226b24', 'Mishti', 1, 1, 'female', (now() - interval '5 months')::date, true, false, 47, 10000,
+   'মিষ্টি খুব শান্ত আর আদুরে। লিটার বক্স ব্যবহার করে, অন্য বিড়ালের সাথে মিলে থাকে। বাসা বদলের কারণে রাখতে পারছি না, তাই যত্নশীল একটা পরিবার খুঁজছি।', '{}', '01700000011', true, 'available', 3, now() + interval '24 days', null, now() - interval '6 days', '2026-11-29', true, now() - interval '6 days', now() - interval '6 days'),
+  ('a0d0e000-0000-4000-8000-000000000002', '1c32f1c0-37ad-5194-9672-f7f3204a6a7a', 'Bhulu', 2, 6, 'male', (now() - interval '1 year')::date, true, true, 47, 10011,
+   'Bhulu is a friendly deshi dog, good with children and already house trained. He needs a home with a little space to run and someone who walks him every day.', '{}', '01700000012', false, 'available', 1, now() + interval '27 days', null, now() - interval '3 days', '2026-11-29', true, now() - interval '3 days', now() - interval '3 days'),
+  ('a0d0e000-0000-4000-8000-000000000003', '2ff5228f-c65f-527b-bbaf-3ade6c9257e6', 'Tuntuni', 4, 19, 'female', (now() - interval '8 months')::date, false, false, 8, 10042,
+   'টুনটুনি একটা দেশি খরগোশ। গাজর আর ঘাস খুব পছন্দ করে। দিনে কিছুক্ষণ খাঁচার বাইরে খেলতে দিতে হয়। যিনি সময় দিতে পারবেন এমন কাউকে দিতে চাই।', '{}', '01700000013', true, 'available', 0, now() + interval '29 days', null, now() - interval '1 day', '2026-11-29', true, now() - interval '1 day', now() - interval '1 day'),
+  ('a0d0e000-0000-4000-8000-000000000004', '9d7baf9e-8e0f-53e7-8091-d8d9a5226b24', 'Kalo', 1, 5, 'male', (now() - interval '3 months')::date, false, false, 47, 10003,
+   'A playful black kitten found near our building. He eats well and uses the litter box. Looking for a family who will take him to a vet for his first vaccines.', '{}', '01700000011', false, 'adopted', 4, now() + interval '10 days', now() - interval '2 days', now() - interval '20 days', '2026-11-29', true, now() - interval '20 days', now() - interval '2 days')
+on conflict (id) do nothing;

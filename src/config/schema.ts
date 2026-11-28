@@ -138,6 +138,8 @@ export const featuresSchema = z.object({
   offlineBanner: z.boolean(),
   /** Toast notifications (sonner). `position` is the default; any toast can pass its own. */
   toaster: z.object({ enabled: z.boolean(), position: z.enum(TOAST_POSITIONS) }),
+  /** Free adoption posts (/adopt): pages, links and the home row (docs/adr/0013). */
+  adoption: z.boolean(),
 });
 
 export type FeaturesConfig = z.infer<typeof featuresSchema>;

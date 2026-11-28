@@ -41,6 +41,8 @@ const ROUTES = [
   "/join",
   "/legal/terms",
   "/legal/refund",
+  "/adopt",
+  "/legal/adoption",
 ];
 const OTHER = PREFIXED_LOCALES[0];
 

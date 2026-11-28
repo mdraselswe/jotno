@@ -54,6 +54,8 @@ export const patientKind = pgEnum("patient_kind", ["ANIMAL", "HUMAN"]);
 export const sex = pgEnum("sex", ["male", "female", "unknown"]);
 export const areaKind = pgEnum("area_kind", ["upazila", "thana"]);
 export const questionStatus = pgEnum("question_status", ["open", "answered", "hidden"]);
+/** Free adoption posts: open, given a home, taken down (by the owner or the 30-day limit), hidden by an admin. */
+export const adoptionStatus = pgEnum("adoption_status", ["available", "adopted", "closed", "hidden"]);
 export const consultStatus = pgEnum("consult_status", [
   "pending_payment",
   "active",
@@ -401,6 +403,83 @@ export const healthRecords = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("health_patient_idx").on(t.patientId), index("health_due_idx").on(t.dueOn)],
+).enableRLS();
+
+// ── Free adoption (docs/adr/0013) ───────────────────────────────────────────
+/**
+ * A pet that needs a new home, posted by the person who looks after it.
+ * Adoption is free: there is no price column, and Jotno never takes part in
+ * the hand-over. The post is public; `contactPhone` is shown only to a
+ * signed-in person who accepts the adopter's pledge (`adoptionInterests`).
+ * `pledgedAt` and `rulesVersion` record that the poster accepted the rules.
+ */
+export const adoptionPosts = pgTable(
+  "adoption_posts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: uuid("owner_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    /** The pet profile it was posted from, if any. */
+    patientId: uuid("patient_id").references(() => patients.id, { onDelete: "set null" }),
+    name: text("name").notNull(),
+    speciesId: integer("species_id")
+      .notNull()
+      .references(() => species.id),
+    breedId: integer("breed_id").references(() => breeds.id),
+    sex: sex("sex").notNull().default("unknown"),
+    /** Exact from the pet profile, or worked out from the age the poster typed. */
+    birthDate: date("birth_date"),
+    vaccinated: boolean("vaccinated").notNull().default(false),
+    neutered: boolean("neutered").notNull().default(false),
+    districtId: integer("district_id")
+      .notNull()
+      .references(() => districts.id),
+    areaId: integer("area_id").references(() => areas.id),
+    description: text("description").notNull(),
+    /** 1–3 public photos (`adoption/<ownerId>/…`); emptied a week after the post closes. */
+    photoPaths: text("photo_paths")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    contactPhone: text("contact_phone").notNull(),
+    onWhatsapp: boolean("on_whatsapp").notNull().default(true),
+    status: adoptionStatus("status").notNull().default("available"),
+    interestCount: integer("interest_count").notNull().default(0),
+    reportCount: integer("report_count").notNull().default(0),
+    expiresAt: tstz("expires_at").notNull(),
+    /** When it was marked adopted or closed (photos are removed 7 days later). */
+    endedAt: tstz("ended_at"),
+    pledgedAt: tstz("pledged_at").notNull(),
+    rulesVersion: text("rules_version").notNull(),
+    isDemo: boolean("is_demo").notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("adoption_list_idx").on(t.status, t.createdAt),
+    index("adoption_owner_idx").on(t.ownerId),
+    index("adoption_expiry_idx").on(t.expiresAt),
+  ],
+).enableRLS();
+
+/**
+ * Who saw a post's contact number, after accepting the adopter's pledge.
+ * One row per person per post: it counts interest and keeps a record.
+ */
+export const adoptionInterests = pgTable(
+  "adoption_interests",
+  {
+    postId: uuid("post_id")
+      .notNull()
+      .references(() => adoptionPosts.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    rulesVersion: text("rules_version").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.postId, t.userId] }), index("adoption_interest_user_idx").on(t.userId)],
 ).enableRLS();
 
 // ── Q&A ─────────────────────────────────────────────────────────────────────

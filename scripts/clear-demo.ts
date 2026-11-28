@@ -30,6 +30,7 @@ const STEPS: { label: string; query: string }[] = [
   { label: "demo articles", query: "delete from public.articles where is_demo" },
   { label: "demo reviews", query: "delete from public.reviews where is_demo" },
   { label: "demo questions", query: "delete from public.questions where is_demo" },
+  { label: "demo adoption posts", query: "delete from public.adoption_posts where is_demo" },
   { label: "demo pets", query: "delete from public.patients where is_demo" },
   { label: "demo vets", query: "delete from public.providers where is_demo" },
   // Demo people: deleting the auth user cascades to profile, pets, chats, bookings…

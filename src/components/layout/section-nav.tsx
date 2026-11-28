@@ -10,9 +10,10 @@ import {
   CreditCard,
   FileText,
   Flag,
-  Gift,
   Gauge,
+  Gift,
   HandCoins,
+  HeartHandshake,
   LayoutDashboard,
   MessageCircleQuestion,
   MessagesSquare,
@@ -26,10 +27,10 @@ import {
   Siren,
   Sparkles,
   Stethoscope,
+  type LucideIcon,
   UserRound,
   Users,
   Wallet,
-  type LucideIcon,
 } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import type { AppRoute } from "@/config/routes";
@@ -69,6 +70,7 @@ export const SECTION_ICONS = {
   invite: Gift,
   promote: Share2,
   quick: Siren,
+  adoption: HeartHandshake,
 } satisfies Record<string, LucideIcon>;
 
 export type SectionIcon = keyof typeof SECTION_ICONS;

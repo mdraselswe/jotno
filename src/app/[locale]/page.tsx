@@ -13,11 +13,13 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { FaqList } from "@/components/marketing/faq-list";
 import { JsonLd } from "@/components/ui/json-ld";
 import { Skeleton } from "@/components/ui/skeleton";
-import { business } from "@/config";
+import { business, features } from "@/config";
 import { articlePath, ROUTES, speciesPath } from "@/config/routes";
 import { faqContent } from "@/content/faq";
 import { SPECIES } from "@/content/geo";
 import { homeContent, ORBIT_PETS, type StepIcon } from "@/content/home";
+import { AdoptionCard } from "@/features/adoption";
+import { latestAdoptions, placeLabel } from "@/features/adoption/server";
 import { listArticles } from "@/features/articles/server";
 import { HomeSearch, VetCard, VetDotMap } from "@/features/providers";
 import { liveStats, searchProviders } from "@/features/providers/server";
@@ -141,6 +143,43 @@ async function CommunityRow() {
           </div>
         ) : null}
       </div>
+    </section>
+  );
+}
+
+/** Pets looking for a home: up to four of the newest free adoption posts, only when there are some. */
+async function AdoptionRow() {
+  if (!features.adoption) return null;
+  const items = await latestAdoptions(4);
+  if (items.length === 0) return null;
+  const [locale, t, fmt] = await Promise.all([getLocale(), getT(), getFormatter()]);
+  const places = await Promise.all(items.map((i) => placeLabel(i.districtId, i.areaId, locale)));
+  return (
+    <section className="container-page grid gap-6 py-20 md:py-24">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="grid max-w-2xl gap-2">
+          <p className="justify-self-start rounded-full bg-success/12 px-3 py-1 text-xs font-semibold tracking-wide text-success">
+            {t("adopt.eyebrow")}
+          </p>
+          <h2 className="font-heading text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            {t("adopt.title")}
+          </h2>
+          <p className="text-pretty text-muted-foreground">{t("adopt.home.sub")}</p>
+        </div>
+        <Link
+          href={localeHref(locale, ROUTES.adopt)}
+          className="shrink-0 pb-1 text-sm font-medium whitespace-nowrap text-primary hover:underline"
+        >
+          {t("common.seeAll")}
+        </Link>
+      </div>
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {items.map((item, i) => (
+          <li key={item.id}>
+            <AdoptionCard item={item} place={places[i] ?? ""} locale={locale} t={t} fmt={fmt} />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -442,6 +481,10 @@ export default async function HomePage() {
 
       <Suspense fallback={null}>
         <CommunityRow />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <AdoptionRow />
       </Suspense>
 
       {/* For vets */}

@@ -8,6 +8,7 @@ const LINKS: readonly SectionLink[] = [
   { href: ROUTES.consults, label: "account.consults", icon: "chats" },
   { href: ROUTES.appointments, label: "account.appointments", icon: "calendar" },
   { href: ROUTES.orders, label: "account.orders", icon: "orders" },
+  { href: ROUTES.myAdoptions, label: "adopt.navMine", icon: "adoption" },
   { href: ROUTES.invite, label: "grow.nav.invite", icon: "invite" },
   { href: ROUTES.settings, label: "account.settings", icon: "settings" },
 ];

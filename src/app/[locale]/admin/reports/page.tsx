@@ -11,7 +11,7 @@ import {
 } from "@/components/layout/app-ui";
 import { SuspenseReveal } from "@/components/motion/suspense-reveal";
 import { ButtonLink } from "@/components/ui/button-link";
-import { adminConsultPath, questionPath, ROUTES } from "@/config/routes";
+import { adminConsultPath, adoptPath, questionPath, ROUTES } from "@/config/routes";
 import { AdminListSkeleton, listHref, ReportActions } from "@/features/admin";
 import { openReports, adminMetadata } from "@/features/admin/server";
 import { requireRole } from "@/features/auth/server";
@@ -28,6 +28,7 @@ const ENTITY: Record<string, { label: MessageKey; tone: BadgeTone }> = {
   question: { label: "adminui.report.question", tone: "warning" },
   answer: { label: "adminui.report.answer", tone: "warning" },
   review: { label: "adminui.report.review", tone: "info" },
+  adoption: { label: "adminui.report.adoption", tone: "warning" },
 };
 
 async function Reports() {
@@ -40,7 +41,9 @@ async function Reports() {
       ? localeHref(locale, adminConsultPath(id))
       : entity === "question"
         ? localeHref(locale, questionPath(id))
-        : null;
+        : entity === "adoption"
+          ? localeHref(locale, adoptPath(id))
+          : null;
 
   type Row = (typeof reports)[number];
   const columns: Column<Row>[] = [

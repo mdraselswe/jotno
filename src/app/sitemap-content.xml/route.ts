@@ -1,6 +1,7 @@
 import { isIndexable, site } from "@/config";
 import { LOCALES, localePath } from "@/config/locale";
 import {
+  adoptPath,
   articlePath,
   districtPath,
   pageUrl,
@@ -12,13 +13,14 @@ import {
 import { DISTRICTS } from "@/content/geo";
 import { districtSlug } from "@/content/places";
 import { SPECIES_PAGE_SLUGS } from "@/content/species-pages";
+import { liveAdoptionIds } from "@/features/adoption/server";
 import { publishedArticleSlugs } from "@/features/articles/server";
 import { vetCountsByDistrict, vetCountsBySpecies, verifiedVetSlugs } from "@/features/providers/server";
 import { answeredQuestionIds } from "@/features/questions/server";
 import { activeProductSlugs } from "@/features/shop/server";
 
 /**
- * Database pages (vets, answered questions, guides, products) in every
+ * Database pages (vets, answered questions, guides, products, open adoption posts) in every
  * language. The static pages are in /sitemap.xml (scripts/generate-assets.ts);
  * robots.txt lists both.
  */
@@ -27,13 +29,14 @@ const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").rep
 export async function GET() {
   // The demo site lists nothing (see isIndexable).
   if (!isIndexable) return new Response("Not found", { status: 404 });
-  const [vets, districts, species, questions, articles, products] = await Promise.all([
+  const [vets, districts, species, questions, articles, products, adoptions] = await Promise.all([
     verifiedVetSlugs(),
     vetCountsByDistrict(),
     vetCountsBySpecies(),
     answeredQuestionIds(),
     publishedArticleSlugs(),
     activeProductSlugs(),
+    liveAdoptionIds(),
   ]);
   const routes: { route: string; lastmod?: Date }[] = [
     ...vets.map((v) => ({ route: vetPath(v.slug), lastmod: v.updatedAt })),
@@ -49,6 +52,8 @@ export async function GET() {
     ...questions.map((q) => ({ route: questionPath(q.id), lastmod: q.createdAt })),
     ...articles.map((a) => ({ route: articlePath(a.slug), lastmod: a.updatedAt })),
     ...products.map((p) => ({ route: productPath(p.slug) })),
+    // Open adoption posts only: they end within 30 days and drop out again.
+    ...adoptions.map((a) => ({ route: adoptPath(a.id), lastmod: a.updatedAt })),
   ];
   const base = site.url.replace(/\/$/, "");
   const urls = routes.flatMap(({ route, lastmod }) =>

@@ -584,7 +584,8 @@ export function RefundButton({ consultId, amount }: { consultId: string; amount:
  */
 export function ReportActions({ id, entity }: { id: string; entity: string }) {
   const { pending, run, t } = useAction();
-  const hideable = entity === "question" || entity === "answer" || entity === "review";
+  const hideable =
+    entity === "question" || entity === "answer" || entity === "review" || entity === "adoption";
   return (
     <div className="flex flex-wrap justify-end gap-2">
       {hideable ? (
@@ -596,9 +597,11 @@ export function ReportActions({ id, entity }: { id: string; entity: string }) {
           body={t(
             entity === "question"
               ? "adminui.report.hideQuestion"
-              : entity === "answer"
-                ? "adminui.report.hideAnswer"
-                : "adminui.report.hideDelete",
+              : entity === "adoption"
+                ? "adminui.report.hideAdoption"
+                : entity === "answer"
+                  ? "adminui.report.hideAnswer"
+                  : "adminui.report.hideDelete",
           )}
           confirm={t("admin.hide")}
           onConfirm={() => resolveReport(id, true)}
