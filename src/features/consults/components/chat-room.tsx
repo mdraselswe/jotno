@@ -61,7 +61,12 @@ const scrollBehavior = (): ScrollBehavior =>
 
 const isEndLine = (m: ChatMessage) =>
   m.senderId === null &&
-  (m.body === "system:closed" || m.body === "system:refunded" || m.body === "system:refunded:admin");
+  (m.body === "system:closed" ||
+    m.body === "system:refunded" ||
+    m.body === "system:refunded:admin" ||
+    m.body === "system:moved");
+/** Lines that change what the page shows without ending the chat (the vet handed it off). */
+const isStateLine = (m: ChatMessage) => m.senderId === null && m.body === "system:handoff";
 
 export function ChatRoom({
   consultId,
@@ -91,7 +96,7 @@ export function ChatRoom({
   consultId: string;
   viewerId: string;
   role: "owner" | "vet" | "admin";
-  status: "pending_payment" | "active" | "closed" | "refunded" | "cancelled";
+  status: "pending_payment" | "active" | "closed" | "refunded" | "cancelled" | "transferred";
   canWrite: boolean;
   /** Joins the live channel (participants only; the admin view is a snapshot). */
   live: boolean;
@@ -232,6 +237,15 @@ export function ChatRoom({
   useEffect(() => {
     if (endedHere && status === "active") router.refresh();
   }, [endedHere, status, router]);
+
+  // The vet handed it off while the page was open: show the owner's choices.
+  const stateLines = messages.filter(isStateLine).length;
+  const seenStateLines = useRef(stateLines);
+  useEffect(() => {
+    if (stateLines <= seenStateLines.current) return;
+    seenStateLines.current = stateLines;
+    router.refresh();
+  }, [stateLines, router]);
 
   useEffect(
     () => () => {

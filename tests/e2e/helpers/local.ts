@@ -56,8 +56,12 @@ export async function signIn(page: Page, email: string, next = "/en/account/") {
   await page.addInitScript(() => localStorage.setItem("jotno:install-dismissed", String(Date.now())));
   await page.goto(`/en/login/?next=${encodeURIComponent(next)}`);
   const sentAt = Date.now();
-  await page.locator("#login-email").fill(email);
-  await page.getByRole("button", { name: "Send me a code" }).click();
+  // Typed before the page hydrates, the email is wiped: fill and send until the code box shows.
+  await expect(async () => {
+    await page.locator("#login-email").fill(email);
+    await page.getByRole("button", { name: "Send me a code" }).click();
+    await expect(page.locator("#login-code")).toBeVisible({ timeout: 5_000 });
+  }).toPass({ timeout: 45_000 });
   const code = await latestCode(email, sentAt);
   await page.locator("#login-code").fill(code);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();

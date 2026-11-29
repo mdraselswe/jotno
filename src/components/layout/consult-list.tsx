@@ -11,7 +11,7 @@ import { StatusBadge, type BadgeTone } from "./app-ui";
 
 export interface ConsultRowData {
   id: string;
-  status: "pending_payment" | "active" | "closed" | "refunded" | "cancelled";
+  status: "pending_payment" | "active" | "closed" | "refunded" | "cancelled" | "transferred";
   summary: string;
   fee: number;
   createdAt: Date;
@@ -33,6 +33,7 @@ const STATUS_TONE: Record<ConsultRowData["status"], BadgeTone> = {
   closed: "neutral",
   refunded: "info",
   cancelled: "neutral",
+  transferred: "neutral",
 };
 
 /** "3:40 PM" today, "Mon" this week, else "12 Nov". */

@@ -63,6 +63,8 @@ export const consultStatus = pgEnum("consult_status", [
   "closed",
   "refunded",
   "cancelled",
+  // Moved to another vet before the first reply (the money went with it).
+  "transferred",
 ]);
 /**
  * pending: waiting for the payer (bKash/Nagad trx not sent yet, or COD until delivery).
@@ -579,6 +581,23 @@ export const consults = pgTable(
     followUpAskedAt: tstz("follow_up_asked_at"),
     /** The owner let this vet see the pet's prescriptions from other vets (prescriptions only, never messages). */
     shareHistory: boolean("share_history").notNull().default(false),
+    /** The chat this one took over (moved from another vet before any reply; the money moved with it). */
+    transferredFrom: uuid("transferred_from").references((): AnyPgColumn => consults.id, {
+      onDelete: "set null",
+    }),
+    /** The owner agreed at booking: if this vet can't, give an equal vet without asking (never costs more). */
+    autoReassign: boolean("auto_reassign").notNull().default(false),
+    /** The vet said "can't now" (before any reply); the owner picks what happens. */
+    handoffAt: tstz("handoff_at"),
+    /** Vets the first vet suggested (the owner still chooses). */
+    handoffTo: uuid("handoff_to")
+      .array()
+      .notNull()
+      .default(sql`'{}'::uuid[]`),
+    /** When the automatic move (owner's consent) was tried, so it runs once. */
+    autoTriedAt: tstz("auto_tried_at"),
+    /** When the owner was told they may switch vets or take the money back. */
+    switchOfferedAt: tstz("switch_offered_at"),
     summary: text("summary").notNull(),
     openedAt: tstz("opened_at"),
     firstReplyAt: tstz("first_reply_at"),
@@ -591,6 +610,7 @@ export const consults = pgTable(
     index("consults_owner_idx").on(t.ownerId),
     index("consults_provider_idx").on(t.providerId, t.status),
     index("consults_follow_up_idx").on(t.followUpOf),
+    index("consults_transferred_idx").on(t.transferredFrom),
     // One lower-price follow-up per chat (a refunded or cancelled one frees it).
     uniqueIndex("consults_one_discount_uq")
       .on(t.followUpOf)
@@ -779,10 +799,16 @@ export const payments = pgTable(
     /** The trx id of the money sent back. */
     refundRef: text("refund_ref"),
     refundedAt: tstz("refunded_at"),
+    /** The chat this money pays for now (it moved with the chat to another vet); null: `refId`. */
+    movedTo: uuid("moved_to"),
+    /** This row only gives back part of another payment (a chat moved to a cheaper vet). */
+    refundOf: uuid("refund_of").references((): AnyPgColumn => payments.id, { onDelete: "cascade" }),
     createdAt: createdAt(),
   },
   (t) => [
     index("payments_ref_idx").on(t.purpose, t.refId),
+    index("payments_moved_idx").on(t.movedTo),
+    index("payments_refund_of_idx").on(t.refundOf),
     index("payments_status_idx").on(t.status, t.submittedAt),
   ],
 ).enableRLS();

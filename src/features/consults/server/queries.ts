@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db, schema } from "@/infrastructure/db";
 import { mediaUrl } from "@/infrastructure/storage";
 import { roleIn, type ConsultRole } from "../rules";
@@ -34,6 +34,15 @@ export interface ConsultView {
   followUpAskedAt: Date | null;
   /** The owner shared the pet's prescriptions from other vets with this vet. */
   shareHistory: boolean;
+  /** Cash the owner paid (fee less points). */
+  paid: number;
+  /** The vet said they can't take it (before any reply), and whom they suggested. */
+  handoffAt: Date | null;
+  handoffTo: string[];
+  /** Moved here from this chat (another vet). */
+  transferredFrom: string | null;
+  /** This chat moved to another vet: the new chat. */
+  movedTo: { id: string; vetName: string } | null;
   openedAt: Date | null;
   firstReplyAt: Date | null;
   closesAt: Date | null;
@@ -103,7 +112,7 @@ export async function getConsult(
   const role = roleIn({ ownerId: row.c.ownerId, providerProfileId: row.vetProfileId }, viewer.id);
   if (!role && viewer.role !== "admin") return null;
 
-  const [messages, petRows, review] = await Promise.all([
+  const [messages, petRows, review, next] = await Promise.all([
     db().select().from(M).where(eq(M.consultId, id)).orderBy(asc(M.createdAt)),
     row.c.patientId
       ? db().select().from(schema.patients).where(eq(schema.patients.id, row.c.patientId)).limit(1)
@@ -113,6 +122,14 @@ export async function getConsult(
       .from(schema.reviews)
       .where(eq(schema.reviews.consultId, id))
       .limit(1),
+    row.c.status === "transferred"
+      ? db()
+          .select({ id: C.id, vetName: Pv.displayName })
+          .from(C)
+          .innerJoin(Pv, eq(Pv.id, C.providerId))
+          .where(and(eq(C.transferredFrom, id), inArray(C.status, ["active", "closed", "refunded"])))
+          .limit(1)
+      : Promise.resolve([]),
   ]);
   const pet = petRows[0];
   return {
@@ -124,6 +141,11 @@ export async function getConsult(
     followUpOf: row.c.followUpOf,
     followUpAskedAt: row.c.followUpAskedAt,
     shareHistory: row.c.shareHistory,
+    paid: row.c.fee - row.c.pointsUsed * 100,
+    handoffAt: row.c.handoffAt,
+    handoffTo: row.c.handoffTo,
+    transferredFrom: row.c.transferredFrom,
+    movedTo: next[0] ?? null,
     openedAt: row.c.openedAt,
     firstReplyAt: row.c.firstReplyAt,
     closesAt: row.c.closesAt,
@@ -269,7 +291,10 @@ export async function listVetConsults(
     .where(
       and(
         eq(C.providerId, providerId),
-        onlyWaiting ? eq(C.status, "active") : inArray(C.status, ["active", "closed", "refunded"]),
+        // A chat the vet handed off isn't waiting for them any more.
+        onlyWaiting
+          ? and(eq(C.status, "active"), isNull(C.handoffAt))
+          : inArray(C.status, ["active", "closed", "refunded"]),
       ),
     )
     .orderBy(desc(C.createdAt))

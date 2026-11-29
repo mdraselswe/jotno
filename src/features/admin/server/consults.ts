@@ -390,3 +390,30 @@ export async function vetMissedChats(providerId: string): Promise<MissedChat[]> 
     .orderBy(desc(C.createdAt))
     .limit(20);
 }
+
+export interface HandoffStats {
+  /** The vet said "can't now" before replying. */
+  handedOff: number;
+  /** …later than the grace minutes after the chat opened. */
+  late: number;
+  /** The owner moved the chat to another vet after waiting (the vet hadn't handed it off). */
+  movedAway: number;
+}
+
+/** How often the vet's chats went to someone else in the last 30 days (a report, not a penalty). */
+export async function vetHandoffStats(providerId: string): Promise<HandoffStats> {
+  const grace = business.consult.handoffGraceMinutes;
+  const [row] = await db()
+    .select({
+      handedOff: sql<number>`count(*) filter (where ${C.handoffAt} is not null)::int`,
+      late: sql<number>`count(*) filter (where ${C.handoffAt} > ${C.openedAt} + make_interval(mins => ${grace}))::int`,
+      movedAway: sql<number>`count(*) filter (where ${C.status} = 'transferred' and ${C.handoffAt} is null)::int`,
+    })
+    .from(C)
+    .where(and(eq(C.providerId, providerId), sql`${C.createdAt} > now() - interval '30 days'`));
+  return {
+    handedOff: Number(row?.handedOff ?? 0),
+    late: Number(row?.late ?? 0),
+    movedAway: Number(row?.movedAway ?? 0),
+  };
+}

@@ -13,6 +13,10 @@ const business: BusinessConfig = {
     commissionBps: 1_000,
     openHours: 24,
     replyWindowMinutes: REPLY_MINUTES,
+    // No reply after 15 minutes: the owner may wait, pick another vet (the money moves) or take it back.
+    switchAfterMinutes: 15,
+    transferHoldMinutes: 30,
+    handoffGraceMinutes: 10,
     intakePhotos: 3,
     minFee: 10_000,
     maxFee: 300_000,

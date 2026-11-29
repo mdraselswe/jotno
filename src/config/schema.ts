@@ -185,6 +185,12 @@ export const businessSchema = z.object({
     openHours: z.number().int().min(1),
     /** Full automatic refund if the vet doesn't reply within this. */
     replyWindowMinutes: z.number().int().min(1),
+    /** After this long with no reply the owner may switch vets or take the money back. */
+    switchAfterMinutes: z.number().int().min(1),
+    /** A switch waiting for the difference to be paid holds the automatic refund this long. */
+    transferHoldMinutes: z.number().int().min(1),
+    /** A vet who hands a chat off within this is "on time" in the admin report (never a penalty). */
+    handoffGraceMinutes: z.number().int().min(0),
     /** Photos an owner can add when booking (sent as the chat's first messages). */
     intakePhotos: z.number().int().min(0).max(10),
     minFee: poisha,

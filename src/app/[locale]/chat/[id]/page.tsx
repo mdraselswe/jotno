@@ -12,6 +12,9 @@ import {
   ChatRoom,
   chatDayKey,
   mayAskFollowUp,
+  mayHandOff,
+  maySwitch,
+  RefreshAt,
   RequestFollowUpButton,
   ReviewForm,
 } from "@/features/consults";
@@ -21,11 +24,14 @@ import {
   FollowUpCta,
   followUpsOf,
   getConsult,
+  HandOffAction,
+  MovedNotice,
   pastVisits,
   PastVisitsList,
   PreviousChatCard,
   rxForVet,
   SharedRxList,
+  SwitchVetPanel,
   VetGoneNotice,
   WhileYouWait,
 } from "@/features/consults/server";
@@ -90,6 +96,22 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
       ? new Date(c.openedAt.getTime() + business.consult.replyWindowMinutes * 60_000).toISOString()
       : null;
 
+  // No reply yet: the owner may switch vets or take the money back (after the wait, or
+  // at once when the vet says they can't); the vet may say "can't now" until they reply.
+  const switchAfter = business.consult.switchAfterMinutes;
+  const switchable = c.role === "owner" && maySwitch(c, now, switchAfter);
+  const switchFrom =
+    c.role === "owner" &&
+    !switchable &&
+    c.status === "active" &&
+    !c.firstReplyAt &&
+    c.openedAt &&
+    c.kind === "full"
+      ? new Date(c.openedAt.getTime() + switchAfter * 60_000).toISOString()
+      : null;
+  const handOffable = isVet && mayHandOff(c);
+  const handedOff = isVet && c.status === "active" && c.handoffAt !== null;
+
   const quick = c.kind === "quick";
   // Quick help: the owner has a few follow-ups after the vet's answer.
   const followUpsLeft =
@@ -116,13 +138,17 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
       : t(`consult.status.${c.status}`);
   const readOnlyReason = !participant
     ? t("chatui.adminBar")
-    : c.status === "active"
-      ? null
-      : c.status === "refunded"
-        ? t("chatui.refundedBar")
-        : c.status === "pending_payment"
-          ? t("chatui.unpaidBar")
-          : t("chatui.closedBar");
+    : handedOff
+      ? t("switch.handedOffBar")
+      : c.status === "active"
+        ? null
+        : c.status === "transferred"
+          ? t(isVet ? "switch.movedVet" : "consult.status.transferred")
+          : c.status === "refunded"
+            ? t("chatui.refundedBar")
+            : c.status === "pending_payment"
+              ? t("chatui.unpaidBar")
+              : t("chatui.closedBar");
   const pet = c.pet
     ? [
         c.pet.name,
@@ -142,9 +168,9 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
       selfLabel={participant ? undefined : (c.ownerName ?? undefined)}
       role={c.role}
       status={c.status}
-      canWrite={c.status === "active" && participant}
+      canWrite={c.status === "active" && participant && !handedOff}
       live={participant}
-      callable={c.status === "active" && participant && !quick}
+      callable={c.status === "active" && participant && !quick && !handedOff}
       initial={c.messages}
       today={today}
       other={
@@ -179,7 +205,13 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
           : null
       }
       readOnlyReason={readOnlyReason}
-      pinnedNote={parentStartedAt ? t("followup.previousShort", { date: fmt.date(parentStartedAt) }) : null}
+      pinnedNote={
+        parentStartedAt
+          ? t("followup.previousShort", { date: fmt.date(parentStartedAt) })
+          : c.transferredFrom
+            ? t("switch.fromOther")
+            : null
+      }
       intro={
         c.followUpOf ? (
           <PreviousChatCard
@@ -204,6 +236,21 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
         ) : null
       }
     >
+      {c.status === "transferred" ? <MovedNotice role={c.role} movedTo={c.movedTo} locale={locale} /> : null}
+      {switchable && c.openedAt ? (
+        <SwitchVetPanel
+          consultId={c.id}
+          ownerId={c.ownerId}
+          providerId={c.vet.id}
+          vetName={c.vet.displayName}
+          paid={c.paid}
+          openedAt={c.openedAt}
+          handoffAt={c.handoffAt}
+          handoffTo={c.handoffTo}
+        />
+      ) : null}
+      {switchFrom ? <RefreshAt at={switchFrom} /> : null}
+      {handOffable ? <HandOffAction consultId={c.id} ownerId={c.ownerId} providerId={c.vet.id} /> : null}
       {quick ? (
         <div className="mb-4 grid gap-3 rounded-(--radius-2xl) bg-destructive/6 p-4 ring-1 ring-destructive/15">
           <p className="flex items-center gap-2 text-sm font-semibold">

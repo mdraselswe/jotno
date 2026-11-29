@@ -32,7 +32,7 @@ export async function startCall(
     return { ok: false, error: "common.notAllowed" };
   const p = await participant(consultId, viewer.id);
   if (!p) return { ok: false, error: "common.notAllowed" };
-  if (!canSend(p.c)) return { ok: false, error: "consult.closedNote" };
+  if (!canSend(p.c, p.role)) return { ok: false, error: "consult.closedNote" };
   // Quick help is a short written answer: calls come with the full chat (upgrade).
   if (p.c.kind === "quick") return { ok: false, error: "quick.noCalls" };
   if (!(await rateLimit(`call:${viewer.id}`, 20, 600))) return { ok: false, error: "common.tooMany" };
@@ -79,7 +79,7 @@ export async function answerCall(callId: string): Promise<{ ok: true; ice: IceSe
   if (!viewer) return { ok: false, error: "common.signInFirst" };
   const found = await callFor(callId, viewer.id);
   if (!found || found.call.callerId === viewer.id) return { ok: false, error: "common.notAllowed" };
-  if (!canSend(found.p.c)) return { ok: false, error: "consult.closedNote" };
+  if (!canSend(found.p.c, found.p.role)) return { ok: false, error: "consult.closedNote" };
   const now = new Date();
   if (ringExpired(found.call.createdAt, now, business.consult.call.ringSeconds + 15))
     return { ok: false, error: "call.over" };

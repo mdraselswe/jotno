@@ -20,5 +20,13 @@ export {
   type QueuedPayment,
 } from "./manual-queries";
 export { expireUnpaid, payDeadline } from "./jobs";
+export {
+  beginTransfer,
+  paidCash,
+  switchCandidates,
+  transferPendingSql,
+  type BeginTransfer,
+  type SwitchChoice,
+} from "./transfer";
 export { vetLedger, platformSummary } from "./reports";
 export { afterPaymentPath } from "./target";

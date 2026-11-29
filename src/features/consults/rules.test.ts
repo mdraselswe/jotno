@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { canSend, closesAt, needsAutoRefund, needsClose, nudgeStep, replyMinutesLeft, roleIn } from "./rules";
+import {
+  canSend,
+  closesAt,
+  handoffLate,
+  mayHandOff,
+  maySwitch,
+  needsAutoRefund,
+  needsClose,
+  nudgeStep,
+  replyMinutesLeft,
+  roleIn,
+} from "./rules";
 
 const policy = { openHours: 24, replyWindowMinutes: 30 };
 const opened = new Date("2026-12-01T10:00:00Z");
@@ -39,6 +50,14 @@ describe("consult rules", () => {
   it("only active consults take messages", () => {
     expect(canSend(active)).toBe(true);
     expect(canSend({ status: "closed" })).toBe(false);
+    expect(canSend({ status: "transferred" })).toBe(false);
+  });
+
+  it("a vet who handed the chat off can't write in it; the owner still can", () => {
+    const handed = { status: "active" as const, handoffAt: at(5) };
+    expect(canSend(handed, "vet")).toBe(false);
+    expect(canSend(handed, "owner")).toBe(true);
+    expect(canSend({ status: "active", handoffAt: null }, "vet")).toBe(true);
   });
 
   it("knows who is who", () => {
@@ -47,6 +66,29 @@ describe("consult rules", () => {
     expect(roleIn(c, "u2")).toBe("vet");
     expect(roleIn(c, "u3")).toBeNull();
     expect(roleIn(c, undefined)).toBeNull();
+  });
+});
+
+describe("switching vets", () => {
+  const waiting = { ...active, kind: "full" as const, handoffAt: null };
+  it("lets the owner switch after the wait, or at once when the vet hands off", () => {
+    expect(maySwitch(waiting, at(14), 15)).toBe(false);
+    expect(maySwitch(waiting, at(15), 15)).toBe(true);
+    expect(maySwitch({ ...waiting, handoffAt: at(2) }, at(3), 15)).toBe(true);
+  });
+  it("never once the vet replied, for quick help, or after the chat ended", () => {
+    expect(maySwitch({ ...waiting, firstReplyAt: at(1) }, at(20), 15)).toBe(false);
+    expect(maySwitch({ ...waiting, kind: "quick" }, at(20), 15)).toBe(false);
+    expect(maySwitch({ ...waiting, status: "refunded" }, at(20), 15)).toBe(false);
+  });
+  it("lets the vet hand off once, before replying", () => {
+    expect(mayHandOff(waiting)).toBe(true);
+    expect(mayHandOff({ ...waiting, handoffAt: at(1) })).toBe(false);
+    expect(mayHandOff({ ...waiting, firstReplyAt: at(1) })).toBe(false);
+  });
+  it("marks a hand-off late only after the grace minutes", () => {
+    expect(handoffLate(opened, at(10), 10)).toBe(false);
+    expect(handoffLate(opened, at(11), 10)).toBe(true);
   });
 });
 

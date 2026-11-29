@@ -73,6 +73,7 @@ export function StartConsultForm({
   const [error, setError] = useState<string | null>(null);
   const [usePoints, setUsePoints] = useState(false);
   const [share, setShare] = useState(false);
+  const [autoReassign, setAutoReassign] = useState(false);
   const canShare = !onAsk && petId !== "" && sharePets.includes(petId);
   const [pending, start] = useTransition();
   const { upload, busy, error: uploadError } = useUpload("chat");
@@ -101,6 +102,7 @@ export function StartConsultForm({
               ...input,
               followUpOf: followUp?.id ?? null,
               shareHistory: canShare && share,
+              autoReassign,
             })
           : null;
       if (r && !r.ok) setError(t(r.error));
@@ -247,6 +249,20 @@ export function StartConsultForm({
           <span className="grid gap-0.5">
             <span className="font-medium">{t("followup.share")}</span>
             <span className="text-muted-foreground">{t("followup.shareSub")}</span>
+          </span>
+        </label>
+      ) : null}
+
+      {!onAsk ? (
+        <label className="flex items-start gap-3 rounded-(--radius-xl) bg-muted/60 px-4 py-3 text-sm ring-1 ring-foreground/8">
+          <Checkbox
+            checked={autoReassign}
+            onCheckedChange={(v) => setAutoReassign(v === true)}
+            className="mt-0.5"
+          />
+          <span className="grid gap-0.5">
+            <span className="font-medium">{t("switch.consent")}</span>
+            <span className="text-muted-foreground">{t("switch.consentSub")}</span>
           </span>
         </label>
       ) : null}

@@ -3,7 +3,14 @@ import { and, eq, isNull, lte, sql } from "drizzle-orm";
 import { business } from "@/config";
 import { adminConsultPath, chatPath, ROUTES } from "@/config/routes";
 import { notify, notifyAdmins } from "@/features/notifications/server";
-import { refundConsult } from "@/features/payments/server";
+import { autoPick } from "@/features/payments";
+import {
+  beginTransfer,
+  paidCash,
+  refundConsult,
+  switchCandidates,
+  transferPendingSql,
+} from "@/features/payments/server";
 import { formatter, translator } from "@/i18n";
 import { db, schema } from "@/infrastructure/db";
 import { localeHref } from "@/lib/locale-href";
@@ -20,14 +27,18 @@ const C = schema.consults;
  */
 export async function runConsultJobs(): Promise<{
   nudged: number;
+  moved: number;
+  offered: number;
   refunded: number;
   closed: number;
   reminded: number;
 }> {
   const window = business.consult.replyWindowMinutes;
   const nudged = await nudgeSilentVets(window);
+  const moved = await autoMove();
+  const offered = await offerSwitch();
   const silent = await db()
-    .select({ id: C.id, providerId: C.providerId })
+    .select({ id: C.id, providerId: C.providerId, handoffAt: C.handoffAt })
     .from(C)
     .where(
       and(
@@ -36,14 +47,17 @@ export async function runConsultJobs(): Promise<{
         sql`${C.openedAt} <= now() - make_interval(mins => ${window})`,
         // Never refund in the middle of a call: it may become the reply when it ends.
         sql`not exists (select 1 from calls k where k.consult_id = ${C.id} and k.status = 'active')`,
+        // Nor while the owner is paying to move it to another vet (the new vet gets a fresh window).
+        sql`not ${transferPendingSql}`,
       ),
     )
     .limit(50);
   let refunded = 0;
   for (const c of silent) {
-    if (await refundConsult(c.id, "vet_no_reply", null)) {
+    // A vet who said "can't now" already shows as busy; only a silent miss shows them offline.
+    if (await refundConsult(c.id, c.handoffAt ? "vet_handoff" : "vet_no_reply", null)) {
       refunded += 1;
-      await showOfflineAfterMiss(c.providerId);
+      if (!c.handoffAt) await showOfflineAfterMiss(c.providerId);
     }
   }
 
@@ -58,7 +72,89 @@ export async function runConsultJobs(): Promise<{
       .values(over.map((c) => ({ consultId: c.id, senderId: null, body: "system:closed" })));
   }
   const reminded = await remindFollowUps();
-  return { nudged, refunded, closed: over.length, reminded };
+  return { nudged, moved, offered, refunded, closed: over.length, reminded };
+}
+
+/** Waiting for a first reply, nobody talking, nothing being paid for a switch. */
+const stillWaiting = and(
+  eq(C.status, "active"),
+  eq(C.kind, "full"),
+  isNull(C.firstReplyAt),
+  sql`not exists (select 1 from calls k where k.consult_id = ${C.id} and k.status = 'active')`,
+  sql`not ${transferPendingSql}`,
+);
+const switchAfter = sql`${C.openedAt} <= now() - make_interval(mins => ${business.consult.switchAfterMinutes})`;
+
+/**
+ * The owner agreed at booking: when the vet hands off or hasn't replied in
+ * time, the chat moves on its own to an online vet at the same fee or less
+ * (never more; the rest goes back). Tried once per chat; with no such vet the
+ * owner chooses as usual.
+ */
+async function autoMove(): Promise<number> {
+  const due = await db()
+    .update(C)
+    .set({ autoTriedAt: new Date() })
+    .where(
+      and(
+        stillWaiting,
+        eq(C.autoReassign, true),
+        isNull(C.autoTriedAt),
+        sql`(${C.handoffAt} is not null or ${switchAfter})`,
+      ),
+    )
+    .returning();
+  let moved = 0;
+  for (const c of due) {
+    const vets = await switchCandidates({
+      ownerId: c.ownerId,
+      exceptProviderId: c.providerId,
+      suggested: c.handoffTo,
+    });
+    const pick = autoPick(vets, paidCash(c), c.handoffTo);
+    if (!pick) continue;
+    const [owner] = await db()
+      .select({ locale: schema.profiles.locale })
+      .from(schema.profiles)
+      .where(eq(schema.profiles.id, c.ownerId))
+      .limit(1);
+    const r = await beginTransfer({
+      consultId: c.id,
+      toProviderId: pick.id,
+      by: "auto",
+      locale: owner?.locale ?? "bn",
+      // Never asked: an automatic move only goes to a vet that needs no more money.
+      pay: () => Promise.reject(new Error("an automatic move never asks for money")),
+    });
+    if (r.ok) moved += 1;
+  }
+  return moved;
+}
+
+/** No reply after the wait: tell the owner once that they may switch vets or take the money back. */
+async function offerSwitch(): Promise<number> {
+  const due = await db()
+    .update(C)
+    .set({ switchOfferedAt: new Date() })
+    .where(and(stillWaiting, isNull(C.switchOfferedAt), isNull(C.handoffAt), switchAfter))
+    .returning({ id: C.id, ownerId: C.ownerId, providerId: C.providerId });
+  for (const c of due) {
+    const [row] = await db()
+      .select({ locale: schema.profiles.locale, vet: schema.providers.displayName })
+      .from(schema.profiles)
+      .innerJoin(schema.providers, eq(schema.providers.id, c.providerId))
+      .where(eq(schema.profiles.id, c.ownerId))
+      .limit(1);
+    const locale = row?.locale ?? "bn";
+    const t = translator(locale);
+    await notify(c.ownerId, "consult.switchOffer", {
+      title: t("switch.offerTitle", { name: row?.vet ?? "" }),
+      body: t("switch.offerBody"),
+      url: localeHref(locale, chatPath(c.id)),
+      tag: `consult-${c.id}`,
+    });
+  }
+  return due.length;
 }
 
 /**
@@ -85,6 +181,8 @@ async function nudgeSilentVets(window: number): Promise<number> {
       and(
         eq(C.status, "active"),
         isNull(C.firstReplyAt),
+        // The vet said they can't: no more "owner waiting" pushes to them.
+        isNull(C.handoffAt),
         // Already on a call with the owner: no "owner waiting" reminders.
         sql`not exists (select 1 from calls k where k.consult_id = ${C.id} and k.status = 'active')`,
       ),

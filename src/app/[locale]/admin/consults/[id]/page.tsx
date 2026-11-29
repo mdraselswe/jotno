@@ -59,6 +59,9 @@ const SYSTEM: Record<string, MessageKey> = {
   "system:refunded:admin": "consult.sysRefundedAdmin",
   "system:rx": "monitor.tl.rx",
   "system:followup:asked": "followup.sysAsked",
+  "system:handoff": "switch.sysHandoff",
+  "system:moved": "switch.sysMoved",
+  "system:transferred": "switch.sysTransferred",
 };
 
 async function Detail({ params }: { params: Promise<{ id: string }> }) {

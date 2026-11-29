@@ -16,7 +16,7 @@ export interface FollowUpParent {
   ownerId: string;
   providerId: string;
   patientId: string | null;
-  status: "pending_payment" | "active" | "closed" | "refunded" | "cancelled";
+  status: "pending_payment" | "active" | "closed" | "refunded" | "cancelled" | "transferred";
   firstReplyAt: Date | null;
 }
 

@@ -23,6 +23,7 @@ import {
 } from "@/components/layout/app-ui";
 import { SuspenseReveal } from "@/components/motion/suspense-reveal";
 import { ButtonLink } from "@/components/ui/button-link";
+import { business } from "@/config";
 import { adminConsultPath, adminVetPath, ROUTES, vetPath } from "@/config/routes";
 import {
   AdminDetailSkeleton,
@@ -41,7 +42,13 @@ import {
   type VerifyCheck,
   type VerifyOverride,
 } from "@/features/admin";
-import { providerForReview, vetConsultStats, vetMissedChats, adminMetadata } from "@/features/admin/server";
+import {
+  adminMetadata,
+  providerForReview,
+  vetConsultStats,
+  vetHandoffStats,
+  vetMissedChats,
+} from "@/features/admin/server";
 import { requireRole } from "@/features/auth/server";
 import { missingDocs, REQUIRED_DOCS, VetProfileForm, vetProfileValues } from "@/features/providers";
 import { getMyProvider } from "@/features/providers/server";
@@ -79,10 +86,11 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
   const r = await providerForReview(id);
   if (!r) notFound();
   const p = r.p;
-  const [editable, stats, missed] = await Promise.all([
+  const [editable, stats, missed, handoffs] = await Promise.all([
     getMyProvider(p.profileId),
     vetConsultStats(p.id),
     vetMissedChats(p.id),
+    vetHandoffStats(p.id),
   ]);
   // Share of chats the vet answered in time (a report for the team, not shown to owners).
   const answeredShare = stats.consults > 0 ? stats.answered / stats.consults : null;
@@ -399,7 +407,16 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
                 value={n(stats.reports)}
                 tone={stats.reports > 0 ? "danger" : "default"}
               />
+              <StatCard
+                label={t("monitor.handoffs")}
+                value={n(handoffs.handedOff)}
+                hint={handoffs.late > 0 ? t("monitor.handoffLate", { n: n(handoffs.late) }) : undefined}
+              />
+              <StatCard label={t("monitor.movedAway")} value={n(handoffs.movedAway)} />
             </StatGrid>
+            <p className="mt-2 text-xs text-muted-foreground">
+              {t("monitor.handoffHint", { n: business.consult.handoffGraceMinutes })}
+            </p>
           </section>
 
           {missed.length > 0 ? (

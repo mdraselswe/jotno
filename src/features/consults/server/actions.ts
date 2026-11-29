@@ -51,6 +51,8 @@ const startSchema = z.object({
   followUpOf: z.uuid().nullable().default(null),
   /** Let this vet see the pet's prescriptions from other vets. */
   shareHistory: z.boolean().default(false),
+  /** If this vet can't, an equal vet (same fee or less) may take the chat without asking. */
+  autoReassign: z.boolean().default(false),
 });
 
 /** Creates a consult awaiting payment and sends the owner to the gateway. */
@@ -132,6 +134,7 @@ export async function startConsult(
         summary: parsed.data.summary,
         followUpOf: parsed.data.followUpOf,
         shareHistory: parsed.data.shareHistory && parsed.data.patientId !== null,
+        autoReassign: parsed.data.autoReassign,
         discounted,
         offerFee: offer?.fee ?? null,
         offerDays: offer?.days ?? null,
@@ -186,7 +189,8 @@ export async function sendMessage(
     return { ok: false, error: "common.genericError" };
   const p = await participant(consultId, viewer.id);
   if (!p) return { ok: false, error: "common.notAllowed" };
-  if (!canSend(p.c)) return { ok: false, error: "consult.closedNote" };
+  if (!canSend(p.c, p.role))
+    return { ok: false, error: p.c.handoffAt ? "switch.handedOff" : "consult.closedNote" };
   if (p.role === "owner" && p.c.kind === "quick" && p.c.openedAt) {
     const [{ n } = { n: 0 }] = await db()
       .select({ n: sql<number>`count(*)::int` })
@@ -200,6 +204,20 @@ export async function sendMessage(
   if (parsed.data.imagePath && !ownsUpload(parsed.data.imagePath, "chat", viewer.id))
     return { ok: false, error: "common.notAllowed" };
   if (!(await rateLimit(`msg:${viewer.id}`, 120, 600))) return { ok: false, error: "common.tooMany" };
+  // The vet's first reply claims the chat in one conditional update: it can't
+  // land while the owner moves the chat to another vet (that needs no reply).
+  if (p.role === "vet" && !p.c.firstReplyAt) {
+    const [claimed] = await db()
+      .update(C)
+      .set({ firstReplyAt: new Date() })
+      .where(and(eq(C.id, consultId), eq(C.status, "active"), isNull(C.firstReplyAt), isNull(C.handoffAt)))
+      .returning({ id: C.id });
+    if (!claimed) {
+      const [now] = await db().select({ status: C.status }).from(C).where(eq(C.id, consultId)).limit(1);
+      if (now?.status !== "active")
+        return { ok: false, error: now?.status === "transferred" ? "switch.movedVet" : "consult.closedNote" };
+    }
+  }
 
   const [message] = await db()
     .insert(M)
@@ -212,12 +230,6 @@ export async function sendMessage(
     .returning();
   if (!message) return { ok: false, error: "common.genericError" };
 
-  if (p.role === "vet" && !p.c.firstReplyAt) {
-    await db()
-      .update(C)
-      .set({ firstReplyAt: new Date() })
-      .where(and(eq(C.id, consultId), isNull(C.firstReplyAt)));
-  }
   await db()
     .update(schema.providers)
     .set({ lastSeenAt: new Date() })

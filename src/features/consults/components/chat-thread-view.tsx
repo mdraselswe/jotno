@@ -2,7 +2,9 @@
 
 import {
   AlertCircle,
+  ArrowRightLeft,
   BellRing,
+  Hand,
   Check,
   CheckCheck,
   CircleCheck,
@@ -82,6 +84,9 @@ const SYSTEM_TEXT = {
   "system:refunded": { key: "consult.sysRefunded", icon: RotateCcw, tone: "text-info" },
   "system:refunded:admin": { key: "consult.sysRefundedAdmin", icon: RotateCcw, tone: "text-info" },
   "system:followup:asked": { key: "followup.sysAsked", icon: BellRing, tone: "text-primary" },
+  "system:handoff": { key: "switch.sysHandoff", icon: Hand, tone: "text-warning" },
+  "system:moved": { key: "switch.sysMoved", icon: ArrowRightLeft, tone: "text-muted-foreground" },
+  "system:transferred": { key: "switch.sysTransferred", icon: ArrowRightLeft, tone: "text-info" },
 } as const;
 
 /** Lines the app writes: consult opened/closed, prescriptions, calls. */

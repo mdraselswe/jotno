@@ -40,3 +40,4 @@ export {
 } from "./queries";
 export { WaitingConsults } from "./waiting";
 export { WhileYouWait } from "./waiting-help";
+export { HandOffAction, MovedNotice, SwitchVetPanel } from "./switch-views";

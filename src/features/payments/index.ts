@@ -15,3 +15,4 @@ export {
   vetBalance,
   type VetBalance,
 } from "./ledger";
+export { autoPick, orderChoices, transferMoney, type TransferMoney } from "./transfer";

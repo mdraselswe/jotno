@@ -64,6 +64,8 @@ export function consultTone(status: string): BadgeTone {
       return "warning";
     case "cancelled":
       return "danger";
+    case "transferred":
+      return "neutral";
     default:
       return "neutral";
   }

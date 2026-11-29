@@ -16,14 +16,19 @@ export {
   type FollowUpSettingsError,
 } from "./follow-up-price";
 export { RequestFollowUpButton } from "./components/request-follow-up";
+export { RefreshAt } from "./components/switch-vet";
 export { callLineText, clock, parseCallLine, talkSeconds, type CallMedia, type CallStatus } from "./calls";
 export { CloseConsultButton, ReplyCountdown, ReviewForm, StartConsultForm } from "./components/consult-forms";
 export {
   canSend,
   closesAt,
+  handoffLate,
+  mayHandOff,
+  maySwitch,
   needsAutoRefund,
   needsClose,
   replyMinutesLeft,
   roleIn,
   type ConsultStatus,
+  type SwitchState,
 } from "./rules";

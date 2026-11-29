@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { headers } from "next/headers";
 import { business, site } from "@/config";
 import { translator } from "@/i18n";
@@ -14,6 +14,7 @@ import { audit } from "@/infrastructure/db/helpers";
 import { payments as gateway, usesGateway, type VerifiedPayment } from "@/infrastructure/payments";
 import { localeHref } from "@/lib/locale-href";
 import { paidRows, platformRefundRows, platformRows, refundRows, type LedgerRow } from "../ledger";
+import { finishTransfer, refundChatMoney } from "./transfer";
 
 const P = schema.payments;
 export type PaymentRow = typeof P.$inferSelect;
@@ -213,6 +214,18 @@ async function applyPaid(payment: PaymentRow, locale: string) {
   const now = new Date();
   switch (payment.purpose) {
     case "consult": {
+      // The difference for moving a chat to another vet: the move happens now (or the money goes back).
+      const [moving] = await db()
+        .select({ id: schema.consults.id })
+        .from(schema.consults)
+        .where(
+          and(eq(schema.consults.id, payment.refId), sql`${schema.consults.transferredFrom} is not null`),
+        )
+        .limit(1);
+      if (moving) {
+        await finishTransfer(moving.id, payment, locale);
+        return;
+      }
       const closes = new Date(now.getTime() + business.consult.openHours * 3_600_000);
       const [c] = await db()
         .update(schema.consults)
@@ -359,7 +372,7 @@ async function applyPaid(payment: PaymentRow, locale: string) {
  * with manual wallets the payment becomes "refund due" and an admin sends it
  * from /admin/payments. Writes the reversing ledger rows either way.
  */
-async function refundPayment(
+export async function refundPayment(
   payment: PaymentRow,
   reason: string,
 ): Promise<{ ok: boolean; reference?: string }> {
@@ -399,26 +412,44 @@ export async function refundConsult(
           .where(eq(schema.quickRequests.consultId, consultId))
           .limit(1)
       : [];
+  // A full chat may be paid by more than one payment (moved from another vet, plus a difference).
   const [payment] = await db()
     .select()
     .from(P)
     .where(
       and(
-        quick?.paymentId ? eq(P.id, quick.paymentId) : and(eq(P.purpose, "consult"), eq(P.refId, consultId)),
+        quick?.paymentId
+          ? eq(P.id, quick.paymentId)
+          : or(
+              eq(P.movedTo, consultId),
+              and(isNull(P.movedTo), eq(P.purpose, "consult"), eq(P.refId, consultId)),
+            ),
         eq(P.status, "paid"),
+        sql`${P.refundOf} is null`,
       ),
     )
     .limit(1);
   if (!payment) return false;
 
+  // Refunds for "no reply" happen only while there is still no reply and no live call
+  // (one conditional update, so a reply or a call landing now wins).
+  const noAnswer =
+    reason === "vet_no_reply" || reason === "vet_handoff" || reason === "owner_switch"
+      ? and(
+          isNull(schema.consults.firstReplyAt),
+          sql`not exists (select 1 from calls k where k.consult_id = ${schema.consults.id} and k.status = 'active')`,
+        )
+      : undefined;
   const moved = await db()
     .update(schema.consults)
     .set({ status: "refunded", closedAt: new Date(), closeReason: reason })
-    .where(and(eq(schema.consults.id, consultId), eq(schema.consults.status, "active")))
+    .where(and(eq(schema.consults.id, consultId), eq(schema.consults.status, "active"), noAnswer))
     .returning({ id: schema.consults.id });
   if (moved.length === 0) return false;
 
-  const result = await refundPayment(payment, reason);
+  const result = quick
+    ? await refundPayment(payment, reason)
+    : await refundChatMoney(consultId, c.fee - c.pointsUsed * 100, reason);
   if (quick)
     await db()
       .update(schema.quickRequests)
@@ -436,7 +467,7 @@ export async function refundConsult(
       memo: `refund: ${reason}${result.reference ? ` (${result.reference})` : ""}`,
     }),
   );
-  const noReply = reason === "vet_no_reply";
+  const noReply = reason === "vet_no_reply" || reason === "vet_handoff" || reason === "owner_switch";
   await db()
     .insert(schema.messages)
     .values({ consultId: c.id, senderId: null, body: noReply ? "system:refunded" : "system:refunded:admin" });
@@ -450,7 +481,13 @@ export async function refundConsult(
   const t = translator(locale);
   await notify(c.ownerId, "consult.refunded", {
     title: t("consult.pushRefundTitle"),
-    body: t(noReply ? "consult.pushRefundNoReply" : "consult.pushRefundAdmin"),
+    body: t(
+      reason === "owner_switch"
+        ? "switch.pushRefunded"
+        : noReply
+          ? "consult.pushRefundNoReply"
+          : "consult.pushRefundAdmin",
+    ),
     url: localeHref(locale, chatPath(c.id)),
     tag: `consult-${c.id}`,
   });
