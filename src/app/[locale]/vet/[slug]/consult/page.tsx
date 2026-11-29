@@ -9,7 +9,7 @@ import { business } from "@/config";
 import { consultStartPath, ROUTES } from "@/config/routes";
 import { getViewer } from "@/features/auth/server";
 import { followUpHref, offerFor, StartConsultForm } from "@/features/consults";
-import { followUpQuoteFor, followUpStart } from "@/features/consults/server";
+import { followUpQuoteFor, followUpStart, petsWithOtherRx } from "@/features/consults/server";
 import { listPets } from "@/features/pets/server";
 import { chatPointsCap } from "@/features/referrals/server";
 import { VetOfflineNotice, VetPhoto } from "@/features/providers";
@@ -61,6 +61,8 @@ async function Start({
     ? followUpHref(locale, slug, wantedFollowUp)
     : localeHref(locale, consultStartPath(slug));
   const fee = taka(fmt, price);
+  // Pets with another vet's prescriptions: the owner may share them with this vet.
+  const sharePets = viewer && pets.length > 0 ? await petsWithOtherRx(viewer.id, vet.id) : [];
   // What this chat will offer for a follow-up afterwards (a lower-price follow-up offers none).
   const offer = quote?.discounted ? null : offerFor(vet, business.consult.followUp);
   const rules = [
@@ -174,6 +176,7 @@ async function Start({
             feeLabel={fee}
             maxPhotos={business.consult.intakePhotos}
             maxPoints={maxPoints}
+            sharePets={sharePets}
             followUp={
               followUp
                 ? {

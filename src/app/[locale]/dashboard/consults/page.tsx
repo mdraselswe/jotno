@@ -3,7 +3,7 @@ import { EmptyState } from "@/components/layout/app-ui";
 import { ConsultList } from "@/components/layout/consult-list";
 import { Private, PrivateHeading } from "@/components/layout/private-page";
 import { ROUTES } from "@/config/routes";
-import { listVetConsults } from "@/features/consults/server";
+import { FollowUpDueList, listVetConsults } from "@/features/consults/server";
 import { requireVet } from "@/features/providers/server";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
@@ -23,6 +23,7 @@ async function Consults() {
   return (
     <div className="grid gap-6">
       <PrivateHeading title={t("consult.vetListTitle")} icon={MessagesSquare} />
+      <FollowUpDueList providerId={provider.id} locale={locale} />
       {items.length === 0 ? (
         <EmptyState
           icon={MessagesSquare}

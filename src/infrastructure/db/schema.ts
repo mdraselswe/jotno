@@ -575,6 +575,8 @@ export const consults = pgTable(
     offerRemindedAt: tstz("offer_reminded_at"),
     /** When the vet asked the owner to book a follow-up. */
     followUpAskedAt: tstz("follow_up_asked_at"),
+    /** The owner let this vet see the pet's prescriptions from other vets (prescriptions only, never messages). */
+    shareHistory: boolean("share_history").notNull().default(false),
     summary: text("summary").notNull(),
     openedAt: tstz("opened_at"),
     firstReplyAt: tstz("first_reply_at"),

@@ -32,6 +32,8 @@ export interface ConsultView {
   followUpOf: string | null;
   /** When the vet asked the owner for a follow-up of this chat. */
   followUpAskedAt: Date | null;
+  /** The owner shared the pet's prescriptions from other vets with this vet. */
+  shareHistory: boolean;
   openedAt: Date | null;
   firstReplyAt: Date | null;
   closesAt: Date | null;
@@ -121,6 +123,7 @@ export async function getConsult(
     summary: row.c.summary,
     followUpOf: row.c.followUpOf,
     followUpAskedAt: row.c.followUpAskedAt,
+    shareHistory: row.c.shareHistory,
     openedAt: row.c.openedAt,
     firstReplyAt: row.c.firstReplyAt,
     closesAt: row.c.closesAt,

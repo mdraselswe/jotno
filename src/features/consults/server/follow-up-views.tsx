@@ -1,9 +1,19 @@
 import "server-only";
-import { CalendarClock, ChevronDown, FileText, History, MessagesSquare, Pill, Repeat } from "lucide-react";
+import {
+  CalendarClock,
+  ChevronDown,
+  FileText,
+  History,
+  MessagesSquare,
+  Pill,
+  Repeat,
+  Share2,
+  Stethoscope,
+} from "lucide-react";
 import Link from "next/link";
-import { StatusBadge } from "@/components/layout/app-ui";
+import { SectionCard, StatusBadge } from "@/components/layout/app-ui";
 import { ButtonLink } from "@/components/ui/button-link";
-import { adminConsultPath, chatPath, prescriptionPath } from "@/config/routes";
+import { adminConsultPath, chatPath, prescriptionPath, ROUTES } from "@/config/routes";
 import { getFormatter, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
 import { cn } from "@/lib/utils";
@@ -11,7 +21,15 @@ import { taka } from "@/lib/money";
 import { followUpHref } from "../follow-up";
 import { daysLeft } from "../follow-up-price";
 import { followUpDay } from "../prescription";
-import { followUpQuoteFor, followUpsOf, previousChat, type PastVisit } from "./follow-up-queries";
+import {
+  followUpQuoteFor,
+  followUpsDue,
+  followUpsOf,
+  petVisits,
+  previousChat,
+  sharedHistory,
+  type PastVisit,
+} from "./follow-up-queries";
 
 const dayDate = (day: string) => new Date(`${day}T00:00:00Z`);
 
@@ -263,6 +281,176 @@ export async function FollowUpCta({
       >
         <Repeat aria-hidden="true" />
         {t(open ? "followup.openOne" : "followup.cta")}
+      </ButtonLink>
+    </section>
+  );
+}
+
+const TEXT_LINK =
+  "rounded-(--radius-sm) font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+
+/** Owner, on a pet's page: every chat about this pet, newest first, with what the vet found. */
+export async function PetVisitsCard({
+  ownerId,
+  patientId,
+  locale,
+}: {
+  ownerId: string;
+  patientId: string;
+  locale: string;
+}) {
+  const t = await getT();
+  const fmt = await getFormatter();
+  const visits = await petVisits(ownerId, patientId);
+  return (
+    <SectionCard title={t("followup.timeline")} description={t("followup.timelineSub")} icon={Stethoscope}>
+      {visits.length === 0 ? (
+        <div className="grid justify-items-start gap-3">
+          <p className="text-sm text-pretty text-muted-foreground">{t("followup.timelineEmpty")}</p>
+          <ButtonLink href={localeHref(locale, ROUTES.vets)} variant="outline" size="sm">
+            <MessagesSquare aria-hidden="true" />
+            {t("followup.findVet")}
+          </ButtonLink>
+        </div>
+      ) : (
+        <ol className="relative grid gap-3 before:absolute before:inset-y-3 before:start-3.5 before:w-px before:bg-border">
+          {visits.map((v) => {
+            const again = v.rx ? followUpDay(v.rx.writtenAt, v.rx.followUpDays) : null;
+            const Icon = v.followUp ? Repeat : Stethoscope;
+            return (
+              <li key={v.id} className="relative flex gap-3">
+                <span className="relative z-1 mt-2.5 grid size-7 shrink-0 place-items-center rounded-full bg-primary/12 text-primary ring-4 ring-card">
+                  <Icon aria-hidden="true" className="size-3.5" />
+                </span>
+                <div className="grid min-w-0 flex-1 gap-1.5 rounded-(--radius-xl) bg-muted/50 p-3 text-sm">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <time dateTime={v.at.toISOString()} className="font-semibold">
+                      {fmt.date(v.at)}
+                    </time>
+                    <span className="text-muted-foreground">· {v.vetName}</span>
+                    {v.followUp ? <StatusBadge tone="info">{t("followup.badge")}</StatusBadge> : null}
+                    {v.status === "active" ? (
+                      <StatusBadge tone="success">{t("consult.status.active")}</StatusBadge>
+                    ) : null}
+                  </div>
+                  <p className="line-clamp-2 text-pretty text-muted-foreground">{v.summary}</p>
+                  {v.rx ? (
+                    <p className="text-pretty">
+                      <span className="font-medium">{t("rx.diagnosisPrint")}:</span> {v.rx.diagnosis}
+                    </p>
+                  ) : null}
+                  {again ? (
+                    <p className="flex items-center gap-1.5 text-xs font-medium text-primary">
+                      <CalendarClock aria-hidden="true" className="size-3.5 shrink-0" />
+                      {t("followup.checkAgain", { date: fmt.date(dayDate(again)) })}
+                    </p>
+                  ) : null}
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 pt-0.5">
+                    <Link href={localeHref(locale, chatPath(v.id))} className={TEXT_LINK}>
+                      {t("followup.openChat")}
+                    </Link>
+                    {v.rx ? (
+                      <Link href={localeHref(locale, prescriptionPath(v.id))} className={TEXT_LINK}>
+                        {t("followup.openRx")}
+                      </Link>
+                    ) : null}
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </SectionCard>
+  );
+}
+
+/** Vet, on their chats page: ended chats whose check-again day is near and that have no follow-up yet. */
+export async function FollowUpDueList({ providerId, locale }: { providerId: string; locale: string }) {
+  const due = await followUpsDue(providerId);
+  if (due.length === 0) return null;
+  const t = await getT();
+  const fmt = await getFormatter();
+  return (
+    <SectionCard title={t("followup.dueTitle")} description={t("followup.dueSub")} icon={CalendarClock}>
+      <ul className="grid gap-2">
+        {due.map((d) => {
+          const late = d.overdue;
+          return (
+            <li key={d.id}>
+              <Link
+                href={localeHref(locale, chatPath(d.id))}
+                className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-(--radius-xl) bg-muted/50 px-3 py-2.5 text-sm transition-colors duration-(--motion-fast) hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+              >
+                <span className="min-w-0 flex-1 font-semibold">
+                  {[d.petName, d.ownerName].filter(Boolean).join(" · ") || "—"}
+                </span>
+                <span
+                  className={cn("text-xs font-medium", late ? "text-destructive" : "text-muted-foreground")}
+                >
+                  {t(late ? "followup.dueLate" : "followup.dueOn", { date: fmt.date(d.dueAt) })}
+                </span>
+                {d.asked ? <StatusBadge tone="info">{t("followup.dueAsked")}</StatusBadge> : null}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </SectionCard>
+  );
+}
+
+/** Vet, in the pinned case: other vets' prescriptions for this pet, when the owner shared them. */
+export async function SharedRxList({ consultId }: { consultId: string }) {
+  const shared = await sharedHistory(consultId);
+  if (shared.length === 0) return null;
+  const t = await getT();
+  const fmt = await getFormatter();
+  return (
+    <div className="grid gap-1.5 border-t pt-2">
+      <p className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+        <Share2 aria-hidden="true" className="size-3.5" />
+        {t("followup.shared", { n: fmt.number(shared.length) })}
+      </p>
+      <ul className="grid gap-2">
+        {shared.map((r) => (
+          <li
+            key={r.consultId}
+            className="grid gap-0.5 rounded-(--radius-md) bg-muted/50 px-2 py-1.5 text-xs"
+          >
+            <span className="font-semibold">
+              <time dateTime={r.writtenAt.toISOString()}>{fmt.date(r.writtenAt)}</time> · {r.vetName}
+            </span>
+            <span>
+              <span className="font-medium">{t("rx.diagnosisPrint")}:</span> {r.diagnosis}
+            </span>
+            {r.items.length > 0 ? (
+              <span className="text-muted-foreground">
+                {r.items.map((i) => `${i.name} (${i.dose}, ${i.frequency})`).join("; ")}
+              </span>
+            ) : null}
+            {r.advice ? <span className="text-muted-foreground">{r.advice}</span> : null}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Owner, under an ended chat whose vet no longer takes chats on Jotno. */
+export async function VetGoneNotice({ locale }: { locale: string }) {
+  const t = await getT();
+  return (
+    <section
+      aria-labelledby="vet-gone-h"
+      className="mx-auto mb-4 grid w-full max-w-md justify-items-center gap-2 rounded-(--radius-2xl) bg-muted/60 p-4 text-center text-sm"
+    >
+      <h2 id="vet-gone-h" className="font-heading text-base font-bold">
+        {t("followup.vetGone")}
+      </h2>
+      <p className="text-pretty text-muted-foreground">{t("followup.vetGoneSub")}</p>
+      <ButtonLink href={localeHref(locale, ROUTES.vets)} variant="outline" size="sm">
+        {t("followup.findVet")}
       </ButtonLink>
     </section>
   );

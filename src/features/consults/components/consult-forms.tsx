@@ -46,6 +46,7 @@ export function StartConsultForm({
   onAsk,
   submitLabel,
   followUp = null,
+  sharePets = [],
 }: {
   /** The vet for a full chat (ignored when `onAsk` is given). */
   providerId?: string;
@@ -61,6 +62,8 @@ export function StartConsultForm({
   submitLabel?: string;
   /** A follow-up of this earlier chat; `petName` set means the pet is fixed. */
   followUp?: { id: string; petName: string | null } | null;
+  /** Pets with prescriptions from other vets: the owner may share them with this vet. */
+  sharePets?: string[];
 }) {
   const t = useT();
   const locale = useLocale();
@@ -69,6 +72,8 @@ export function StartConsultForm({
   const [photos, setPhotos] = useState<{ path: string; preview: string }[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [usePoints, setUsePoints] = useState(false);
+  const [share, setShare] = useState(false);
+  const canShare = !onAsk && petId !== "" && sharePets.includes(petId);
   const [pending, start] = useTransition();
   const { upload, busy, error: uploadError } = useUpload("chat");
   const picker = useRef<HTMLInputElement>(null);
@@ -92,7 +97,11 @@ export function StartConsultForm({
       const r = onAsk
         ? await onAsk(locale, input)
         : providerId
-          ? await startConsult(locale, providerId, { ...input, followUpOf: followUp?.id ?? null })
+          ? await startConsult(locale, providerId, {
+              ...input,
+              followUpOf: followUp?.id ?? null,
+              shareHistory: canShare && share,
+            })
           : null;
       if (r && !r.ok) setError(t(r.error));
     });
@@ -228,6 +237,16 @@ export function StartConsultForm({
           <span className="grid gap-0.5">
             <span className="font-medium">{t("grow.usePoints", { n: maxPoints })}</span>
             <span className="text-muted-foreground">{t("grow.usePointsSub")}</span>
+          </span>
+        </label>
+      ) : null}
+
+      {canShare ? (
+        <label className="flex items-start gap-3 rounded-(--radius-xl) bg-info/8 px-4 py-3 text-sm ring-1 ring-info/20">
+          <Checkbox checked={share} onCheckedChange={(v) => setShare(v === true)} className="mt-0.5" />
+          <span className="grid gap-0.5">
+            <span className="font-medium">{t("followup.share")}</span>
+            <span className="text-muted-foreground">{t("followup.shareSub")}</span>
           </span>
         </label>
       ) : null}

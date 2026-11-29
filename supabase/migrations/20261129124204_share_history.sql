@@ -1,0 +1,1 @@
+ALTER TABLE "consults" ADD COLUMN "share_history" boolean DEFAULT false NOT NULL;

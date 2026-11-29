@@ -17,6 +17,7 @@ import {
  */
 const OWNER = "owner@demo.jotno.test";
 const VET = "arif@demo.jotno.test";
+const OTHER_VET = "ayesha@demo.jotno.test";
 
 // Each person signs in once per run: asking for codes again soon after is rate limited.
 const sessions = new Map<string, Awaited<ReturnType<BrowserContext["storageState"]>>>();
@@ -291,5 +292,86 @@ test.describe("follow-up chats", () => {
       ["consult.followUpAsked:", `consult.followUpDue:${dueId}`, `consult.offerEnds:${endsId}`].sort(),
     );
     for (const n of sent) expect(n.url).toContain("followUp=");
+  });
+
+  test("the pet's chats, the vet's follow-ups due, and other vets' prescriptions shared by consent", async ({
+    browser,
+  }) => {
+    test.setTimeout(150_000);
+    const vet = await vetInfo();
+    // An ended chat with another vet, and one with this vet that is due for a check.
+    const otherId = await closedConsult(OWNER, OTHER_VET);
+    const dueId = await closedConsult(OWNER, VET);
+    const [pet] = await exec(async (db) => {
+      await db`update public.prescriptions set diagnosis = 'E2E other vet: ear mites' where consult_id = ${otherId}`;
+      await db`update public.prescriptions set updated_at = now() - interval '7 days 12 hours' where consult_id = ${dueId}`;
+      return db<{ id: string }[]>`select patient_id as id from public.consults where id = ${dueId}`;
+    });
+    if (!pet?.id) throw new Error("the demo owner has no pet");
+
+    // The vet's chats page lists the follow-up that is due.
+    const vetPage = await person(browser, VET, "/en/dashboard/consults/");
+    await expect(vetPage.getByRole("heading", { name: "Follow-ups due" })).toBeVisible({ timeout: 20_000 });
+    await expect(vetPage.locator(`a[href*="${dueId}"]`).first()).toBeVisible();
+    await axe(vetPage);
+
+    // The pet's page lists its chats with both vets and what each found.
+    const owner = await person(browser, OWNER, `/en/account/pets/${pet.id}/`);
+    await expect(owner.getByRole("heading", { name: "Vet chats" })).toBeVisible({ timeout: 20_000 });
+    await expect(owner.getByText("E2E other vet: ear mites")).toBeVisible();
+    await expect(owner.getByText("E2E diagnosis: mild sprain").first()).toBeVisible();
+    await axe(owner);
+
+    // Booking this vet, the owner may share the other vet's prescription.
+    await owner.goto(`/en/vet/${vet.slug}/consult/`);
+    const share = owner.getByRole("checkbox", { name: /^Let this vet see this pet's prescriptions/ });
+    await expect(async () => {
+      await owner.locator("#sc-pet").selectOption(pet.id);
+      await expect(share).toBeVisible({ timeout: 2_000 });
+      await share.check();
+      await expect(share).toBeChecked({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
+    await owner.locator("#sc-summary").fill("E2E: shared booking, her ears itch again.");
+    await owner.getByRole("button", { name: /^Pay / }).click();
+    await expect(owner).not.toHaveURL(/\/consult\//, { timeout: 20_000 });
+    const [booked] = await exec(
+      (db) => db<{ id: string; share_history: boolean }[]>`
+        select id, share_history from public.consults where summary = 'E2E: shared booking, her ears itch again.'`,
+    );
+    expect(booked?.share_history).toBe(true);
+    if (!booked) throw new Error("no booking");
+    await markConsultPaid(booked.id);
+
+    // The vet sees it in the pinned case; without the owner's consent they don't.
+    await vetPage.goto(`/en/chat/${booked.id}/`);
+    await expect(vetPage.getByText("E2E other vet: ear mites")).toBeAttached({ timeout: 20_000 });
+    await expect(vetPage.getByText(/^Other vets' prescriptions \(1\)/)).toBeAttached();
+    await exec((db) => db`update public.consults set share_history = false where id = ${booked.id}`);
+    await vetPage.reload();
+    await expect(vetPage.getByText("E2E: shared booking, her ears itch again.").first()).toBeAttached({
+      timeout: 20_000,
+    });
+    await expect(vetPage.getByText("E2E other vet: ear mites")).toHaveCount(0);
+
+    // A vet who left: the ended chat says so instead of offering a follow-up.
+    try {
+      await exec(
+        (db) => db`update public.providers set status = 'suspended'
+          where profile_id = (select id from public.profiles where email = ${OTHER_VET})`,
+      );
+      await owner.goto(`/en/chat/${otherId}/`);
+      await expect(
+        owner.getByRole("heading", { name: "This vet isn't taking chats on Jotno now" }),
+      ).toBeVisible({
+        timeout: 20_000,
+      });
+      await expect(owner.getByRole("link", { name: "Book a follow-up chat" })).toHaveCount(0);
+      await axe(owner);
+    } finally {
+      await exec(
+        (db) => db`update public.providers set status = 'verified'
+          where profile_id = (select id from public.profiles where email = ${OTHER_VET})`,
+      );
+    }
   });
 });

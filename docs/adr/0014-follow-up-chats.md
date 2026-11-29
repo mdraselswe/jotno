@@ -24,8 +24,14 @@ Reopening the old chat was considered and rejected: the reply window, the automa
 
 **Reminders.** The cron reminds the owner on the prescription's check-again day and the day before the lower price ends. Each reminder is sent once (`follow_up_reminded_at`, `offer_reminded_at`). The vet can also ask for a follow-up from an ended chat, which notifies the owner once.
 
+**History in one place.** A pet's page lists every chat about it with what each vet found (diagnosis, check-again day, links to the chat and prescription). A vet's chats page lists "Follow-ups due": ended chats whose prescription's check-again day is between a week ago and three days ahead, with no follow-up booked.
+
+**Another vet sees earlier prescriptions only with the owner's consent.** When the pet has prescriptions from other vets, the booking form offers an unticked checkbox to share them (`consults.share_history`, per chat). The vet then sees those prescriptions (diagnosis, medicines, advice, date, vet's name) in the pinned case: never the other chats' messages. This is checked in the server query (`sharedHistory`), not by RLS, because vets don't read other vets' consults directly.
+
+**A vet who left.** When the vet of an ended chat is no longer verified, the owner sees "this vet isn't taking chats now" with a link to find another vet, instead of the follow-up button.
+
 ## Consequences
 
-- Migrations `20261129095311_consult_follow_ups` and the follow-up pricing migration must be pushed to the live and demo databases before this reaches `main`.
+- Migrations `20261129095311_consult_follow_ups`, `20261129115333_follow_up_pricing` and `20261129124204_share_history` must be pushed to the live and demo databases before this reaches `main`.
 - Chats booked before this have no offer: their follow-ups cost the full fee.
 - Changing the limits is a config change in `src/config/business.ts`; offers already locked keep their price.

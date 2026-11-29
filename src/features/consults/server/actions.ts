@@ -49,6 +49,8 @@ const startSchema = z.object({
   usePoints: z.boolean().default(false),
   /** The earlier chat (same vet and pet) this one follows up. */
   followUpOf: z.uuid().nullable().default(null),
+  /** Let this vet see the pet's prescriptions from other vets. */
+  shareHistory: z.boolean().default(false),
 });
 
 /** Creates a consult awaiting payment and sends the owner to the gateway. */
@@ -129,6 +131,7 @@ export async function startConsult(
         commission,
         summary: parsed.data.summary,
         followUpOf: parsed.data.followUpOf,
+        shareHistory: parsed.data.shareHistory && parsed.data.patientId !== null,
         discounted,
         offerFee: offer?.fee ?? null,
         offerDays: offer?.days ?? null,

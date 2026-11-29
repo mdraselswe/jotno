@@ -13,6 +13,7 @@ export {
   followUpsOf,
   followUpVetSlug,
   pastVisits,
+  petsWithOtherRx,
   previousChat,
   type EarlierMessage,
   type FollowUpStart,
@@ -20,7 +21,15 @@ export {
   type PreviousChat,
   type RxBrief,
 } from "./follow-up-queries";
-export { FollowUpCta, PastVisitsList, PreviousChatCard } from "./follow-up-views";
+export {
+  FollowUpCta,
+  FollowUpDueList,
+  PastVisitsList,
+  PetVisitsCard,
+  PreviousChatCard,
+  SharedRxList,
+  VetGoneNotice,
+} from "./follow-up-views";
 export {
   getConsult,
   listOwnerConsults,

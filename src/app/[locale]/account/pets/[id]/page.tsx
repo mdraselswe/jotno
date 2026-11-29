@@ -20,6 +20,7 @@ import { adoptPath, petPath, ROUTES } from "@/config/routes";
 import { isAdoptionSpecies } from "@/features/adoption";
 import { openPostForPet } from "@/features/adoption/server";
 import { requireViewer } from "@/features/auth/server";
+import { PetVisitsCard } from "@/features/consults/server";
 import { dueState, HealthRing, ringProgress, type HealthKind } from "@/features/health";
 import { PushPrompt } from "@/features/notifications";
 import {
@@ -147,73 +148,76 @@ async function PetDetail({ params }: { params: Promise<{ id: string }> }) {
       </section>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_19rem]">
-        <SectionCard title={t("health.heading")} icon={HeartPulse} bodyClassName="grid gap-5">
-          <PushPrompt topic="reminders" />
-          <HealthRecordForm petId={pet.id} today={today} />
-          {records.length === 0 ? (
-            <EmptyState
-              icon={Syringe}
-              title={t("health.empty")}
-              body={t("ownerui.health.emptyBody")}
-              className="py-8"
-            />
-          ) : (
-            <section aria-labelledby="hist-h" className="grid gap-3">
-              <h3 id="hist-h" className="text-sm font-semibold text-muted-foreground">
-                {t("ownerui.health.history")}
-              </h3>
-              <ol className="relative grid gap-3 before:absolute before:inset-y-3 before:start-3.5 before:w-px before:bg-border">
-                {records.map((r) => {
-                  const kind = HEALTH_KINDS[r.kind];
-                  const Icon = kind.icon;
-                  const isCurrent = current.has(r.id);
-                  const s = isCurrent ? dueState(r.dueOn, today) : "none";
-                  const pill = s === "none" ? null : DUE_BADGE[s];
-                  return (
-                    <li key={r.id} className="relative flex gap-3">
-                      <span
-                        className={cn(
-                          "relative z-1 mt-2.5 grid size-7 shrink-0 place-items-center rounded-full ring-4 ring-card",
-                          DOT_TONE[s],
-                        )}
-                      >
-                        <Icon aria-hidden="true" className="size-3.5" />
-                      </span>
-                      <div
-                        className={cn(
-                          "flex min-w-0 flex-1 flex-wrap items-start gap-x-3 gap-y-1.5 rounded-(--radius-xl) p-3",
-                          isCurrent ? "bg-muted/50" : "opacity-80",
-                        )}
-                      >
-                        <div className="grid min-w-0 flex-1 gap-0.5">
-                          <p className="font-semibold break-words">
-                            {r.title}{" "}
-                            <span className="text-xs font-normal text-muted-foreground">
-                              · {t(kind.label)}
-                            </span>
-                          </p>
-                          {r.givenOn ? (
-                            <p className="text-sm text-muted-foreground">
-                              {t("ownerui.health.given", { date: day(r.givenOn) })}
+        <div className="grid min-w-0 content-start gap-6">
+          <SectionCard title={t("health.heading")} icon={HeartPulse} bodyClassName="grid gap-5">
+            <PushPrompt topic="reminders" />
+            <HealthRecordForm petId={pet.id} today={today} />
+            {records.length === 0 ? (
+              <EmptyState
+                icon={Syringe}
+                title={t("health.empty")}
+                body={t("ownerui.health.emptyBody")}
+                className="py-8"
+              />
+            ) : (
+              <section aria-labelledby="hist-h" className="grid gap-3">
+                <h3 id="hist-h" className="text-sm font-semibold text-muted-foreground">
+                  {t("ownerui.health.history")}
+                </h3>
+                <ol className="relative grid gap-3 before:absolute before:inset-y-3 before:start-3.5 before:w-px before:bg-border">
+                  {records.map((r) => {
+                    const kind = HEALTH_KINDS[r.kind];
+                    const Icon = kind.icon;
+                    const isCurrent = current.has(r.id);
+                    const s = isCurrent ? dueState(r.dueOn, today) : "none";
+                    const pill = s === "none" ? null : DUE_BADGE[s];
+                    return (
+                      <li key={r.id} className="relative flex gap-3">
+                        <span
+                          className={cn(
+                            "relative z-1 mt-2.5 grid size-7 shrink-0 place-items-center rounded-full ring-4 ring-card",
+                            DOT_TONE[s],
+                          )}
+                        >
+                          <Icon aria-hidden="true" className="size-3.5" />
+                        </span>
+                        <div
+                          className={cn(
+                            "flex min-w-0 flex-1 flex-wrap items-start gap-x-3 gap-y-1.5 rounded-(--radius-xl) p-3",
+                            isCurrent ? "bg-muted/50" : "opacity-80",
+                          )}
+                        >
+                          <div className="grid min-w-0 flex-1 gap-0.5">
+                            <p className="font-semibold break-words">
+                              {r.title}{" "}
+                              <span className="text-xs font-normal text-muted-foreground">
+                                · {t(kind.label)}
+                              </span>
                             </p>
-                          ) : null}
-                          {isCurrent && r.dueOn ? (
-                            <p className="text-sm">{t("ownerui.health.next", { date: day(r.dueOn) })}</p>
-                          ) : null}
-                          {r.note ? <p className="text-sm text-pretty">{r.note}</p> : null}
+                            {r.givenOn ? (
+                              <p className="text-sm text-muted-foreground">
+                                {t("ownerui.health.given", { date: day(r.givenOn) })}
+                              </p>
+                            ) : null}
+                            {isCurrent && r.dueOn ? (
+                              <p className="text-sm">{t("ownerui.health.next", { date: day(r.dueOn) })}</p>
+                            ) : null}
+                            {r.note ? <p className="text-sm text-pretty">{r.note}</p> : null}
+                          </div>
+                          <div className="flex items-center gap-1">
+                            {pill ? <StatusBadge tone={pill.tone}>{t(pill.label)}</StatusBadge> : null}
+                            <DeleteRecordButton petId={pet.id} recordId={r.id} title={r.title} />
+                          </div>
                         </div>
-                        <div className="flex items-center gap-1">
-                          {pill ? <StatusBadge tone={pill.tone}>{t(pill.label)}</StatusBadge> : null}
-                          <DeleteRecordButton petId={pet.id} recordId={r.id} title={r.title} />
-                        </div>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            </section>
-          )}
-        </SectionCard>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+            )}
+          </SectionCard>
+          <PetVisitsCard ownerId={viewer.id} patientId={pet.id} locale={locale} />
+        </div>
 
         <div className="grid content-start gap-6">
           <SectionCard

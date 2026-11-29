@@ -25,6 +25,8 @@ import {
   PastVisitsList,
   PreviousChatCard,
   rxForVet,
+  SharedRxList,
+  VetGoneNotice,
 } from "@/features/consults/server";
 import { UpgradeQuickButton } from "@/features/quick";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
@@ -65,9 +67,8 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
     mayAsk ? followUpsOf(c.id) : [],
   ]);
   const askFollowUp = mayAsk && children.length === 0;
-  const followable =
+  const followUpAllowed =
     c.role === "owner" &&
-    c.vet.verified &&
     canFollowUp(
       {
         ownerId: c.ownerId,
@@ -78,6 +79,7 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
       },
       viewer.id,
     );
+  const followable = followUpAllowed && c.vet.verified;
   const back = localeHref(
     locale,
     c.role === "vet" ? ROUTES.vetConsults : c.role === "admin" ? adminConsultPath(c.id) : ROUTES.consults,
@@ -187,7 +189,14 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
           />
         ) : null
       }
-      history={isVet ? <PastVisitsList visits={visits} locale={locale} /> : null}
+      history={
+        isVet ? (
+          <>
+            <PastVisitsList visits={visits} locale={locale} />
+            {c.shareHistory ? <SharedRxList consultId={c.id} /> : null}
+          </>
+        ) : null
+      }
     >
       {quick ? (
         <div className="mb-4 grid gap-3 rounded-(--radius-2xl) bg-destructive/6 p-4 ring-1 ring-destructive/15">
@@ -209,6 +218,8 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
       ) : null}
       {followable ? (
         <FollowUpCta consultId={c.id} vetSlug={c.vet.slug} vetFee={c.vet.consultFee} locale={locale} />
+      ) : followUpAllowed ? (
+        <VetGoneNotice locale={locale} />
       ) : null}
       {askFollowUp ? <RequestFollowUpButton consultId={c.id} asked={c.followUpAskedAt !== null} /> : null}
       {c.role === "owner" && c.firstReplyAt && c.status !== "refunded" && !c.reviewed ? (
