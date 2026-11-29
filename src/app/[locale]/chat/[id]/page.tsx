@@ -6,8 +6,17 @@ import { breedName, speciesName } from "@/content/places";
 import { business, site } from "@/config";
 import { adminConsultPath, chatPath, ROUTES, vetPath } from "@/config/routes";
 import { requireViewer } from "@/features/auth/server";
-import { canWriteRx, ChatRoom, chatDayKey, ReviewForm } from "@/features/consults";
-import { adminCanRead, getConsult, rxForVet } from "@/features/consults/server";
+import { canFollowUp, canWriteRx, ChatRoom, chatDayKey, ReviewForm } from "@/features/consults";
+import {
+  adminCanRead,
+  consultStartedAt,
+  FollowUpCta,
+  getConsult,
+  pastVisits,
+  PastVisitsList,
+  PreviousChatCard,
+  rxForVet,
+} from "@/features/consults/server";
 import { UpgradeQuickButton } from "@/features/quick";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
@@ -34,7 +43,27 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
   const participant = c.role !== "admin";
   // The vet writes the prescription from here while they still may.
   const mayRx = isVet && canWriteRx(c, now);
-  const rx = mayRx ? await rxForVet(c.id, viewer.id) : null;
+  const [rx, visits, parentStartedAt] = await Promise.all([
+    mayRx ? rxForVet(c.id, viewer.id) : null,
+    // The vet's own earlier chats with this owner and pet.
+    isVet
+      ? pastVisits({ id: c.id, providerId: c.vet.id, ownerId: c.ownerId, patientId: c.pet?.id ?? null })
+      : [],
+    c.followUpOf ? consultStartedAt(c.followUpOf) : null,
+  ]);
+  const followable =
+    c.role === "owner" &&
+    c.vet.verified &&
+    canFollowUp(
+      {
+        ownerId: c.ownerId,
+        providerId: c.vet.id,
+        patientId: c.pet?.id ?? null,
+        status: c.status,
+        firstReplyAt: c.firstReplyAt,
+      },
+      viewer.id,
+    );
   const back = localeHref(
     locale,
     c.role === "vet" ? ROUTES.vetConsults : c.role === "admin" ? adminConsultPath(c.id) : ROUTES.consults,
@@ -133,6 +162,18 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
           : null
       }
       readOnlyReason={readOnlyReason}
+      pinnedNote={parentStartedAt ? t("followup.previousShort", { date: fmt.date(parentStartedAt) }) : null}
+      intro={
+        c.followUpOf ? (
+          <PreviousChatCard
+            parentId={c.followUpOf}
+            locale={locale}
+            role={c.role}
+            otherName={isVet ? (c.ownerName ?? "—") : c.vet.displayName}
+          />
+        ) : null
+      }
+      history={isVet ? <PastVisitsList visits={visits} locale={locale} /> : null}
     >
       {quick ? (
         <div className="mb-4 grid gap-3 rounded-(--radius-2xl) bg-destructive/6 p-4 ring-1 ring-destructive/15">
@@ -152,6 +193,7 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
           ) : null}
         </div>
       ) : null}
+      {followable ? <FollowUpCta consultId={c.id} vetSlug={c.vet.slug} locale={locale} /> : null}
       {c.role === "owner" && c.firstReplyAt && c.status !== "refunded" && !c.reviewed ? (
         <ReviewForm consultId={c.id} />
       ) : null}

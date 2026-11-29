@@ -22,6 +22,7 @@ import { adminui } from "./adminui";
 import { shopui } from "./shopui";
 import { grow } from "./grow";
 import { adopt } from "./adopt";
+import { followup } from "./followup";
 
 /**
  * Jotno's UI text, one pack per area (both languages side by side).
@@ -52,6 +53,7 @@ const PACKS = [
   shopui,
   grow,
   adopt,
+  followup,
 ] as const;
 
 type Merge<T extends readonly { en: object }[]> = T extends readonly [infer H, ...infer R]

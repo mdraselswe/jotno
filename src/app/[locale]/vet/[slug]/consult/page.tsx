@@ -1,13 +1,15 @@
-import { CircleAlert, Clock, LogIn, ShieldCheck } from "lucide-react";
+import { CircleAlert, Clock, LogIn, Repeat, ShieldCheck } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Spot } from "@/components/illustrations/spots";
+import { StatusBadge } from "@/components/layout/app-ui";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { business } from "@/config";
 import { consultStartPath, ROUTES } from "@/config/routes";
 import { getViewer } from "@/features/auth/server";
-import { StartConsultForm } from "@/features/consults";
+import { followUpHref, StartConsultForm } from "@/features/consults";
+import { followUpStart } from "@/features/consults/server";
 import { listPets } from "@/features/pets/server";
 import { chatPointsCap } from "@/features/referrals/server";
 import { VetOfflineNotice, VetPhoto } from "@/features/providers";
@@ -28,17 +30,33 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/vet/[slu
 
 const CARD = "rounded-(--radius-2xl) bg-card shadow-(--shadow-card) ring-1 ring-foreground/6";
 
-async function Start({ params }: { params: Promise<{ slug: string }> }) {
+async function Start({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { slug } = await params;
+  const { followUp: followUpParam } = await searchParams;
   const locale = await getLocale();
   const t = await getT();
   const fmt = await getFormatter();
   const vet = await getProviderBySlug(slug);
   if (!vet) notFound();
   const viewer = await getViewer();
-  const pets = viewer ? await listPets(viewer.id) : [];
+  const allPets = viewer ? await listPets(viewer.id) : [];
+  // A follow-up of an earlier chat with this vet: same pet, and the vet sees that chat.
+  const wantedFollowUp =
+    typeof followUpParam === "string" && /^[0-9a-f-]{36}$/.test(followUpParam) ? followUpParam : null;
+  const found = viewer && wantedFollowUp ? await followUpStart(wantedFollowUp, viewer.id) : null;
+  const followUp = found && found.providerId === vet.id ? found : null;
+  const pets = followUp?.patientId != null ? allPets.filter((p) => p.id === followUp.patientId) : allPets;
   const maxPoints = viewer ? await chatPointsCap(viewer.id, vet.id, vet.consultFee) : 0;
-  const here = localeHref(locale, consultStartPath(slug));
+  // Signing in comes back here, follow-up link included.
+  const here = wantedFollowUp
+    ? followUpHref(locale, slug, wantedFollowUp)
+    : localeHref(locale, consultStartPath(slug));
   const fee = taka(fmt, vet.consultFee);
   const rules = [
     {
@@ -75,6 +93,32 @@ async function Start({ params }: { params: Promise<{ slug: string }> }) {
         <p className="font-heading text-2xl font-bold text-primary tabular-nums">{fee}</p>
       </div>
 
+      {followUp ? (
+        <section aria-labelledby="sc-fu" className={cn(CARD, "grid gap-2 p-4 ring-info/20 sm:p-5")}>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="grid size-8 shrink-0 place-items-center rounded-(--radius-md) bg-info/12 text-info">
+              <Repeat aria-hidden="true" className="size-4" />
+            </span>
+            <h2 id="sc-fu" className="min-w-0 flex-1 font-heading text-base font-bold">
+              {t("followup.startOf", { date: fmt.date(followUp.endedAt) })}
+            </h2>
+            <StatusBadge tone="info">{t("followup.badge")}</StatusBadge>
+          </div>
+          <p className="text-sm text-pretty text-muted-foreground">
+            {t("followup.startSub", { name: vet.displayName })}
+          </p>
+          {followUp.diagnosis || followUp.summary ? (
+            <p className="line-clamp-2 text-sm">
+              {t("followup.lastTime", { text: followUp.diagnosis ?? followUp.summary })}
+            </p>
+          ) : null}
+        </section>
+      ) : wantedFollowUp && viewer ? (
+        <p className="rounded-(--radius-xl) bg-warning/15 px-4 py-3 text-sm text-warning-foreground dark:text-warning">
+          {t("followup.notAvailable")}
+        </p>
+      ) : null}
+
       {vet.availableNow ? null : <VetOfflineNotice t={t} fmt={fmt} />}
 
       <section className={cn(CARD, "grid gap-3 p-4 sm:p-5")} aria-labelledby="sc-how">
@@ -106,6 +150,14 @@ async function Start({ params }: { params: Promise<{ slug: string }> }) {
             feeLabel={fee}
             maxPhotos={business.consult.intakePhotos}
             maxPoints={maxPoints}
+            followUp={
+              followUp
+                ? {
+                    id: followUp.id,
+                    petName: followUp.patientId && pets[0]?.id === followUp.patientId ? pets[0].name : null,
+                  }
+                : null
+            }
           />
           <p className="text-center text-xs text-pretty text-muted-foreground">{t("pay.secure")}</p>
         </>
@@ -139,11 +191,14 @@ function StartSkeleton() {
   );
 }
 
-export default function StartConsultPage({ params }: PageProps<"/[locale]/vet/[slug]/consult">) {
+export default function StartConsultPage({
+  params,
+  searchParams,
+}: PageProps<"/[locale]/vet/[slug]/consult">) {
   return (
     <div className="container-page py-6 md:py-12">
       <Suspense fallback={<StartSkeleton />}>
-        <Start params={params} />
+        <Start params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );

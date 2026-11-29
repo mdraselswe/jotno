@@ -11,6 +11,7 @@
  */
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   bigserial,
   boolean,
   date,
@@ -557,6 +558,8 @@ export const consults = pgTable(
     pointsUsed: integer("points_used").notNull().default(0),
     /** The quick-help chat this full chat continued (upgrade). */
     upgradedFrom: uuid("upgraded_from"),
+    /** The earlier chat (same owner, vet and pet) this one follows up. */
+    followUpOf: uuid("follow_up_of").references((): AnyPgColumn => consults.id, { onDelete: "set null" }),
     summary: text("summary").notNull(),
     openedAt: tstz("opened_at"),
     firstReplyAt: tstz("first_reply_at"),
@@ -568,6 +571,7 @@ export const consults = pgTable(
   (t) => [
     index("consults_owner_idx").on(t.ownerId),
     index("consults_provider_idx").on(t.providerId, t.status),
+    index("consults_follow_up_idx").on(t.followUpOf),
     pgPolicy("consults_participants_read", {
       for: "select",
       to: authenticatedRole,

@@ -20,6 +20,8 @@ export interface ConsultRowData {
   otherPhoto?: string | null;
   /** The vet hasn't answered yet ("New" on the vet side). */
   firstReplyAt?: Date | null;
+  /** It follows up an earlier chat ("Follow-up" badge). */
+  followUp?: boolean;
   unread: number;
   /** The newest message or call line (the preview under the name). */
   last?: { body: string | null; hasImage: boolean; mine: boolean; at: Date } | null;
@@ -130,6 +132,7 @@ export function ConsultList({
                   ) : (
                     <StatusBadge tone={STATUS_TONE[c.status]}>{t(`consult.status.${c.status}`)}</StatusBadge>
                   )}
+                  {c.followUp ? <StatusBadge tone="info">{t("followup.badge")}</StatusBadge> : null}
                   <span className="text-xs text-muted-foreground tabular-nums">{taka(fmt, c.fee)}</span>
                 </span>
               </span>

@@ -20,6 +20,7 @@ import { commissionFor } from "@/features/payments";
 import { ownerCanSend } from "@/features/quick";
 import { maxPointsFor } from "@/features/referrals";
 import { chatCommissionBps, pointsOf, spendPoints } from "@/features/referrals/server";
+import { followUpBlock } from "../follow-up";
 import { canSend } from "../rules";
 import { endOpenCalls } from "./call-store";
 import { adminCanRead, participant } from "./participant";
@@ -36,6 +37,8 @@ const startSchema = z.object({
   photos: z.array(z.string()).max(business.consult.intakePhotos).default([]),
   /** Pay part of Jotno's commission with points. */
   usePoints: z.boolean().default(false),
+  /** The earlier chat (same vet and pet) this one follows up. */
+  followUpOf: z.uuid().nullable().default(null),
 });
 
 /** Creates a consult awaiting payment and sends the owner to the gateway. */
@@ -78,6 +81,14 @@ export async function startConsult(
     if (!pet) return { ok: false, error: "common.notAllowed" };
   }
 
+  if (parsed.data.followUpOf) {
+    const [parent] = await db().select().from(C).where(eq(C.id, parsed.data.followUpOf)).limit(1);
+    const block = parent
+      ? followUpBlock(parent, { ownerId: viewer.id, providerId: vet.id, patientId: parsed.data.patientId })
+      : "notOwner";
+    if (block) return { ok: false, error: block === "otherPet" ? "followup.samePet" : "common.notAllowed" };
+  }
+
   // Owners a vet invited pay the same fee, but Jotno takes less (the vet keeps more).
   const commission = commissionFor(vet.fee, await chatCommissionBps(viewer.id, vet.profileId));
   const wanted = parsed.data.usePoints
@@ -92,6 +103,7 @@ export async function startConsult(
       fee: vet.fee,
       commission,
       summary: parsed.data.summary,
+      followUpOf: parsed.data.followUpOf,
     })
     .returning({ id: C.id });
   if (!consult) return { ok: false, error: "common.genericError" };

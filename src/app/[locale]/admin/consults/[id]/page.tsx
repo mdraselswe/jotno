@@ -15,6 +15,7 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   PageHeader,
@@ -39,7 +40,7 @@ import {
 import { consultForAdmin, consultTimeline, type TimelineItem, adminMetadata } from "@/features/admin/server";
 import { requireRole } from "@/features/auth/server";
 import { clock } from "@/features/consults";
-import { READ_GRANT_MINUTES } from "@/features/consults/server";
+import { followUpChain, READ_GRANT_MINUTES } from "@/features/consults/server";
 import { refundReasonKey } from "@/features/payments";
 import type { MessageKey } from "@/i18n";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
@@ -64,7 +65,19 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   await requireRole(["admin"], locale, localeHref(locale, adminConsultPath(id)));
   const c = await consultForAdmin(id);
   if (!c) notFound();
-  const items = await consultTimeline(c.id, c.ownerId, c.vetProfileId);
+  const [items, chain] = await Promise.all([
+    consultTimeline(c.id, c.ownerId, c.vetProfileId),
+    followUpChain(c.id),
+  ]);
+  const consultLink = (cid: string, label: string) => (
+    <Link
+      key={cid}
+      href={localeHref(locale, adminConsultPath(cid))}
+      className="rounded-sm text-primary underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    >
+      {label}
+    </Link>
+  );
   const who = (w: "owner" | "vet" | null) =>
     t(w === "owner" ? "monitor.tl.owner" : w === "vet" ? "monitor.tl.vet" : "monitor.tl.someone");
   const late = Math.max(5, Math.floor(business.consult.replyWindowMinutes / 2));
@@ -136,6 +149,23 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           : refundText(c.closeReason),
     },
     { label: t("adminui.consult.photos"), value: t("monitor.photos", { n: fmt.number(c.photos) }) },
+    ...(chain.parent
+      ? [{ label: t("followup.adminOf"), value: consultLink(chain.parent.id, fmt.dateTime(chain.parent.at)) }]
+      : []),
+    ...(chain.children.length > 0
+      ? [
+          {
+            label: t("followup.adminChildren"),
+            value: (
+              <span className="flex flex-wrap gap-x-3 gap-y-1">
+                {chain.children.map((f) =>
+                  consultLink(f.id, `${fmt.dateTime(f.createdAt)} · ${t(`consult.status.${f.status}`)}`),
+                )}
+              </span>
+            ),
+          },
+        ]
+      : []),
   ];
 
   return (

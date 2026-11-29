@@ -84,6 +84,55 @@ export async function openConsult(ownerEmail: string, vetEmail: string): Promise
   }
 }
 
+/**
+ * An ended consult the vet answered: a message each way and a prescription
+ * (check again in 7 days), about the owner's first pet. Returns its id.
+ */
+export async function closedConsult(ownerEmail: string, vetEmail: string): Promise<string> {
+  const db = sql();
+  try {
+    // Repeated local runs would hit the 10-chats-an-hour limit when booking the follow-up.
+    await db`delete from public.rate_limits where key like ${"consult:%"}`;
+    const rows = await db<{ id: string; owner_id: string; vet_profile: string; provider_id: string }[]>`
+      insert into public.consults (owner_id, provider_id, patient_id, status, fee, commission, summary,
+        opened_at, first_reply_at, closes_at, closed_at, close_reason, created_at)
+      select o.id, p.id, (select id from public.patients pt where pt.owner_id = o.id order by created_at limit 1),
+        'closed', 50000, 5000, 'E2E: my cat limps on the left front leg.',
+        now() - interval '3 days', now() - interval '3 days' + interval '10 minutes',
+        now() - interval '2 days', now() - interval '2 days', 'time', now() - interval '3 days'
+      from public.profiles o, public.providers p
+      join public.profiles vp on vp.id = p.profile_id
+      where o.email = ${ownerEmail} and vp.email = ${vetEmail}
+      returning id, owner_id, provider_id, (select profile_id from public.providers where id = provider_id) as vet_profile`;
+    const c = rows[0];
+    if (!c) throw new Error("could not create a consult");
+    await db`
+      insert into public.messages (consult_id, sender_id, body, created_at) values
+        (${c.id}, ${c.owner_id}, 'E2E owner: she started limping yesterday.', now() - interval '3 days'),
+        (${c.id}, ${c.vet_profile}, 'E2E vet: rest her for a week and watch the swelling.', now() - interval '3 days' + interval '10 minutes')`;
+    await db`
+      insert into public.prescriptions (consult_id, provider_id, patient_id, diagnosis, items, advice, follow_up_days, created_at, updated_at)
+      select ${c.id}, ${c.provider_id}, patient_id, 'E2E diagnosis: mild sprain',
+        '[{"name":"Meloxicam 0.5 mg","dose":"1 tablet","frequency":"once a day","days":5}]'::jsonb,
+        'Keep her indoors.', 7, now() - interval '2 days', now() - interval '2 days'
+      from public.consults where id = ${c.id}`;
+    return c.id;
+  } finally {
+    await db.end();
+  }
+}
+
+/** Marks a consult waiting for payment as paid and open (what a confirmed payment does). */
+export async function markConsultPaid(id: string): Promise<void> {
+  const db = sql();
+  try {
+    await db`update public.consults set status = 'active', opened_at = now(), closes_at = now() + interval '24 hours' where id = ${id}`;
+    await db`insert into public.messages (consult_id, sender_id, body) values (${id}, null, 'system:opened')`;
+  } finally {
+    await db.end();
+  }
+}
+
 /** Removes the consults `openConsult` made (calls and messages go with them). */
 export async function removeTestConsults(): Promise<void> {
   const db = sql();

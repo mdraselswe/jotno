@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Clock, Loader2, Lock, MessageSquareText, Star, X } from "lucide-react";
+import { Camera, Clock, Loader2, Lock, MessageSquareText, PawPrint, Star, X } from "lucide-react";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -45,6 +45,7 @@ export function StartConsultForm({
   maxPoints = 0,
   onAsk,
   submitLabel,
+  followUp = null,
 }: {
   /** The vet for a full chat (ignored when `onAsk` is given). */
   providerId?: string;
@@ -58,6 +59,8 @@ export function StartConsultForm({
   onAsk?: (locale: string, input: AskInput) => Promise<{ ok: true } | { ok: false; error: MessageKey }>;
   /** Button text instead of "Pay {fee}" (e.g. a free retry). */
   submitLabel?: string;
+  /** A follow-up of this earlier chat; `petName` set means the pet is fixed. */
+  followUp?: { id: string; petName: string | null } | null;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -89,7 +92,7 @@ export function StartConsultForm({
       const r = onAsk
         ? await onAsk(locale, input)
         : providerId
-          ? await startConsult(locale, providerId, input)
+          ? await startConsult(locale, providerId, { ...input, followUpOf: followUp?.id ?? null })
           : null;
       if (r && !r.ok) setError(t(r.error));
     });
@@ -109,7 +112,12 @@ export function StartConsultForm({
             <p className="text-sm text-muted-foreground">{t("chatui.start.tellSub")}</p>
           </div>
         </div>
-        {pets.length > 0 ? (
+        {followUp?.petName ? (
+          <p className="flex items-center gap-2 text-sm font-semibold">
+            <PawPrint aria-hidden="true" className="size-4 text-primary" />
+            {t("followup.forPet", { pet: followUp.petName })}
+          </p>
+        ) : pets.length > 0 ? (
           <div className="grid gap-2">
             <Label htmlFor="sc-pet">{t("consult.whichPet")}</Label>
             <NativeSelect id="sc-pet" value={petId} onChange={(e) => setPetId(e.target.value)}>
@@ -132,7 +140,7 @@ export function StartConsultForm({
             maxLength={1000}
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
-            placeholder={t("consult.problemHint")}
+            placeholder={t(followUp ? "followup.problemHint" : "consult.problemHint")}
             aria-describedby={tooShort ? "sc-summary-min" : undefined}
             className="min-h-32"
           />

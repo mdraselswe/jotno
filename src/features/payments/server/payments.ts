@@ -245,7 +245,13 @@ async function applyPaid(payment: PaymentRow, locale: string) {
         .limit(1);
       if (vet) {
         await notify(vet.profileId, "consult.new", {
-          title: locale === "bn" ? "নতুন পেইড চ্যাট" : "New paid chat",
+          title: c.followUpOf
+            ? locale === "bn"
+              ? "নতুন ফলো-আপ চ্যাট"
+              : "New follow-up chat"
+            : locale === "bn"
+              ? "নতুন পেইড চ্যাট"
+              : "New paid chat",
           body: c.summary.slice(0, 120),
           url: localeHref(locale, chatPath(c.id)),
           tag: `consult-${c.id}`,

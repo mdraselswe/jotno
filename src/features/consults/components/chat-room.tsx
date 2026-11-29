@@ -1,6 +1,14 @@
 "use client";
 
-import { ArrowDown, ChevronDown, FilePenLine, MessagesSquare, PawPrint, ShieldAlert } from "lucide-react";
+import {
+  ArrowDown,
+  ChevronDown,
+  FilePenLine,
+  History,
+  MessagesSquare,
+  PawPrint,
+  ShieldAlert,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -74,6 +82,9 @@ export function ChatRoom({
   rx,
   readOnlyReason,
   selfLabel,
+  intro,
+  history,
+  pinnedNote,
   children,
 }: {
   consultId: string;
@@ -104,6 +115,12 @@ export function ChatRoom({
   readOnlyReason: string | null;
   /** Admin view: the owner's name (their bubbles are on the right). */
   selfLabel?: string;
+  /** Above the conversation (a follow-up's earlier chat). */
+  intro?: ReactNode;
+  /** Inside the pinned case, under the summary (the vet's earlier chats with this pet). */
+  history?: ReactNode;
+  /** A short line in the pinned case's summary row ("Follow-up of the chat on 12 Nov"). */
+  pinnedNote?: string | null;
   /** Under the conversation (the owner's review form). */
   children?: ReactNode;
 }) {
@@ -421,11 +438,18 @@ export function ChatRoom({
                 className="size-4 shrink-0 text-muted-foreground transition-transform duration-(--motion-fast) group-open:rotate-180"
               />
             </summary>
-            <div className="grid gap-1.5 ps-9 pt-2 pb-1 text-sm">
+            <div className="grid max-h-[50dvh] gap-1.5 overflow-y-auto ps-9 pt-2 pb-1 text-sm">
+              {pinnedNote ? (
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-primary">
+                  <History aria-hidden="true" className="size-3.5" />
+                  {pinnedNote}
+                </p>
+              ) : null}
               <p className="whitespace-pre-wrap text-foreground/85">{details.summary}</p>
               {details.notes ? (
                 <p className="whitespace-pre-wrap text-muted-foreground">{details.notes}</p>
               ) : null}
+              {history}
             </div>
           </details>
           {rx ? (
@@ -452,65 +476,63 @@ export function ChatRoom({
           onScroll={onScroll}
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-muted/35 px-2.5 pt-1 pb-4 sm:px-5"
         >
-          <ol
-            role="log"
-            aria-live="polite"
-            aria-relevant="additions"
-            aria-label={t("consult.messages")}
-            className="mx-auto flex max-w-2xl flex-col"
-          >
-            {rows.map((row) => {
-              if (row.kind === "day") return <DayPill key={row.key} day={row.day} today={today} />;
-              if (row.kind === "system")
+          {intro}
+          {/* The log role sits on a wrapper: on the <ol> itself it hides the list from screen readers. */}
+          <div role="log" aria-live="polite" aria-relevant="additions" aria-label={t("consult.messages")}>
+            <ol className="mx-auto flex max-w-2xl flex-col">
+              {rows.map((row) => {
+                if (row.kind === "day") return <DayPill key={row.key} day={row.day} today={today} />;
+                if (row.kind === "system")
+                  return (
+                    <SystemRow
+                      key={row.key}
+                      message={row.message}
+                      consultId={consultId}
+                      onCallBack={onCallBack}
+                    />
+                  );
+                const m = row.message;
                 return (
-                  <SystemRow
+                  <MessageBubble
                     key={row.key}
-                    message={row.message}
-                    consultId={consultId}
-                    onCallBack={onCallBack}
+                    message={m}
+                    mine={row.mine}
+                    position={row.position}
+                    other={otherForBubble}
+                    selfLabel={selfLabel}
+                    fresh={!loadedIds.has(m.id)}
+                    preview={previews[m.id] ?? null}
+                    receipt={
+                      row.mine && m.id === lastMineId && outgoing.length === 0
+                        ? lastMine?.readAt
+                          ? "seen"
+                          : "sent"
+                        : null
+                    }
                   />
                 );
-              const m = row.message;
-              return (
+              })}
+              {outgoing.map((o) => (
                 <MessageBubble
-                  key={row.key}
-                  message={m}
-                  mine={row.mine}
-                  position={row.position}
+                  key={o.key}
+                  message={{ id: o.key, body: o.body, hasImage: false, createdAt: o.createdAt }}
+                  mine
+                  position="single"
                   other={otherForBubble}
                   selfLabel={selfLabel}
-                  fresh={!loadedIds.has(m.id)}
-                  preview={previews[m.id] ?? null}
-                  receipt={
-                    row.mine && m.id === lastMineId && outgoing.length === 0
-                      ? lastMine?.readAt
-                        ? "seen"
-                        : "sent"
-                      : null
+                  fresh
+                  preview={o.preview}
+                  footer={
+                    <OutgoingFooter
+                      state={o.state}
+                      onRetry={() => retry(o.key)}
+                      onDiscard={() => discard(o.key)}
+                    />
                   }
                 />
-              );
-            })}
-            {outgoing.map((o) => (
-              <MessageBubble
-                key={o.key}
-                message={{ id: o.key, body: o.body, hasImage: false, createdAt: o.createdAt }}
-                mine
-                position="single"
-                other={otherForBubble}
-                selfLabel={selfLabel}
-                fresh
-                preview={o.preview}
-                footer={
-                  <OutgoingFooter
-                    state={o.state}
-                    onRetry={() => retry(o.key)}
-                    onDiscard={() => discard(o.key)}
-                  />
-                }
-              />
-            ))}
-          </ol>
+              ))}
+            </ol>
+          </div>
           {!otherReplied && !mineSent && !anyCall && outgoing.length === 0 ? (
             <div className="mx-auto mt-8 grid max-w-xs justify-items-center gap-3 text-center">
               <span className="grid size-12 place-items-center rounded-full bg-primary/10 text-primary">

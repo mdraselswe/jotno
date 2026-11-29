@@ -1,13 +1,14 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Repeat } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { Private } from "@/components/layout/private-page";
+import { ButtonLink } from "@/components/ui/button-link";
 import { breedName, speciesName } from "@/content/places";
 import { chatPath, productPath } from "@/config/routes";
 import { requireViewer } from "@/features/auth/server";
-import { followUpDay, RxBuyButton, RxPrintButton } from "@/features/consults";
-import { getPrescription } from "@/features/consults/server";
+import { followUpDay, followUpHref, RxBuyButton, RxPrintButton } from "@/features/consults";
+import { followUpVetSlug, getPrescription } from "@/features/consults/server";
 import { petAge } from "@/features/pets";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { dhakaDay } from "@/lib/dhaka";
@@ -24,6 +25,7 @@ async function Prescription({ params }: { params: Promise<{ id: string }> }) {
   const viewer = await requireViewer(locale, localeHref(locale, `${chatPath(id)}/prescription`));
   const rx = await getPrescription(id, viewer);
   if (!rx) notFound();
+  const followSlug = rx.role === "owner" ? await followUpVetSlug(id, viewer.id) : null;
 
   const today = dhakaDay(new Date());
   const age = rx.pet ? petAge(rx.pet.birthDate, today) : null;
@@ -51,6 +53,12 @@ async function Prescription({ params }: { params: Promise<{ id: string }> }) {
           {t("rx.back")}
         </Link>
         <div className="flex flex-wrap gap-2">
+          {followSlug ? (
+            <ButtonLink href={followUpHref(locale, followSlug, id)} variant="outline" size="sm">
+              <Repeat aria-hidden="true" />
+              {t("followup.cta")}
+            </ButtonLink>
+          ) : null}
           <RxBuyButton productIds={buyable} all />
           <RxPrintButton />
         </div>

@@ -28,6 +28,8 @@ export interface ConsultView {
   kind: (typeof C.$inferSelect)["kind"];
   fee: number;
   summary: string;
+  /** The earlier chat this one follows up. */
+  followUpOf: string | null;
   openedAt: Date | null;
   firstReplyAt: Date | null;
   closesAt: Date | null;
@@ -37,7 +39,15 @@ export interface ConsultView {
   ownerId: string;
   ownerName: string | null;
   ownerPhotoUrl: string | null;
-  vet: { id: string; profileId: string; displayName: string; slug: string; photoUrl: string | null };
+  vet: {
+    id: string;
+    profileId: string;
+    displayName: string;
+    slug: string;
+    photoUrl: string | null;
+    /** Verified and taking chats (a follow-up can be booked). */
+    verified: boolean;
+  };
   pet: {
     id: string;
     name: string;
@@ -72,6 +82,7 @@ export async function getConsult(
       vetProfileId: Pv.profileId,
       vetName: Pv.displayName,
       vetSlug: Pv.slug,
+      vetStatus: Pv.status,
       vetPhoto: vetPhotoPath,
       ownerName: schema.profiles.fullName,
       ownerPhoto: schema.profiles.avatarPath,
@@ -103,6 +114,7 @@ export async function getConsult(
     kind: row.c.kind,
     fee: row.c.fee,
     summary: row.c.summary,
+    followUpOf: row.c.followUpOf,
     openedAt: row.c.openedAt,
     firstReplyAt: row.c.firstReplyAt,
     closesAt: row.c.closesAt,
@@ -117,6 +129,7 @@ export async function getConsult(
       profileId: row.vetProfileId,
       displayName: row.vetName,
       slug: row.vetSlug,
+      verified: row.vetStatus === "verified",
       photoUrl: mediaUrl(row.vetPhoto),
     },
     pet: pet
@@ -150,6 +163,8 @@ export interface ConsultListItem {
   fee: number;
   createdAt: Date;
   firstReplyAt: Date | null;
+  /** It follows up an earlier chat. */
+  followUp: boolean;
   otherName: string | null;
   otherPhoto: string | null;
   unread: number;
@@ -223,6 +238,7 @@ export async function listOwnerConsults(ownerId: string): Promise<ConsultListIte
       fee: r.c.fee,
       createdAt: r.c.createdAt,
       firstReplyAt: r.c.firstReplyAt,
+      followUp: r.c.followUpOf !== null,
       otherName: r.name,
       otherPhoto: mediaUrl(r.photo),
       unread: unread.get(r.c.id) ?? 0,
@@ -257,6 +273,7 @@ export async function listVetConsults(
     fee: r.c.fee,
     createdAt: r.c.createdAt,
     firstReplyAt: r.c.firstReplyAt,
+    followUp: r.c.followUpOf !== null,
     otherName: r.name,
     otherPhoto: mediaUrl(r.photo),
     unread: unread.get(r.c.id) ?? 0,
