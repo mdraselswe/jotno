@@ -141,7 +141,7 @@ export async function getConsult(
     followUpOf: row.c.followUpOf,
     followUpAskedAt: row.c.followUpAskedAt,
     shareHistory: row.c.shareHistory,
-    paid: row.c.fee - row.c.pointsUsed * 100,
+    paid: row.c.fee - row.c.pointsUsed * 100 - row.c.discount,
     handoffAt: row.c.handoffAt,
     handoffTo: row.c.handoffTo,
     transferredFrom: row.c.transferredFrom,

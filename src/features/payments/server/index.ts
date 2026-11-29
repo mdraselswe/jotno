@@ -29,5 +29,15 @@ export {
   type SwitchChoice,
 } from "./transfer";
 export { beginQuickMove, quickCash } from "./quick-move";
+export {
+  quoteCoupon,
+  releaseCoupon,
+  reserveCoupon,
+  vetCoupons,
+  vetPastOwners,
+  type CouponQuote,
+  type VetCouponRow,
+} from "./coupons";
+export { VetCouponsSection } from "./coupon-views";
 export { vetLedger, platformSummary } from "./reports";
 export { afterPaymentPath } from "./target";

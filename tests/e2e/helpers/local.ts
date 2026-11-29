@@ -57,11 +57,13 @@ export async function signIn(page: Page, email: string, next = "/en/account/") {
   await page.goto(`/en/login/?next=${encodeURIComponent(next)}`);
   const sentAt = Date.now();
   // Typed before the page hydrates, the email is wiped: fill and send until the code box shows.
+  // A slow send can show the code box after the check gave up: then it's done, don't send again.
   await expect(async () => {
-    await page.locator("#login-email").fill(email);
-    await page.getByRole("button", { name: "Send me a code" }).click();
-    await expect(page.locator("#login-code")).toBeVisible({ timeout: 5_000 });
-  }).toPass({ timeout: 45_000 });
+    if (await page.locator("#login-code").isVisible()) return;
+    await page.locator("#login-email").fill(email, { timeout: 5_000 });
+    await page.getByRole("button", { name: "Send me a code" }).click({ timeout: 5_000 });
+    await expect(page.locator("#login-code")).toBeVisible({ timeout: 10_000 });
+  }).toPass({ timeout: 60_000 });
   const code = await latestCode(email, sentAt);
   await page.locator("#login-code").fill(code);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();

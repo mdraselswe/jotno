@@ -357,6 +357,34 @@ export const featuredSlots = pgTable(
   (t) => [index("featured_active_idx").on(t.endsAt, t.districtId)],
 ).enableRLS();
 
+/**
+ * A vet's own discount code for their chats: an amount or a percent off, for
+ * anyone or one owner, until a date, a number of times. Jotno's commission is
+ * on the full fee, so the discount comes out of the vet's share.
+ */
+export const vetCoupons = pgTable(
+  "vet_coupons",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    providerId: uuid("provider_id")
+      .notNull()
+      .references(() => providers.id, { onDelete: "cascade" }),
+    code: text("code").notNull(),
+    kind: text("kind", { enum: ["amount", "percent"] }).notNull(),
+    /** Poisha off, or basis points off (2000 = 20%). */
+    value: integer("value").notNull(),
+    /** Only this owner may use it (null: anyone with the code). */
+    ownerId: uuid("owner_id").references(() => profiles.id, { onDelete: "cascade" }),
+    expiresAt: tstz("expires_at").notNull(),
+    maxUses: integer("max_uses").notNull(),
+    /** Chats booked with it (a cancelled or refunded one gives its use back). */
+    uses: integer("uses").notNull().default(0),
+    active: boolean("active").notNull().default(true),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("vet_coupons_code_uq").on(t.providerId, t.code)],
+).enableRLS();
+
 export const providerStatsDaily = pgTable(
   "provider_stats_daily",
   {
@@ -564,6 +592,10 @@ export const consults = pgTable(
     commission: integer("commission").notNull(),
     /** Jotno points the owner spent (৳1 each); they come out of the commission, never the vet's share. */
     pointsUsed: integer("points_used").notNull().default(0),
+    /** The vet's code the owner used (a use is held while the chat is paid for). */
+    couponId: uuid("coupon_id").references(() => vetCoupons.id, { onDelete: "set null" }),
+    /** Taken off by that code, in poisha: out of the vet's share (Jotno's commission is on the full fee). */
+    discount: integer("discount").notNull().default(0),
     /** The quick-help chat this full chat continued (upgrade). */
     upgradedFrom: uuid("upgraded_from"),
     /** The earlier chat (same owner, vet and pet) this one follows up. */

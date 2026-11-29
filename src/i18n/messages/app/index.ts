@@ -23,6 +23,7 @@ import { shopui } from "./shopui";
 import { grow } from "./grow";
 import { adopt } from "./adopt";
 import { followup } from "./followup";
+import { couponText } from "./coupon";
 import { switchText } from "./switch";
 
 /**
@@ -56,6 +57,7 @@ const PACKS = [
   adopt,
   followup,
   switchText,
+  couponText,
 ] as const;
 
 type Merge<T extends readonly { en: object }[]> = T extends readonly [infer H, ...infer R]

@@ -14,6 +14,7 @@ import { audit } from "@/infrastructure/db/helpers";
 import { payments as gateway, usesGateway, type VerifiedPayment } from "@/infrastructure/payments";
 import { localeHref } from "@/lib/locale-href";
 import { paidRows, platformRefundRows, platformRows, refundRows, type LedgerRow } from "../ledger";
+import { releaseCoupon } from "./coupons";
 import { finishQuickMove } from "./quick-move";
 import { finishTransfer, refundChatMoney } from "./transfer";
 
@@ -189,8 +190,11 @@ export async function cancelTarget(purpose: Purpose, refId: string) {
       .update(schema.consults)
       .set({ status: "cancelled" })
       .where(and(eq(schema.consults.id, refId), eq(schema.consults.status, "pending_payment")))
-      .returning({ ownerId: schema.consults.ownerId });
-    if (c) await givePointsBack(c.ownerId, "consult", refId);
+      .returning({ ownerId: schema.consults.ownerId, couponId: schema.consults.couponId });
+    if (c) {
+      await givePointsBack(c.ownerId, "consult", refId);
+      await releaseCoupon(c.couponId);
+    }
   } else if (purpose === "quick") {
     const [q] = await db()
       .update(schema.quickRequests)
@@ -239,11 +243,12 @@ async function applyPaid(payment: PaymentRow, locale: string) {
         .where(eq(schema.consults.id, payment.refId))
         .returning();
       if (!c) return;
-      // Points the owner spent come out of Jotno's commission, never the vet's share.
+      // Points the owner spent come out of Jotno's commission, never the vet's share; a vet's
+      // code comes out of the vet's share (the commission is on the full fee).
       const pointsOff = c.pointsUsed * 100;
       await writeLedger(
         paidRows({
-          fee: c.fee - pointsOff,
+          fee: c.fee - pointsOff - c.discount,
           commission: c.commission - pointsOff,
           providerId: c.providerId,
           paymentId: payment.id,
@@ -253,7 +258,9 @@ async function applyPaid(payment: PaymentRow, locale: string) {
             ? c.discounted
               ? "consult follow-up (lower price)"
               : "consult follow-up"
-            : "consult",
+            : c.discount > 0
+              ? `consult (vet's code, ৳${c.discount / 100} off)`
+              : "consult",
         }),
       );
       await db()
@@ -455,17 +462,18 @@ export async function refundConsult(
 
   const result = quick
     ? await refundPayment(payment, reason)
-    : await refundChatMoney(consultId, c.fee - c.pointsUsed * 100, reason);
+    : await refundChatMoney(consultId, c.fee - c.pointsUsed * 100 - c.discount, reason);
   if (quick)
     await db()
       .update(schema.quickRequests)
       .set({ status: "refunded" })
       .where(eq(schema.quickRequests.id, quick.id));
   await givePointsBack(c.ownerId, quick ? "quick" : "consult", quick ? quick.id : c.id);
+  await releaseCoupon(c.couponId);
   const pointsOff = c.pointsUsed * 100;
   await writeLedger(
     refundRows({
-      fee: c.fee - pointsOff,
+      fee: c.fee - pointsOff - c.discount,
       commission: c.commission - pointsOff,
       providerId: c.providerId,
       paymentId: payment.id,

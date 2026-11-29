@@ -1,6 +1,16 @@
 "use client";
 
-import { Camera, Clock, Loader2, Lock, MessageSquareText, PawPrint, Star, X } from "lucide-react";
+import {
+  Camera,
+  Clock,
+  Loader2,
+  Lock,
+  MessageSquareText,
+  PawPrint,
+  Star,
+  TicketPercent,
+  X,
+} from "lucide-react";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -14,14 +24,16 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useUpload } from "@/features/uploads";
 import { Textarea } from "@/components/ui/textarea";
 import type { MessageKey } from "@/i18n";
-import { useLocale, useT } from "@/i18n/client";
+import { useFormatter, useLocale, useT } from "@/i18n/client";
+import { taka } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { closeConsult, leaveReview, startConsult } from "../server/actions";
+import { closeConsult, leaveReview, previewCoupon, startConsult } from "../server/actions";
 
 /** The server asks for at least this much (startConsult); the button waits for it. */
 const MIN_SUMMARY = 10;
@@ -74,6 +86,13 @@ export function StartConsultForm({
   const [usePoints, setUsePoints] = useState(false);
   const [share, setShare] = useState(false);
   const [autoReassign, setAutoReassign] = useState(false);
+  // A vet's code: checked first, then sent with the booking (not with points).
+  const fmt = useFormatter();
+  const [code, setCode] = useState("");
+  const [coupon, setCoupon] = useState<{ code: string; discount: number; pay: number } | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [checking, startCheck] = useTransition();
+  const canCoupon = !onAsk && providerId !== undefined;
   const canShare = !onAsk && petId !== "" && sharePets.includes(petId);
   const [pending, start] = useTransition();
   const { upload, busy, error: uploadError } = useUpload("chat");
@@ -94,7 +113,12 @@ export function StartConsultForm({
     e.preventDefault();
     setError(null);
     start(async () => {
-      const input = { patientId: petId || null, summary, photos: photos.map((p) => p.path), usePoints };
+      const input = {
+        patientId: petId || null,
+        summary,
+        photos: photos.map((p) => p.path),
+        usePoints: usePoints && !coupon,
+      };
       const r = onAsk
         ? await onAsk(locale, input)
         : providerId
@@ -103,6 +127,7 @@ export function StartConsultForm({
               followUpOf: followUp?.id ?? null,
               shareHistory: canShare && share,
               autoReassign,
+              coupon: coupon?.code ?? null,
             })
           : null;
       if (r && !r.ok) setError(t(r.error));
@@ -229,16 +254,82 @@ export function StartConsultForm({
         </fieldset>
       ) : null}
 
+      {canCoupon ? (
+        <div className="grid gap-2 rounded-(--radius-xl) bg-muted/40 px-4 py-3 ring-1 ring-foreground/8">
+          <Label htmlFor={coupon ? undefined : "sc-coupon"} className="flex items-center gap-2">
+            <TicketPercent aria-hidden="true" className="size-4 text-primary" />
+            {t("coupon.have")}
+          </Label>
+          {coupon ? (
+            <div className="flex flex-wrap items-center justify-between gap-2" role="status">
+              <p className="text-sm">
+                <span className="font-mono font-semibold">{coupon.code}</span>
+                {" · "}
+                {t("coupon.applied", { off: taka(fmt, coupon.discount), pay: taka(fmt, coupon.pay) })}
+              </p>
+              <Button type="button" size="sm" variant="ghost" onClick={() => setCoupon(null)}>
+                {t("coupon.remove")}
+              </Button>
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              <Input
+                id="sc-coupon"
+                value={code}
+                onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+                maxLength={16}
+                autoComplete="off"
+                aria-invalid={couponError ? true : undefined}
+                aria-describedby={couponError ? "sc-coupon-error" : undefined}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                disabled={checking || code.length < 3}
+                aria-busy={checking}
+                onClick={() => {
+                  setCouponError(null);
+                  startCheck(async () => {
+                    if (!providerId) return;
+                    const r = await previewCoupon(providerId, code, followUp?.id ?? null, false);
+                    if (r.ok) {
+                      setCoupon({ code: r.code, discount: r.discount, pay: r.pay });
+                      setUsePoints(false);
+                    } else setCouponError(t(r.error));
+                  });
+                }}
+              >
+                {checking ? <Loader2 aria-hidden="true" className="animate-spin" /> : null}
+                {t("coupon.apply")}
+              </Button>
+            </div>
+          )}
+          {couponError ? (
+            <p id="sc-coupon-error" role="alert" className="text-sm text-destructive">
+              {couponError}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
       {maxPoints > 0 ? (
-        <label className="flex items-start gap-3 rounded-(--radius-xl) bg-success/8 px-4 py-3 text-sm ring-1 ring-success/20">
+        <label
+          className={cn(
+            "flex items-start gap-3 rounded-(--radius-xl) bg-success/8 px-4 py-3 text-sm ring-1 ring-success/20",
+            coupon && "opacity-60",
+          )}
+        >
           <Checkbox
-            checked={usePoints}
+            checked={usePoints && !coupon}
+            disabled={coupon !== null}
             onCheckedChange={(v) => setUsePoints(v === true)}
             className="mt-0.5"
           />
           <span className="grid gap-0.5">
             <span className="font-medium">{t("grow.usePoints", { n: maxPoints })}</span>
-            <span className="text-muted-foreground">{t("grow.usePointsSub")}</span>
+            <span className="text-muted-foreground">
+              {coupon ? t("coupon.notWithPoints") : t("grow.usePointsSub")}
+            </span>
           </span>
         </label>
       ) : null}
@@ -286,7 +377,9 @@ export function StartConsultForm({
           aria-busy={pending}
         >
           {pending ? <Loader2 aria-hidden="true" className="animate-spin" /> : <Lock aria-hidden="true" />}
-          {pending ? t("pay.redirecting") : (submitLabel ?? t("consult.pay", { fee: feeLabel }))}
+          {pending
+            ? t("pay.redirecting")
+            : (submitLabel ?? t("consult.pay", { fee: coupon ? taka(fmt, coupon.pay) : feeLabel }))}
         </Button>
       </div>
     </form>

@@ -3,6 +3,7 @@ import { Private, PrivateHeading } from "@/components/layout/private-page";
 import { ButtonLink } from "@/components/ui/button-link";
 import { business } from "@/config";
 import { ROUTES, vetPath } from "@/config/routes";
+import { VetCouponsSection } from "@/features/payments/server";
 import { requireVet } from "@/features/providers/server";
 import { atLeast, GoldFeaturedButton, InvitePanel } from "@/features/referrals";
 import { inviteSummary, siteLink } from "@/features/referrals/server";
@@ -74,6 +75,7 @@ async function Promote() {
           ) : null
         }
       />
+      {verified ? <VetCouponsSection providerId={provider.id} fee={provider.consultFee} /> : null}
     </div>
   );
 }

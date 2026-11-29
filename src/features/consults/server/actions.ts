@@ -9,7 +9,7 @@ import { publicEnv } from "@/config/env";
 import { adminConsultPath, chatPath } from "@/config/routes";
 import { actionViewer } from "@/features/auth/server";
 import { notify, notifyAdmins } from "@/features/notifications/server";
-import { beginPayment } from "@/features/payments/server";
+import { beginPayment, quoteCoupon, releaseCoupon, reserveCoupon } from "@/features/payments/server";
 import { ownsUpload } from "@/features/uploads/server";
 import { translator, type MessageKey } from "@/i18n";
 import { db, schema } from "@/infrastructure/db";
@@ -53,7 +53,64 @@ const startSchema = z.object({
   shareHistory: z.boolean().default(false),
   /** If this vet can't, an equal vet (same fee or less) may take the chat without asking. */
   autoReassign: z.boolean().default(false),
+  /** The vet's own discount code (not with points or a follow-up's lower price). */
+  coupon: z.string().trim().max(24).nullable().default(null),
 });
+
+/** The price of a chat with this vet for this owner (a follow-up may be at the vet's lower price). */
+async function chatPrice(
+  ownerId: string,
+  vet: { id: string; fee: number; profileId: string },
+  followUpOf: string | null,
+): Promise<{ fee: number; commission: number; discounted: boolean }> {
+  const quote = followUpOf ? await followUpQuoteFor(followUpOf, vet.fee) : null;
+  const fee = quote?.fee ?? vet.fee;
+  // Owners a vet invited pay the same fee, but Jotno takes less (the vet keeps more).
+  const usual = commissionFor(fee, await chatCommissionBps(ownerId, vet.profileId));
+  // Jotno keeps a minimum from every follow-up.
+  const commission = followUpOf ? followUpCommission(fee, usual, business.consult.followUp) : usual;
+  return { fee, commission, discounted: quote?.discounted ?? false };
+}
+
+export type CouponPreview =
+  { ok: true; code: string; discount: number; pay: number } | { ok: false; error: MessageKey };
+
+/** Owner, booking: checks a vet's code and shows what it takes off (nothing is held yet). */
+export async function previewCoupon(
+  providerId: string,
+  code: string,
+  followUpOf: string | null,
+  usePoints: boolean,
+): Promise<CouponPreview> {
+  const viewer = await actionViewer();
+  if (!viewer) return { ok: false, error: "common.signInFirst" };
+  if (!z.uuid().safeParse(providerId).success) return { ok: false, error: "coupon.notFound" };
+  if (followUpOf !== null && !z.uuid().safeParse(followUpOf).success)
+    return { ok: false, error: "coupon.notFound" };
+  if (!(await rateLimit(`coupon:${viewer.id}`, 30, 3600))) return { ok: false, error: "common.tooMany" };
+  const [vet] = await db()
+    .select({
+      id: schema.providers.id,
+      fee: schema.providers.consultFee,
+      profileId: schema.providers.profileId,
+    })
+    .from(schema.providers)
+    .where(eq(schema.providers.id, providerId))
+    .limit(1);
+  if (!vet) return { ok: false, error: "coupon.notFound" };
+  const price = await chatPrice(viewer.id, vet, followUpOf);
+  const q = await quoteCoupon({
+    providerId: vet.id,
+    ownerId: viewer.id,
+    code,
+    fee: price.fee,
+    commission: price.commission,
+    usePoints,
+    followUpPrice: price.discounted,
+  });
+  if (!q.ok) return q;
+  return { ok: true, code: q.code, discount: q.discount, pay: price.fee - q.discount };
+}
 
 /** Creates a consult awaiting payment and sends the owner to the gateway. */
 export async function startConsult(
@@ -107,16 +164,26 @@ export async function startConsult(
 
   // A follow-up may be at the vet's lower price (locked on the earlier chat).
   const policy = business.consult.followUp;
-  const quote = parsed.data.followUpOf ? await followUpQuoteFor(parsed.data.followUpOf, vet.fee) : null;
-  const fee = quote?.fee ?? vet.fee;
-  const discounted = quote?.discounted ?? false;
-  // Owners a vet invited pay the same fee, but Jotno takes less (the vet keeps more).
-  const usual = commissionFor(fee, await chatCommissionBps(viewer.id, vet.profileId));
-  // Jotno keeps a minimum from every follow-up.
-  const commission = parsed.data.followUpOf ? followUpCommission(fee, usual, policy) : usual;
+  const { fee, commission, discounted } = await chatPrice(viewer.id, vet, parsed.data.followUpOf);
+  // A vet's code comes out of the vet's share; one saving at a time (not with points or the lower price).
+  let coupon: { couponId: string; discount: number } | null = null;
+  if (parsed.data.coupon) {
+    const q = await quoteCoupon({
+      providerId: vet.id,
+      ownerId: viewer.id,
+      code: parsed.data.coupon,
+      fee,
+      commission,
+      usePoints: parsed.data.usePoints,
+      followUpPrice: discounted,
+    });
+    if (!q.ok) return q;
+    if (!(await reserveCoupon(q.couponId))) return { ok: false, error: "coupon.usedUp" };
+    coupon = q;
+  }
   // Points come out of Jotno's commission: not on the lower follow-up price.
   const wanted =
-    parsed.data.usePoints && !discounted
+    parsed.data.usePoints && !discounted && !coupon
       ? maxPointsFor(commission, business.referral.commissionSpendBps, (await pointsOf(viewer.id)).available)
       : 0;
   // The lower follow-up price this chat will offer, locked now (a lower-price follow-up offers none).
@@ -135,17 +202,23 @@ export async function startConsult(
         followUpOf: parsed.data.followUpOf,
         shareHistory: parsed.data.shareHistory && parsed.data.patientId !== null,
         autoReassign: parsed.data.autoReassign,
+        couponId: coupon?.couponId ?? null,
+        discount: coupon?.discount ?? 0,
         discounted,
         offerFee: offer?.fee ?? null,
         offerDays: offer?.days ?? null,
       })
       .returning({ id: C.id });
   } catch (e) {
+    await releaseCoupon(coupon?.couponId ?? null);
     // Two lower-price follow-ups of one chat at once (consults_one_discount_uq).
     if (isUniqueViolation(e)) return { ok: false, error: "followup.used" };
     throw e;
   }
-  if (!consult) return { ok: false, error: "common.genericError" };
+  if (!consult) {
+    await releaseCoupon(coupon?.couponId ?? null);
+    return { ok: false, error: "common.genericError" };
+  }
   const pointsUsed = wanted > 0 && (await spendPoints(viewer.id, wanted, "consult", consult.id)) ? wanted : 0;
   if (pointsUsed > 0) await db().update(C).set({ pointsUsed }).where(eq(C.id, consult.id));
   // The photos open the chat, so the vet sees them with the summary.
@@ -160,7 +233,7 @@ export async function startConsult(
     userId: viewer.id,
     purpose: "consult",
     refId: consult.id,
-    amount: fee - pointsUsed * 100,
+    amount: fee - pointsUsed * 100 - (coupon?.discount ?? 0),
     productName: `Jotno chat consult: ${vet.name}`,
     customer: {
       name: viewer.fullName ?? "Jotno user",

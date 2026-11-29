@@ -50,6 +50,8 @@ const business: BusinessConfig = {
     deliveryDays: { inside: { min: 1, max: 3 }, outside: { min: 2, max: 5 } },
     returnDays: 3,
   },
+  // A vet's own codes: up to half off their chats, paid from the vet's share (Jotno's commission stays on the full fee).
+  vetCoupon: { enabled: true, maxBps: 5_000, maxDays: 90, maxUses: 500, perVet: 20 },
   // ৳99 quick help: the vet gets ৳70, Jotno ৳29. No answer in time: free retry or money back.
   quick: {
     enabled: true,

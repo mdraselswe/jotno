@@ -260,6 +260,21 @@ export const businessSchema = z.object({
     returnDays: z.number().int().min(1),
   }),
   /**
+   * A vet's own discount codes for their chats. Jotno's commission is on the
+   * full fee, so a discount comes out of the vet's share, never Jotno's.
+   */
+  vetCoupon: z.object({
+    enabled: z.boolean(),
+    /** Largest discount, basis points of the fee (5000 = half). */
+    maxBps: z.number().int().min(1).max(5_000),
+    /** Longest a code may run. */
+    maxDays: z.number().int().min(1).max(365),
+    /** Most chats one code may be used for. */
+    maxUses: z.number().int().min(1),
+    /** Live codes a vet may have at once. */
+    perVet: z.number().int().min(1),
+  }),
+  /**
    * Quick help: a short paid question any on-duty vet can answer. Self-funding:
    * the owner's payment is split between the vet and Jotno, nothing is subsidised.
    */

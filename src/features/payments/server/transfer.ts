@@ -13,6 +13,7 @@ import { payments as gateway, usesGateway } from "@/infrastructure/payments";
 import { localeHref } from "@/lib/locale-href";
 import { commissionFor } from "../ledger";
 import { refundPlan, transferMoney, transferRows } from "../transfer";
+import { releaseCoupon } from "./coupons";
 import { refundPayment, type PaymentRow } from "./payments";
 
 const C = schema.consults;
@@ -22,8 +23,9 @@ type Consult = typeof C.$inferSelect;
 type Tx = Parameters<Parameters<ReturnType<typeof db>["transaction"]>[0]>[0];
 type Exec = ReturnType<typeof db> | Tx;
 
-/** Cash the owner has in a chat: its fee less the points they spent. */
-export const paidCash = (c: Pick<Consult, "fee" | "pointsUsed">) => c.fee - c.pointsUsed * 100;
+/** Cash the owner has in a chat: its fee less the points they spent and a vet's code. */
+export const paidCash = (c: Pick<Consult, "fee" | "pointsUsed" | "discount">) =>
+  c.fee - c.pointsUsed * 100 - c.discount;
 
 /** No call is live in the chat (a call may be the vet's answer). */
 const noActiveCall = sql`not exists (select 1 from calls k where k.consult_id = ${C.id} and k.status = 'active')`;
@@ -416,8 +418,9 @@ export async function finishTransfer(
   if (back > 0) {
     await refundChatMoney(n.id, back, "transfer_rest");
   }
-  // Points spent on the old chat go back; the new vet's full fee was paid in cash.
+  // Points spent on the old chat go back and its vet's code is let go (the new vet's full fee applies).
   await givePointsBack(o.ownerId, "consult", o.id);
+  await releaseCoupon(o.couponId);
   await audit(by === "auto" ? null : o.ownerId, "consult.transfer", "consult", n.id, {
     from: o.id,
     fromVet: o.providerId,
