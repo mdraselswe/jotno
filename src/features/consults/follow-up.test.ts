@@ -1,5 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { canFollowUp, followUpBlock, type FollowUpParent } from "./follow-up";
+import { canFollowUp, followUpBlock, mayAskFollowUp, type FollowUpParent } from "./follow-up";
+
+describe("mayAskFollowUp", () => {
+  const ended = new Date("2026-11-20T10:00:00Z");
+  const c = { status: "closed", firstReplyAt: ended, closedAt: ended, followUpAskedAt: null };
+  const later = (days: number) => new Date(ended.getTime() + days * 86_400_000);
+
+  it("lets the vet ask once after a chat they answered, within the window", () => {
+    expect(mayAskFollowUp(c, later(2), 30)).toBe(true);
+    expect(mayAskFollowUp({ ...c, followUpAskedAt: later(1) }, later(2), 30)).toBe(false);
+    expect(mayAskFollowUp(c, later(31), 30)).toBe(false);
+  });
+
+  it("not for an open, refunded or unanswered chat", () => {
+    expect(mayAskFollowUp({ ...c, status: "active" }, later(1), 30)).toBe(false);
+    expect(mayAskFollowUp({ ...c, status: "refunded" }, later(1), 30)).toBe(false);
+    expect(mayAskFollowUp({ ...c, firstReplyAt: null }, later(1), 30)).toBe(false);
+  });
+});
 
 const parent: FollowUpParent = {
   ownerId: "owner",

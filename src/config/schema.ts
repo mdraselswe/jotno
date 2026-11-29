@@ -199,6 +199,21 @@ export const businessSchema = z.object({
       /** A call counts as the vet's reply (no "no reply" refund) once both sides talked this long. */
       replySeconds: z.number().int().min(0).max(600),
     }),
+    /** Follow-up chats: the limits on the lower price a vet may set (docs/adr/0014). */
+    followUp: z.object({
+      /** The follow-up fee is at least this share of the vet's chat fee (basis points)… */
+      minShareBps: z.number().int().min(0).max(10_000),
+      /** …and never below this. */
+      minFee: poisha,
+      /** The days after a chat a vet may give for the lower price, and the default. */
+      minDays: z.number().int().min(1),
+      maxDays: z.number().int().min(1).max(90),
+      defaultDays: z.number().int().min(1),
+      /** Jotno keeps at least this from every follow-up. */
+      minCommission: poisha,
+      /** A prescription's "check again in N days" keeps the lower price open N + this many days. */
+      rxGraceDays: z.number().int().min(0).max(14),
+    }),
   }),
   appointment: z.object({
     /** Paid online to hold the slot; the visit fee is paid at the clinic. */

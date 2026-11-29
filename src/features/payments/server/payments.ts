@@ -230,7 +230,11 @@ async function applyPaid(payment: PaymentRow, locale: string) {
           paymentId: payment.id,
           refId: c.id,
           availableAt: closes,
-          memo: "consult",
+          memo: c.followUpOf
+            ? c.discounted
+              ? "consult follow-up (lower price)"
+              : "consult follow-up"
+            : "consult",
         }),
       );
       await db()

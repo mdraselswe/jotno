@@ -257,6 +257,10 @@ export const providers = pgTable(
     consultFee: integer("consult_fee").notNull().default(30000),
     /** Clinic visit fee in poisha (appointments). */
     visitFee: integer("visit_fee").notNull().default(50000),
+    /** Lower price for a follow-up chat, in poisha (null: follow-ups cost the full fee). */
+    followUpFee: integer("follow_up_fee"),
+    /** Days after a chat ends that the lower follow-up price holds. */
+    followUpDays: integer("follow_up_days").notNull().default(7),
     organizationId: uuid("organization_id").references(() => organizations.id),
     clinicName: text("clinic_name"),
     address: text("address"),
@@ -560,6 +564,17 @@ export const consults = pgTable(
     upgradedFrom: uuid("upgraded_from"),
     /** The earlier chat (same owner, vet and pet) this one follows up. */
     followUpOf: uuid("follow_up_of").references((): AnyPgColumn => consults.id, { onDelete: "set null" }),
+    /** A follow-up at the vet's lower price (no points, Jotno's minimum commission). */
+    discounted: boolean("discounted").notNull().default(false),
+    /** The lower follow-up price this chat offers, locked when it was booked (null: none). */
+    offerFee: integer("offer_fee"),
+    offerDays: integer("offer_days"),
+    /** When the owner was reminded of the prescription's check-again day. */
+    followUpRemindedAt: tstz("follow_up_reminded_at"),
+    /** When the owner was told the lower follow-up price ends tomorrow. */
+    offerRemindedAt: tstz("offer_reminded_at"),
+    /** When the vet asked the owner to book a follow-up. */
+    followUpAskedAt: tstz("follow_up_asked_at"),
     summary: text("summary").notNull(),
     openedAt: tstz("opened_at"),
     firstReplyAt: tstz("first_reply_at"),
@@ -572,6 +587,10 @@ export const consults = pgTable(
     index("consults_owner_idx").on(t.ownerId),
     index("consults_provider_idx").on(t.providerId, t.status),
     index("consults_follow_up_idx").on(t.followUpOf),
+    // One lower-price follow-up per chat (a refunded or cancelled one frees it).
+    uniqueIndex("consults_one_discount_uq")
+      .on(t.followUpOf)
+      .where(sql`discounted and status in ('pending_payment', 'active', 'closed')`),
     pgPolicy("consults_participants_read", {
       for: "select",
       to: authenticatedRole,

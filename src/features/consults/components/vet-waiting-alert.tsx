@@ -142,7 +142,7 @@ export function VetWaitingAlert() {
             {left > 0 ? t("consult.waitingLeft", { n: fmt.number(left) }) : t("consult.waitingLate")}
           </span>
         </span>
-        <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-current/15 py-1.5 ps-3 pe-2 text-sm font-semibold">
+        <span className="flex shrink-0 items-center gap-0.5 rounded-full py-1.5 ps-3 pe-2 text-sm font-semibold ring-1 ring-current/40">
           {many ? t("consult.waitingSeeAll") : t("consult.waitingReplyNow")}
           <ChevronRight aria-hidden="true" className="size-4 rtl:rotate-180" />
         </span>

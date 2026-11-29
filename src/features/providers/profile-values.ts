@@ -15,6 +15,8 @@ interface StoredProfile {
   experienceYears: number | null;
   consultFee: number;
   visitFee: number;
+  followUpFee: number | null;
+  followUpDays: number;
   clinicName: string | null;
   address: string | null;
   districtId: number | null;
@@ -40,6 +42,8 @@ export function vetProfileValues(p: StoredProfile): VetProfileValues {
     experienceYears: p.experienceYears == null ? "" : String(p.experienceYears),
     consultFeeTaka: vetFeeInput(p.consultFee),
     visitFeeTaka: vetFeeInput(p.visitFee),
+    followUpFeeTaka: p.followUpFee === null ? "" : vetFeeInput(p.followUpFee),
+    followUpDays: String(p.followUpDays),
     clinicName: p.clinicName ?? "",
     address: p.address ?? "",
     districtId: p.districtId,

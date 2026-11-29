@@ -1,12 +1,55 @@
 import "server-only";
 import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, or } from "drizzle-orm";
+import { business } from "@/config";
 import type { RxItem } from "@/infrastructure/db/schema";
 import { db, schema } from "@/infrastructure/db";
 import { canFollowUp } from "../follow-up";
+import { followUpQuote, type FollowUpQuote } from "../follow-up-price";
 
 const C = schema.consults;
 const M = schema.messages;
 const X = schema.prescriptions;
+
+/** Statuses that hold a chat's one lower-price follow-up (refunded or cancelled give it back). */
+const HOLDS_DISCOUNT = ["pending_payment", "active", "closed"] as const;
+
+/** What a follow-up of `parentId` costs now with a vet whose chat fee is `vetFee`. */
+export async function followUpQuoteFor(
+  parentId: string,
+  vetFee: number,
+  now = new Date(),
+): Promise<FollowUpQuote> {
+  const [row] = await db()
+    .select({
+      closedAt: C.closedAt,
+      offerFee: C.offerFee,
+      offerDays: C.offerDays,
+      rxAt: X.updatedAt,
+      rxDays: X.followUpDays,
+    })
+    .from(C)
+    .leftJoin(X, eq(X.consultId, C.id))
+    .where(eq(C.id, parentId))
+    .limit(1);
+  if (!row) return { fee: vetFee, discounted: false, until: null };
+  const [used] = await db()
+    .select({ id: C.id })
+    .from(C)
+    .where(and(eq(C.followUpOf, parentId), eq(C.discounted, true), inArray(C.status, [...HOLDS_DISCOUNT])))
+    .limit(1);
+  return followUpQuote(
+    {
+      closedAt: row.closedAt,
+      offerFee: row.offerFee,
+      offerDays: row.offerDays,
+      rx: row.rxAt ? { writtenAt: row.rxAt, followUpDays: row.rxDays } : null,
+      discountUsed: Boolean(used),
+    },
+    vetFee,
+    now,
+    business.consult.followUp,
+  );
+}
 
 /** What a prescription said, short (for history cards). */
 export interface RxBrief {

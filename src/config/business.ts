@@ -17,6 +17,16 @@ const business: BusinessConfig = {
     minFee: 10_000,
     maxFee: 300_000,
     call: { enabled: true, ringSeconds: 45, staleSeconds: 90, replySeconds: 30 },
+    // The vet sets a lower follow-up price within these limits: never free, Jotno keeps at least ৳20.
+    followUp: {
+      minShareBps: 3_000,
+      minFee: 10_000,
+      minDays: 3,
+      maxDays: 30,
+      defaultDays: 7,
+      minCommission: 2_000,
+      rxGraceDays: 3,
+    },
   },
   appointment: { bookingFee: 5_000, daysAhead: 14, leadMinutes: 60, reminderHours: 3 },
   payout: { minimum: 50_000, weekday: 2 },

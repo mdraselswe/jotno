@@ -8,6 +8,7 @@ export { runConsultJobs } from "./jobs";
 export {
   consultStartedAt,
   followUpChain,
+  followUpQuoteFor,
   followUpStart,
   followUpsOf,
   followUpVetSlug,

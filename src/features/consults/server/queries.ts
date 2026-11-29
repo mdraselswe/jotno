@@ -30,6 +30,8 @@ export interface ConsultView {
   summary: string;
   /** The earlier chat this one follows up. */
   followUpOf: string | null;
+  /** When the vet asked the owner for a follow-up of this chat. */
+  followUpAskedAt: Date | null;
   openedAt: Date | null;
   firstReplyAt: Date | null;
   closesAt: Date | null;
@@ -47,6 +49,8 @@ export interface ConsultView {
     photoUrl: string | null;
     /** Verified and taking chats (a follow-up can be booked). */
     verified: boolean;
+    /** The vet's chat fee now (a follow-up's full price). */
+    consultFee: number;
   };
   pet: {
     id: string;
@@ -83,6 +87,7 @@ export async function getConsult(
       vetName: Pv.displayName,
       vetSlug: Pv.slug,
       vetStatus: Pv.status,
+      vetFee: Pv.consultFee,
       vetPhoto: vetPhotoPath,
       ownerName: schema.profiles.fullName,
       ownerPhoto: schema.profiles.avatarPath,
@@ -115,6 +120,7 @@ export async function getConsult(
     fee: row.c.fee,
     summary: row.c.summary,
     followUpOf: row.c.followUpOf,
+    followUpAskedAt: row.c.followUpAskedAt,
     openedAt: row.c.openedAt,
     firstReplyAt: row.c.firstReplyAt,
     closesAt: row.c.closesAt,
@@ -130,6 +136,7 @@ export async function getConsult(
       displayName: row.vetName,
       slug: row.vetSlug,
       verified: row.vetStatus === "verified",
+      consultFee: row.vetFee,
       photoUrl: mediaUrl(row.vetPhoto),
     },
     pet: pet

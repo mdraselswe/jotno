@@ -15,6 +15,7 @@ import { audit } from "@/infrastructure/db/helpers";
 import { storage } from "@/infrastructure/storage";
 import { hasBangla, nameKey } from "@/lib/bangla-name";
 import { localeHref } from "@/lib/locale-href";
+import { followUpSettingsError } from "@/features/consults";
 import { missingDocs } from "../checklist";
 import { payoutAccountSchema, type PayoutAccountInput } from "../payout-account";
 import { payoutAccountKey } from "./payout-account";
@@ -34,6 +35,9 @@ const profileSchema = z.object({
   experienceYears: z.coerce.number().int().min(0).max(70).nullable().optional(),
   consultFee: money,
   visitFee: money,
+  /** Null: no lower follow-up price. */
+  followUpFee: z.number().int().nullable().default(null),
+  followUpDays: z.number().int().default(business.consult.followUp.defaultDays),
   clinicName: z.string().trim().max(120).nullable().optional(),
   address: z.string().trim().max(300).nullable().optional(),
   districtId: z.coerce.number().int().positive().nullable(),
@@ -105,6 +109,13 @@ async function writeProfile(
   const v = parsed.data;
   if (v.consultFee < business.consult.minFee || v.consultFee > business.consult.maxFee)
     return { ok: false, error: "vet.feeRange" };
+  // A follow-up is never free and never dearer than a chat (docs/adr/0014).
+  const fuError = followUpSettingsError(
+    { fee: v.followUpFee, days: v.followUpDays },
+    v.consultFee,
+    business.consult.followUp,
+  );
+  if (fuError) return { ok: false, error: "vet.invalid" };
   if (v.nameNidBn && !hasBangla(v.nameNidBn)) return { ok: false, error: "vetui.err.nidName" };
   // A new photo must be one this person (the vet, or the admin editing) just uploaded.
   if (v.photoPath && v.photoPath !== mine.photoPath && !ownsUpload(v.photoPath, "vetPhoto", actorId))
@@ -143,6 +154,8 @@ async function writeProfile(
       experienceYears: v.experienceYears ?? null,
       consultFee: v.consultFee,
       visitFee: v.visitFee,
+      followUpFee: v.followUpFee,
+      ...(v.followUpFee === null ? {} : { followUpDays: v.followUpDays }),
       clinicName: v.clinicName || null,
       address: v.address || null,
       districtId: v.districtId,

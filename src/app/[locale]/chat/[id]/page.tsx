@@ -6,11 +6,20 @@ import { breedName, speciesName } from "@/content/places";
 import { business, site } from "@/config";
 import { adminConsultPath, chatPath, ROUTES, vetPath } from "@/config/routes";
 import { requireViewer } from "@/features/auth/server";
-import { canFollowUp, canWriteRx, ChatRoom, chatDayKey, ReviewForm } from "@/features/consults";
+import {
+  canFollowUp,
+  canWriteRx,
+  ChatRoom,
+  chatDayKey,
+  mayAskFollowUp,
+  RequestFollowUpButton,
+  ReviewForm,
+} from "@/features/consults";
 import {
   adminCanRead,
   consultStartedAt,
   FollowUpCta,
+  followUpsOf,
   getConsult,
   pastVisits,
   PastVisitsList,
@@ -43,14 +52,19 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
   const participant = c.role !== "admin";
   // The vet writes the prescription from here while they still may.
   const mayRx = isVet && canWriteRx(c, now);
-  const [rx, visits, parentStartedAt] = await Promise.all([
+  // Vet, after an ended chat: ask the owner to book a follow-up (until one is booked).
+  const mayAsk =
+    isVet && (mayAskFollowUp(c, now, business.consult.followUp.maxDays) || c.followUpAskedAt !== null);
+  const [rx, visits, parentStartedAt, children] = await Promise.all([
     mayRx ? rxForVet(c.id, viewer.id) : null,
     // The vet's own earlier chats with this owner and pet.
     isVet
       ? pastVisits({ id: c.id, providerId: c.vet.id, ownerId: c.ownerId, patientId: c.pet?.id ?? null })
       : [],
     c.followUpOf ? consultStartedAt(c.followUpOf) : null,
+    mayAsk ? followUpsOf(c.id) : [],
   ]);
+  const askFollowUp = mayAsk && children.length === 0;
   const followable =
     c.role === "owner" &&
     c.vet.verified &&
@@ -193,7 +207,10 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
           ) : null}
         </div>
       ) : null}
-      {followable ? <FollowUpCta consultId={c.id} vetSlug={c.vet.slug} locale={locale} /> : null}
+      {followable ? (
+        <FollowUpCta consultId={c.id} vetSlug={c.vet.slug} vetFee={c.vet.consultFee} locale={locale} />
+      ) : null}
+      {askFollowUp ? <RequestFollowUpButton consultId={c.id} asked={c.followUpAskedAt !== null} /> : null}
       {c.role === "owner" && c.firstReplyAt && c.status !== "refunded" && !c.reviewed ? (
         <ReviewForm consultId={c.id} />
       ) : null}

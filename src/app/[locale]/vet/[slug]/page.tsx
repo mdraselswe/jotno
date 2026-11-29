@@ -7,6 +7,7 @@ import {
   MapPin,
   MessageCircle,
   MessagesSquare,
+  Repeat,
   ShieldCheck,
   Siren,
   Star,
@@ -25,6 +26,7 @@ import { business, site } from "@/config";
 import { localePath } from "@/config/locale";
 import { bookPath, consultStartPath, pageUrl, ROUTES, vetPath } from "@/config/routes";
 import { getHours } from "@/features/appointments/server";
+import { offerFor } from "@/features/consults";
 import { speciesNames, VetContactButtons, VetOfflineNotice, VetPhoto, vetPlace } from "@/features/providers";
 import { getProviderBySlug, recordStat, type ProviderPublic } from "@/features/providers/server";
 import { ShareButton } from "@/features/share";
@@ -178,6 +180,7 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
   const chatHref = localeHref(locale, consultStartPath(vet.slug));
   const bookHref = localeHref(locale, bookPath(vet.slug));
   const chatLabel = t("vets.startChat", { fee: taka(fmt, vet.consultFee) });
+  const followUpOffer = offerFor(vet, business.consult.followUp);
   const profileUrl = `${site.url}${pageUrl(localePath(locale, vetPath(vet.slug)))}`;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -380,6 +383,15 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
               <p className="text-sm text-pretty text-muted-foreground">
                 {t("pubui.vet.chatCardSub", { window: fmt.number(business.consult.replyWindowMinutes) })}
               </p>
+              {followUpOffer ? (
+                <p className="flex items-center gap-2 text-sm font-medium text-success">
+                  <Repeat aria-hidden="true" className="size-4 shrink-0" />
+                  {t("followup.offer", {
+                    n: fmt.number(followUpOffer.days),
+                    fee: taka(fmt, followUpOffer.fee),
+                  })}
+                </p>
+              ) : null}
               {vet.availableNow ? null : <VetOfflineNotice t={t} fmt={fmt} />}
               <ButtonLink href={chatHref} variant="brand" className="w-full">
                 {t("vets.chatNow")}

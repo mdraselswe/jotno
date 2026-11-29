@@ -7,9 +7,11 @@ import { adminConsultPath, chatPath, prescriptionPath } from "@/config/routes";
 import { getFormatter, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
 import { cn } from "@/lib/utils";
+import { taka } from "@/lib/money";
 import { followUpHref } from "../follow-up";
+import { daysLeft } from "../follow-up-price";
 import { followUpDay } from "../prescription";
-import { followUpsOf, previousChat, type PastVisit } from "./follow-up-queries";
+import { followUpQuoteFor, followUpsOf, previousChat, type PastVisit } from "./follow-up-queries";
 
 const dayDate = (day: string) => new Date(`${day}T00:00:00Z`);
 
@@ -206,14 +208,30 @@ export async function PastVisitsList({ visits, locale }: { visits: PastVisit[]; 
 export async function FollowUpCta({
   consultId,
   vetSlug,
+  vetFee,
   locale,
 }: {
   consultId: string;
   vetSlug: string;
+  /** The vet's chat fee now (the full price). */
+  vetFee: number;
   locale: string;
 }) {
   const t = await getT();
-  const open = (await followUpsOf(consultId)).find((f) => f.status !== "closed");
+  const fmt = await getFormatter();
+  const now = new Date();
+  const [children, quote] = await Promise.all([
+    followUpsOf(consultId),
+    followUpQuoteFor(consultId, vetFee, now),
+  ]);
+  const open = children.find((f) => f.status !== "closed");
+  const price =
+    quote.discounted && quote.until
+      ? t("followup.priceLeft", {
+          fee: taka(fmt, quote.fee),
+          n: fmt.number(Math.max(1, daysLeft(quote.until, now))),
+        })
+      : t("followup.priceFull", { fee: taka(fmt, quote.fee) });
   return (
     <section
       aria-labelledby="fu-cta-h"
@@ -228,6 +246,16 @@ export async function FollowUpCta({
         </h2>
         <p className="text-sm text-pretty text-muted-foreground">{t("followup.ctaSub")}</p>
       </div>
+      {open ? null : (
+        <p
+          className={cn(
+            "mx-auto w-fit rounded-full px-3 py-1 text-sm font-semibold tabular-nums",
+            quote.discounted ? "bg-success/12 text-success" : "bg-muted text-foreground",
+          )}
+        >
+          {price}
+        </p>
+      )}
       <ButtonLink
         href={open ? localeHref(locale, chatPath(open.id)) : followUpHref(locale, vetSlug, consultId)}
         variant="brand"

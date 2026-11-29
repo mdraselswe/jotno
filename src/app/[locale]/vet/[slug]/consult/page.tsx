@@ -8,8 +8,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { business } from "@/config";
 import { consultStartPath, ROUTES } from "@/config/routes";
 import { getViewer } from "@/features/auth/server";
-import { followUpHref, StartConsultForm } from "@/features/consults";
-import { followUpStart } from "@/features/consults/server";
+import { followUpHref, offerFor, StartConsultForm } from "@/features/consults";
+import { followUpQuoteFor, followUpStart } from "@/features/consults/server";
 import { listPets } from "@/features/pets/server";
 import { chatPointsCap } from "@/features/referrals/server";
 import { VetOfflineNotice, VetPhoto } from "@/features/providers";
@@ -52,12 +52,17 @@ async function Start({
   const found = viewer && wantedFollowUp ? await followUpStart(wantedFollowUp, viewer.id) : null;
   const followUp = found && found.providerId === vet.id ? found : null;
   const pets = followUp?.patientId != null ? allPets.filter((p) => p.id === followUp.patientId) : allPets;
-  const maxPoints = viewer ? await chatPointsCap(viewer.id, vet.id, vet.consultFee) : 0;
+  // A follow-up may be at the vet's lower price (no points on that).
+  const quote = followUp ? await followUpQuoteFor(followUp.id, vet.consultFee) : null;
+  const price = quote?.fee ?? vet.consultFee;
+  const maxPoints = viewer && !quote?.discounted ? await chatPointsCap(viewer.id, vet.id, vet.consultFee) : 0;
   // Signing in comes back here, follow-up link included.
   const here = wantedFollowUp
     ? followUpHref(locale, slug, wantedFollowUp)
     : localeHref(locale, consultStartPath(slug));
-  const fee = taka(fmt, vet.consultFee);
+  const fee = taka(fmt, price);
+  // What this chat will offer for a follow-up afterwards (a lower-price follow-up offers none).
+  const offer = quote?.discounted ? null : offerFor(vet, business.consult.followUp);
   const rules = [
     {
       icon: ShieldCheck,
@@ -90,8 +95,22 @@ async function Start({
           <p className="text-sm font-semibold">{t("chatui.start.fee")}</p>
           <p className="text-xs text-muted-foreground">{t("chatui.start.feeSub")}</p>
         </div>
-        <p className="font-heading text-2xl font-bold text-primary tabular-nums">{fee}</p>
+        <p className="grid justify-items-end font-heading text-2xl font-bold text-primary tabular-nums">
+          {quote?.discounted ? (
+            <s className="text-sm font-medium text-muted-foreground">{taka(fmt, vet.consultFee)}</s>
+          ) : null}
+          {fee}
+        </p>
       </div>
+      {offer ? (
+        <p className="-mt-2 px-1 text-sm text-pretty text-muted-foreground">
+          {t("followup.offerSub", {
+            name: vet.displayName,
+            fee: taka(fmt, offer.fee),
+            n: fmt.number(offer.days),
+          })}
+        </p>
+      ) : null}
 
       {followUp ? (
         <section aria-labelledby="sc-fu" className={cn(CARD, "grid gap-2 p-4 ring-info/20 sm:p-5")}>
@@ -110,6 +129,11 @@ async function Start({
           {followUp.diagnosis || followUp.summary ? (
             <p className="line-clamp-2 text-sm">
               {t("followup.lastTime", { text: followUp.diagnosis ?? followUp.summary })}
+            </p>
+          ) : null}
+          {quote?.discounted && quote.until ? (
+            <p className="text-sm font-medium text-success">
+              {t("followup.discountNote", { date: fmt.date(quote.until) })}
             </p>
           ) : null}
         </section>

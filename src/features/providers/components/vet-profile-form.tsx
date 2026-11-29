@@ -24,6 +24,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { business } from "@/config";
 import { SPECIES } from "@/content/geo";
 import { profileChanged } from "@/features/auth";
+import { followUpCommission, followUpFeeRange, followUpSettingsError } from "@/features/consults";
 import { ImageUpload } from "@/features/uploads";
 import { useFormatter, useLocale, useT } from "@/i18n/client";
 import { locate as findPosition, type LocateError } from "@/lib/geo";
@@ -42,6 +43,9 @@ export interface VetProfileValues {
   experienceYears: string;
   consultFeeTaka: string;
   visitFeeTaka: string;
+  /** Blank: no lower follow-up price. */
+  followUpFeeTaka: string;
+  followUpDays: string;
   clinicName: string;
   address: string;
   districtId: number | null;
@@ -122,6 +126,14 @@ export function VetProfileForm({ initial, providerId }: { initial: VetProfileVal
   const dirty = JSON.stringify(v) !== JSON.stringify(saved);
   const consultFee = toPoisha(v.consultFeeTaka || 0);
   const visitFee = toPoisha(v.visitFeeTaka || 0);
+  const policy = business.consult.followUp;
+  const followUpFee = v.followUpFeeTaka.trim() === "" ? null : toPoisha(v.followUpFeeTaka);
+  const followUpDays = Number(v.followUpDays);
+  const fuRange = followUpFeeRange(consultFee ?? 0, policy);
+  const fuError =
+    v.followUpFeeTaka.trim() !== "" && followUpFee === null
+      ? "followup.err.feeLow"
+      : followUpSettingsError({ fee: followUpFee, days: followUpDays }, consultFee ?? 0, policy);
   const experience = v.experienceYears === "" ? null : Number(v.experienceYears);
   const { minFee, maxFee, commissionBps } = business.consult;
   const errors = {
@@ -132,6 +144,16 @@ export function VetProfileForm({ initial, providerId }: { initial: VetProfileVal
         ? t("vetui.err.fee", { min: taka(fmt, minFee), max: taka(fmt, maxFee) })
         : null,
     visitFee: visitFee === null ? t("vet.invalid") : null,
+    followUpFee:
+      fuError === "followup.err.feeLow"
+        ? t(fuError, { min: taka(fmt, fuRange.min) })
+        : fuError === "followup.err.feeHigh"
+          ? t(fuError, { max: taka(fmt, fuRange.max) })
+          : null,
+    followUpDays:
+      fuError === "followup.err.days"
+        ? t(fuError, { min: fmt.number(policy.minDays), max: fmt.number(policy.maxDays) })
+        : null,
     experience:
       experience !== null && (!Number.isInteger(experience) || experience < 0 || experience > 70)
         ? t("vetui.err.experience")
@@ -173,6 +195,8 @@ export function VetProfileForm({ initial, providerId }: { initial: VetProfileVal
         experienceYears: experience,
         consultFee: consultFee ?? 0,
         visitFee: visitFee ?? 0,
+        followUpFee,
+        followUpDays: Number.isInteger(followUpDays) ? followUpDays : policy.defaultDays,
         clinicName: snapshot.clinicName,
         address: snapshot.address,
         districtId: snapshot.districtId,
@@ -202,6 +226,21 @@ export function VetProfileForm({ initial, providerId }: { initial: VetProfileVal
       ? t("vetui.fee.youGet", {
           amount: taka(fmt, Math.round((consultFee * (10_000 - commissionBps)) / 10_000)),
           pct: fmt.number(commissionBps / 100),
+        })
+      : null;
+
+  const fuYouGet =
+    followUpFee !== null && !errors.followUpFee && !errors.consultFee
+      ? t("followup.youGet", {
+          amount: taka(
+            fmt,
+            followUpFee -
+              followUpCommission(
+                followUpFee,
+                Math.floor((followUpFee * commissionBps + 5_000) / 10_000),
+                policy,
+              ),
+          ),
         })
       : null;
 
@@ -407,6 +446,53 @@ export function VetProfileForm({ initial, providerId }: { initial: VetProfileVal
                 aria-invalid={shown(errors.visitFee) ? true : undefined}
                 aria-describedby={described("vp-vfee", errors.visitFee)}
                 {...text("visitFeeTaka")}
+              />
+            </Field>
+            <Field
+              id="vp-fufee"
+              label={t("followup.priceLabel")}
+              hint={
+                <>
+                  {t("followup.priceHint", { min: taka(fmt, fuRange.min) })}
+                  {fuYouGet ? (
+                    <span className="mt-1 block font-medium text-foreground">{fuYouGet}</span>
+                  ) : null}
+                </>
+              }
+              error={shown(errors.followUpFee)}
+            >
+              <Input
+                id="vp-fufee"
+                type="number"
+                inputMode="decimal"
+                step={1}
+                min={fuRange.min / 100}
+                max={fuRange.max / 100}
+                aria-invalid={shown(errors.followUpFee) ? true : undefined}
+                aria-describedby={described("vp-fufee", errors.followUpFee)}
+                {...text("followUpFeeTaka")}
+              />
+            </Field>
+            <Field
+              id="vp-fudays"
+              label={t("followup.daysLabel")}
+              hint={t("followup.daysHint", {
+                min: fmt.number(policy.minDays),
+                max: fmt.number(policy.maxDays),
+              })}
+              error={shown(errors.followUpDays)}
+            >
+              <Input
+                id="vp-fudays"
+                type="number"
+                inputMode="numeric"
+                step={1}
+                min={policy.minDays}
+                max={policy.maxDays}
+                disabled={v.followUpFeeTaka.trim() === ""}
+                aria-invalid={shown(errors.followUpDays) ? true : undefined}
+                aria-describedby={described("vp-fudays", errors.followUpDays)}
+                {...text("followUpDays")}
               />
             </Field>
           </div>

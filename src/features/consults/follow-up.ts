@@ -40,6 +40,24 @@ export function followUpBlock(
   return null;
 }
 
+/**
+ * The vet may ask the owner for a follow-up: the chat ended after they answered,
+ * not too long ago, and they haven't asked yet.
+ */
+export function mayAskFollowUp(
+  c: { status: string; firstReplyAt: Date | null; closedAt: Date | null; followUpAskedAt: Date | null },
+  now: Date,
+  maxDays: number,
+): boolean {
+  return (
+    c.status === "closed" &&
+    c.firstReplyAt !== null &&
+    c.closedAt !== null &&
+    c.followUpAskedAt === null &&
+    now.getTime() - c.closedAt.getTime() <= maxDays * 86_400_000
+  );
+}
+
 /** The owner may start a follow-up of this chat now (same checks, before choosing anything). */
 export function canFollowUp(parent: FollowUpParent, ownerId: string): boolean {
   return (

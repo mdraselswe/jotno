@@ -11,7 +11,7 @@ import { actionViewer } from "@/features/auth/server";
 import { notify, notifyAdmins } from "@/features/notifications/server";
 import { beginPayment } from "@/features/payments/server";
 import { ownsUpload } from "@/features/uploads/server";
-import type { MessageKey } from "@/i18n";
+import { translator, type MessageKey } from "@/i18n";
 import { db, schema } from "@/infrastructure/db";
 import { audit, rateLimit } from "@/infrastructure/db/helpers";
 import { storage } from "@/infrastructure/storage";
@@ -20,7 +20,17 @@ import { commissionFor } from "@/features/payments";
 import { ownerCanSend } from "@/features/quick";
 import { maxPointsFor } from "@/features/referrals";
 import { chatCommissionBps, pointsOf, spendPoints } from "@/features/referrals/server";
-import { followUpBlock } from "../follow-up";
+import { followUpBlock, followUpHref, mayAskFollowUp } from "../follow-up";
+import { followUpCommission, offerFor } from "../follow-up-price";
+import { followUpQuoteFor } from "./follow-up-queries";
+
+/** Postgres refused a duplicate (error 23505), possibly wrapped by Drizzle. */
+const isUniqueViolation = (e: unknown): boolean => {
+  const code = (x: unknown) => (typeof x === "object" && x !== null && "code" in x ? x.code : undefined);
+  return (
+    code(e) === "23505" || (typeof e === "object" && e !== null && "cause" in e && code(e.cause) === "23505")
+  );
+};
 import { canSend } from "../rules";
 import { endOpenCalls } from "./call-store";
 import { adminCanRead, participant } from "./participant";
@@ -63,6 +73,8 @@ export async function startConsult(
       profileId: schema.providers.profileId,
       name: schema.providers.displayName,
       isDemo: schema.providers.isDemo,
+      followUpFee: schema.providers.followUpFee,
+      followUpDays: schema.providers.followUpDays,
     })
     .from(schema.providers)
     .where(eq(schema.providers.id, providerId))
@@ -89,23 +101,44 @@ export async function startConsult(
     if (block) return { ok: false, error: block === "otherPet" ? "followup.samePet" : "common.notAllowed" };
   }
 
+  // A follow-up may be at the vet's lower price (locked on the earlier chat).
+  const policy = business.consult.followUp;
+  const quote = parsed.data.followUpOf ? await followUpQuoteFor(parsed.data.followUpOf, vet.fee) : null;
+  const fee = quote?.fee ?? vet.fee;
+  const discounted = quote?.discounted ?? false;
   // Owners a vet invited pay the same fee, but Jotno takes less (the vet keeps more).
-  const commission = commissionFor(vet.fee, await chatCommissionBps(viewer.id, vet.profileId));
-  const wanted = parsed.data.usePoints
-    ? maxPointsFor(commission, business.referral.commissionSpendBps, (await pointsOf(viewer.id)).available)
-    : 0;
-  const [consult] = await db()
-    .insert(C)
-    .values({
-      ownerId: viewer.id,
-      providerId: vet.id,
-      patientId: parsed.data.patientId,
-      fee: vet.fee,
-      commission,
-      summary: parsed.data.summary,
-      followUpOf: parsed.data.followUpOf,
-    })
-    .returning({ id: C.id });
+  const usual = commissionFor(fee, await chatCommissionBps(viewer.id, vet.profileId));
+  // Jotno keeps a minimum from every follow-up.
+  const commission = parsed.data.followUpOf ? followUpCommission(fee, usual, policy) : usual;
+  // Points come out of Jotno's commission: not on the lower follow-up price.
+  const wanted =
+    parsed.data.usePoints && !discounted
+      ? maxPointsFor(commission, business.referral.commissionSpendBps, (await pointsOf(viewer.id)).available)
+      : 0;
+  // The lower follow-up price this chat will offer, locked now (a lower-price follow-up offers none).
+  const offer = discounted ? null : offerFor({ consultFee: vet.fee, ...vet }, policy);
+  let consult: { id: string } | undefined;
+  try {
+    [consult] = await db()
+      .insert(C)
+      .values({
+        ownerId: viewer.id,
+        providerId: vet.id,
+        patientId: parsed.data.patientId,
+        fee,
+        commission,
+        summary: parsed.data.summary,
+        followUpOf: parsed.data.followUpOf,
+        discounted,
+        offerFee: offer?.fee ?? null,
+        offerDays: offer?.days ?? null,
+      })
+      .returning({ id: C.id });
+  } catch (e) {
+    // Two lower-price follow-ups of one chat at once (consults_one_discount_uq).
+    if (isUniqueViolation(e)) return { ok: false, error: "followup.used" };
+    throw e;
+  }
   if (!consult) return { ok: false, error: "common.genericError" };
   const pointsUsed = wanted > 0 && (await spendPoints(viewer.id, wanted, "consult", consult.id)) ? wanted : 0;
   if (pointsUsed > 0) await db().update(C).set({ pointsUsed }).where(eq(C.id, consult.id));
@@ -121,7 +154,7 @@ export async function startConsult(
     userId: viewer.id,
     purpose: "consult",
     refId: consult.id,
-    amount: vet.fee - pointsUsed * 100,
+    amount: fee - pointsUsed * 100,
     productName: `Jotno chat consult: ${vet.name}`,
     customer: {
       name: viewer.fullName ?? "Jotno user",
@@ -260,6 +293,44 @@ export async function closeConsult(locale: string, consultId: string): Promise<C
     title: locale === "bn" ? "চ্যাট শেষ হয়েছে" : "Chat closed",
     body: locale === "bn" ? "রিভিউ দিয়ে অন্যদের সাহায্য করুন।" : "Leave a review to help others.",
     url: localeHref(locale, chatPath(consultId)),
+    tag: `consult-${consultId}`,
+  });
+  revalidatePath(localeHref(locale, chatPath(consultId)));
+  return { ok: true };
+}
+
+/** The vet asks the owner to book a follow-up of an ended chat (once per chat). */
+export async function requestFollowUp(locale: string, consultId: string): Promise<ConsultResult> {
+  const viewer = await actionViewer();
+  if (!viewer) return { ok: false, error: "common.signInFirst" };
+  const p = await participant(consultId, viewer.id);
+  if (!p || p.role !== "vet" || !mayAskFollowUp(p.c, new Date(), business.consult.followUp.maxDays))
+    return { ok: false, error: "common.notAllowed" };
+  if (!(await rateLimit(`fu-ask:${viewer.id}`, 30, 3600))) return { ok: false, error: "common.tooMany" };
+  const [asked] = await db()
+    .update(C)
+    .set({ followUpAskedAt: new Date() })
+    .where(and(eq(C.id, consultId), isNull(C.followUpAskedAt)))
+    .returning({ id: C.id });
+  if (!asked) return { ok: true };
+  await db().insert(M).values({ consultId, senderId: null, body: "system:followup:asked" });
+  const [vet] = await db()
+    .select({ slug: schema.providers.slug })
+    .from(schema.providers)
+    .where(eq(schema.providers.id, p.c.providerId))
+    .limit(1);
+  // In the owner's language, not the vet's.
+  const [owner] = await db()
+    .select({ locale: schema.profiles.locale })
+    .from(schema.profiles)
+    .where(eq(schema.profiles.id, p.c.ownerId))
+    .limit(1);
+  const ownerLocale = owner?.locale ?? locale;
+  const tr = translator(ownerLocale);
+  await notify(p.c.ownerId, "consult.followUpAsked", {
+    title: tr("followup.nAskTitle"),
+    body: tr("followup.nAskBody", { name: p.vetName }),
+    url: vet ? followUpHref(ownerLocale, vet.slug, consultId) : localeHref(ownerLocale, chatPath(consultId)),
     tag: `consult-${consultId}`,
   });
   revalidatePath(localeHref(locale, chatPath(consultId)));

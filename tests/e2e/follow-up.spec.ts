@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import {
   closedConsult,
   localStackUp,
@@ -17,13 +18,56 @@ import {
 const OWNER = "owner@demo.jotno.test";
 const VET = "arif@demo.jotno.test";
 
+// Each person signs in once per run: asking for codes again soon after is rate limited.
+const sessions = new Map<string, Awaited<ReturnType<BrowserContext["storageState"]>>>();
+
 async function person(browser: Browser, email: string, path: string): Promise<Page> {
-  const ctx = await browser.newContext();
+  const saved = sessions.get(email);
+  const ctx = await browser.newContext(saved ? { storageState: saved } : {});
   const page = await ctx.newPage();
-  await signIn(page, email, path);
+  if (saved) {
+    await page.addInitScript(() => localStorage.setItem("jotno:install-dismissed", String(Date.now())));
+  } else {
+    await signIn(page, email, path);
+    sessions.set(email, await ctx.storageState());
+  }
   await page.goto(path);
   return page;
 }
+
+type Db = ReturnType<typeof sql>;
+
+/** Runs statements against the local database. */
+async function exec<T>(run: (db: Db) => Promise<T>): Promise<T> {
+  const db = sql();
+  try {
+    return await run(db);
+  } finally {
+    await db.end();
+  }
+}
+
+async function vetInfo() {
+  const [v] = await exec(
+    (db) => db<{ slug: string; fee: number; fu_fee: number | null; fu_days: number }[]>`
+      select p.slug, p.consult_fee as fee, p.follow_up_fee as fu_fee, p.follow_up_days as fu_days
+      from public.providers p join public.profiles vp on vp.id = p.profile_id where vp.email = ${VET}`,
+  );
+  if (!v) throw new Error("no demo vet");
+  return v;
+}
+
+/** The cron secret from .env.local (the server under test reads the same file). */
+function cronSecret(): string | null {
+  try {
+    return /^CRON_SECRET=(.+)$/m.exec(readFileSync(".env.local", "utf8"))?.[1]?.trim() ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Taka as the English pages show it, digits only (e.g. 500 or 1,200). */
+const takaText = (poisha: number) => (poisha / 100).toLocaleString("en-US");
 
 async function axe(page: Page) {
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
@@ -40,7 +84,13 @@ test.describe("follow-up chats", () => {
     test.skip(!(await localStackUp()), "local Supabase isn't running");
   });
   test.afterAll(async () => {
-    if (await localStackUp()) await removeTestConsults();
+    if (!(await localStackUp())) return;
+    await exec(
+      (db) => db`delete from public.notifications
+        where kind in ('consult.followUpDue', 'consult.offerEnds', 'consult.followUpAsked')
+          and user_id = (select id from public.profiles where email = ${OWNER})`,
+    );
+    await removeTestConsults();
   });
 
   test("the owner books a follow-up and both see the earlier chat", async ({ browser }) => {
@@ -103,5 +153,143 @@ test.describe("follow-up chats", () => {
     await expect(owner.getByRole("region", { name: /^Earlier chat ·/ })).toBeVisible({ timeout: 20_000 });
     await owner.goto("/en/account/consults/");
     await expect(owner.getByText("Follow-up", { exact: true }).first()).toBeVisible();
+  });
+
+  test("the vet's lower follow-up price holds for its days, once", async ({ browser }) => {
+    test.setTimeout(120_000);
+    const vet = await vetInfo();
+    test.skip(vet.fee < 40_000, "the demo vet's fee is too low for a ৳200 follow-up");
+    const parentId = await closedConsult(OWNER, VET);
+    await exec(
+      (db) => db`update public.consults set offer_fee = 20000, offer_days = 7 where id = ${parentId}`,
+    );
+
+    // The ended chat shows the lower price and the days left.
+    const owner = await person(browser, OWNER, `/en/chat/${parentId}/`);
+    await expect(owner.getByText(/200 · \d+ days? left/)).toBeVisible({ timeout: 20_000 });
+
+    // Booking it: the lower price, no points.
+    const booking = `/en/vet/${vet.slug}/consult/?followUp=${parentId}`;
+    await owner.goto(booking);
+    await expect(owner.getByText(/^Lower follow-up price until/)).toBeVisible();
+    const pay = owner.getByRole("button", { name: /^Pay / });
+    await expect(pay).toHaveText(/\b200\b/);
+    await axe(owner);
+    await owner.locator("#sc-summary").fill("E2E: follow-up at the lower price.");
+    await pay.click();
+    await expect(owner).not.toHaveURL(/\/consult\//, { timeout: 20_000 });
+
+    const rows = await exec(
+      (db) => db<
+        {
+          fee: number;
+          commission: number;
+          discounted: boolean;
+          points_used: number;
+          offer_fee: number | null;
+        }[]
+      >`
+        select fee, commission, discounted, points_used, offer_fee from public.consults where follow_up_of = ${parentId}`,
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ fee: 20_000, discounted: true, points_used: 0, offer_fee: null });
+    // Jotno keeps at least ৳20 of it.
+    expect(rows[0]?.commission).toBeGreaterThanOrEqual(2_000);
+
+    // Used once: the next follow-up of the same chat is at the full fee.
+    await owner.goto(booking);
+    await expect(owner.getByRole("heading", { name: /^Follow-up of your chat on/ })).toBeVisible();
+    await expect(owner.getByText(/^Lower follow-up price until/)).toHaveCount(0);
+    await expect(owner.getByRole("button", { name: /^Pay / })).toHaveText(new RegExp(takaText(vet.fee)));
+
+    // After the vet's days (and the prescription's check-again day) it's the full fee too.
+    const oldId = await closedConsult(OWNER, VET);
+    await exec(async (db) => {
+      await db`update public.consults set offer_fee = 20000, offer_days = 7, closed_at = now() - interval '20 days' where id = ${oldId}`;
+      await db`update public.prescriptions set updated_at = now() - interval '20 days' where consult_id = ${oldId}`;
+    });
+    await owner.goto(`/en/vet/${vet.slug}/consult/?followUp=${oldId}`);
+    await expect(owner.getByRole("heading", { name: /^Follow-up of your chat on/ })).toBeVisible();
+    await expect(owner.getByText(/^Lower follow-up price until/)).toHaveCount(0);
+    await expect(owner.getByRole("button", { name: /^Pay / })).toHaveText(new RegExp(takaText(vet.fee)));
+  });
+
+  test("the vet sets a price, asks for a follow-up, and the owner gets reminders", async ({
+    browser,
+    request,
+  }) => {
+    test.setTimeout(150_000);
+    const info = await vetInfo();
+
+    // The price can't go below Jotno's minimum.
+    const vet = await person(browser, VET, "/en/dashboard/profile/");
+    // Typed before the form hydrates, the value is lost: type until it sticks.
+    await expect(async () => {
+      await vet.locator("#vp-fufee").fill("1");
+      await vet.getByRole("button", { name: "Save", exact: true }).click();
+      await expect(vet.getByText(/^At least /)).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
+
+    // The public profile shows the vet's follow-up price.
+    try {
+      await exec(
+        (db) =>
+          db`update public.providers set follow_up_fee = 20000, follow_up_days = 7 where slug = ${info.slug}`,
+      );
+      await vet.goto(`/en/vet/${info.slug}/`);
+      await expect(vet.getByText(/^Follow-up within 7 days: .*200/)).toBeVisible();
+    } finally {
+      await exec(
+        (
+          db,
+        ) => db`update public.providers set follow_up_fee = ${info.fu_fee}, follow_up_days = ${info.fu_days}
+          where slug = ${info.slug}`,
+      );
+    }
+
+    // The vet asks the owner to book a follow-up, once.
+    const dueId = await closedConsult(OWNER, VET);
+    // The prescription's "check again in 7 days" is today.
+    await exec(
+      (db) =>
+        db`update public.prescriptions set updated_at = now() - interval '7 days 12 hours' where consult_id = ${dueId}`,
+    );
+    await vet.goto(`/en/chat/${dueId}/`);
+    const ask = vet.getByRole("button", { name: "Ask for a follow-up" });
+    await expect(ask).toBeVisible({ timeout: 20_000 });
+    await ask.click();
+    await expect(
+      vet.getByRole("status").filter({ hasText: "The owner was asked to book a follow-up." }),
+    ).toBeVisible({
+      timeout: 20_000,
+    });
+    await expect(vet.getByText("The vet asked for a follow-up chat")).toBeVisible({ timeout: 20_000 });
+    await axe(vet);
+
+    // The lower price of this one ends within a day.
+    const endsId = await closedConsult(OWNER, VET);
+    await exec(async (db) => {
+      await db`update public.consults set offer_fee = 20000, offer_days = 3, closed_at = now() - interval '60 hours' where id = ${endsId}`;
+      await db`update public.prescriptions set follow_up_days = null where consult_id = ${endsId}`;
+    });
+    const secret = cronSecret();
+    test.skip(!secret, "no CRON_SECRET in .env.local");
+    // Twice: each reminder still goes out once.
+    for (let i = 0; i < 2; i++) {
+      const res = await request.post("/api/cron/frequent/", {
+        headers: { authorization: `Bearer ${secret}` },
+      });
+      expect(res.status()).toBe(200);
+    }
+    const sent = await exec(
+      (db) => db<{ kind: string; consult: string | null; url: string }[]>`
+        select kind, data->>'consultId' as consult, data->>'url' as url from public.notifications
+        where user_id = (select id from public.profiles where email = ${OWNER})
+          and (kind = 'consult.followUpAsked' or data->>'consultId' in (${dueId}, ${endsId}))`,
+    );
+    expect(sent.map((n) => `${n.kind}:${n.consult ?? ""}`).sort()).toEqual(
+      ["consult.followUpAsked:", `consult.followUpDue:${dueId}`, `consult.offerEnds:${endsId}`].sort(),
+    );
+    for (const n of sent) expect(n.url).toContain("followUp=");
   });
 });

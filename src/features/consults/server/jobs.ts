@@ -4,9 +4,12 @@ import { business } from "@/config";
 import { adminConsultPath, chatPath } from "@/config/routes";
 import { notify, notifyAdmins } from "@/features/notifications/server";
 import { refundConsult } from "@/features/payments/server";
-import { translator } from "@/i18n";
+import { formatter, translator } from "@/i18n";
 import { db, schema } from "@/infrastructure/db";
 import { localeHref } from "@/lib/locale-href";
+import { taka } from "@/lib/money";
+import { followUpHref } from "../follow-up";
+import { followUpUntil } from "../follow-up-price";
 import { nudgeStep } from "../rules";
 
 const C = schema.consults;
@@ -15,7 +18,12 @@ const C = schema.consults;
  * Every few minutes (cron): refund chats the vet never answered in time, and
  * close chats whose time is over. Each step is idempotent.
  */
-export async function runConsultJobs(): Promise<{ nudged: number; refunded: number; closed: number }> {
+export async function runConsultJobs(): Promise<{
+  nudged: number;
+  refunded: number;
+  closed: number;
+  reminded: number;
+}> {
   const window = business.consult.replyWindowMinutes;
   const nudged = await nudgeSilentVets(window);
   const silent = await db()
@@ -46,7 +54,8 @@ export async function runConsultJobs(): Promise<{ nudged: number; refunded: numb
       .insert(schema.messages)
       .values(over.map((c) => ({ consultId: c.id, senderId: null, body: "system:closed" })));
   }
-  return { nudged, refunded, closed: over.length };
+  const reminded = await remindFollowUps();
+  return { nudged, refunded, closed: over.length, reminded };
 }
 
 /**
@@ -121,4 +130,139 @@ async function nudgeSilentVets(window: number): Promise<number> {
     nudged += 1;
   }
   return nudged;
+}
+
+const DAY = 86_400_000;
+
+/**
+ * Reminders to owners about a follow-up, each sent once per chat: on the day
+ * the prescription said to check again, and the day before the vet's lower
+ * follow-up price ends. Nothing is sent once a follow-up is booked or when the
+ * vet is no longer verified.
+ */
+async function remindFollowUps(): Promise<number> {
+  const V = schema.providers;
+  const O = schema.profiles;
+  const X = schema.prescriptions;
+  const P = schema.patients;
+  const noFollowUp = sql`not exists (select 1 from consults f where f.follow_up_of = ${C.id} and f.status in ('pending_payment', 'active', 'closed'))`;
+  const who = {
+    id: C.id,
+    ownerId: C.ownerId,
+    locale: O.locale,
+    vetSlug: V.slug,
+    vetName: V.displayName,
+    vetFee: V.consultFee,
+    pet: P.name,
+  };
+  let sent = 0;
+
+  const due = await db()
+    .select(who)
+    .from(C)
+    .innerJoin(X, eq(X.consultId, C.id))
+    .innerJoin(V, eq(V.id, C.providerId))
+    .innerJoin(O, eq(O.id, C.ownerId))
+    .leftJoin(P, eq(P.id, C.patientId))
+    .where(
+      and(
+        eq(C.status, "closed"),
+        isNull(C.followUpRemindedAt),
+        eq(V.status, "verified"),
+        sql`${X.followUpDays} is not null`,
+        sql`${X.updatedAt} + make_interval(days => ${X.followUpDays}) <= now()`,
+        // A missed day (cron down for long) isn't sent late.
+        sql`${X.updatedAt} + make_interval(days => ${X.followUpDays} + ${business.consult.followUp.rxGraceDays}) > now()`,
+        noFollowUp,
+      ),
+    )
+    .limit(100);
+  for (const r of due) {
+    const [claimed] = await db()
+      .update(C)
+      .set({ followUpRemindedAt: new Date() })
+      .where(and(eq(C.id, r.id), isNull(C.followUpRemindedAt)))
+      .returning({ id: C.id });
+    if (!claimed) continue;
+    const t = translator(r.locale);
+    await notify(
+      r.ownerId,
+      "consult.followUpDue",
+      {
+        title: t("followup.nDueTitle", { pet: r.pet ?? t("followup.badge") }),
+        body: t("followup.nDueBody", { name: r.vetName }),
+        url: followUpHref(r.locale, r.vetSlug, r.id),
+        tag: `followup-${r.id}`,
+      },
+      { consultId: r.id },
+    );
+    sent += 1;
+  }
+
+  const { maxDays } = business.consult.followUp;
+  const offers = await db()
+    .select({
+      ...who,
+      closedAt: C.closedAt,
+      offerFee: C.offerFee,
+      offerDays: C.offerDays,
+      rxAt: X.updatedAt,
+      rxDays: X.followUpDays,
+    })
+    .from(C)
+    .innerJoin(V, eq(V.id, C.providerId))
+    .innerJoin(O, eq(O.id, C.ownerId))
+    .leftJoin(P, eq(P.id, C.patientId))
+    .leftJoin(X, eq(X.consultId, C.id))
+    .where(
+      and(
+        eq(C.status, "closed"),
+        isNull(C.offerRemindedAt),
+        sql`${C.offerFee} is not null`,
+        sql`${C.closedAt} > now() - make_interval(days => ${maxDays})`,
+        eq(V.status, "verified"),
+        noFollowUp,
+      ),
+    )
+    .limit(200);
+  const now = Date.now();
+  for (const r of offers) {
+    const until = followUpUntil(
+      {
+        closedAt: r.closedAt,
+        offerFee: r.offerFee,
+        offerDays: r.offerDays,
+        rx: r.rxAt ? { writtenAt: r.rxAt, followUpDays: r.rxDays } : null,
+      },
+      business.consult.followUp,
+    );
+    if (!until || r.offerFee === null) continue;
+    const left = until.getTime() - now;
+    if (left <= 0 || left > DAY) continue;
+    const [claimed] = await db()
+      .update(C)
+      .set({ offerRemindedAt: new Date() })
+      .where(and(eq(C.id, r.id), isNull(C.offerRemindedAt)))
+      .returning({ id: C.id });
+    if (!claimed) continue;
+    const t = translator(r.locale);
+    const fmt = formatter(r.locale);
+    await notify(
+      r.ownerId,
+      "consult.offerEnds",
+      {
+        title: t("followup.nEndsTitle"),
+        body: t("followup.nEndsBody", {
+          name: r.vetName,
+          fee: taka(fmt, Math.min(r.offerFee, r.vetFee)),
+          date: fmt.date(until, { dateStyle: "medium", timeStyle: "short" }),
+        }),
+        url: followUpHref(r.locale, r.vetSlug, r.id),
+        tag: `followup-${r.id}`,
+      },
+      { consultId: r.id },
+    );
+    sent += 1;
+  }
+  return sent;
 }

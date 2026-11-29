@@ -366,6 +366,9 @@ export interface ProviderPublic extends ProviderCard {
   address: string | null;
   verifiedAt: Date | null;
   consultCount: number;
+  /** Lower follow-up chat price (null: follow-ups cost the full fee) and how long it holds. */
+  followUpFee: number | null;
+  followUpDays: number;
   reviews: { id: string; rating: number; body: string | null; createdAt: Date; ownerName: string | null }[];
 }
 
@@ -380,6 +383,8 @@ export async function getProviderBySlug(slug: string): Promise<ProviderPublic | 
       registrationBody: p.registrationBody,
       address: p.address,
       verifiedAt: p.verifiedAt,
+      followUpFee: p.followUpFee,
+      followUpDays: p.followUpDays,
       featured: sql<boolean>`exists (select 1 from ${schema.featuredSlots} f where f.provider_id = "providers"."id" and f.starts_at <= now() and f.ends_at > now())`,
     })
     .from(p)
@@ -412,6 +417,8 @@ export async function getProviderBySlug(slug: string): Promise<ProviderPublic | 
     address: row.address,
     verifiedAt: row.verifiedAt,
     consultCount: row.consultCount,
+    followUpFee: row.followUpFee,
+    followUpDays: row.followUpDays,
     reviews: reviews.map((r) => ({
       ...r,
       ownerName: r.ownerName ? (r.ownerName.split(" ")[0] ?? null) : null,
@@ -491,6 +498,8 @@ export interface MyProvider {
   experienceYears: number | null;
   consultFee: number;
   visitFee: number;
+  followUpFee: number | null;
+  followUpDays: number;
   clinicName: string | null;
   address: string | null;
   districtId: number | null;
@@ -528,6 +537,8 @@ export async function getMyProvider(profileId: string): Promise<MyProvider | nul
       experienceYears: p.experienceYears,
       consultFee: p.consultFee,
       visitFee: p.visitFee,
+      followUpFee: p.followUpFee,
+      followUpDays: p.followUpDays,
       clinicName: p.clinicName,
       address: p.address,
       districtId: p.districtId,

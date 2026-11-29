@@ -2,6 +2,7 @@
 
 import {
   AlertCircle,
+  BellRing,
   Check,
   CheckCheck,
   CircleCheck,
@@ -80,6 +81,7 @@ const SYSTEM_TEXT = {
   "system:closed": { key: "consult.sysClosed", icon: Lock, tone: "text-muted-foreground" },
   "system:refunded": { key: "consult.sysRefunded", icon: RotateCcw, tone: "text-info" },
   "system:refunded:admin": { key: "consult.sysRefundedAdmin", icon: RotateCcw, tone: "text-info" },
+  "system:followup:asked": { key: "followup.sysAsked", icon: BellRing, tone: "text-primary" },
 } as const;
 
 /** Lines the app writes: consult opened/closed, prescriptions, calls. */
