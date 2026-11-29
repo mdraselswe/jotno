@@ -163,11 +163,13 @@ test.describe("vets' own codes", () => {
         submitted_at = now() where ref_id = ${first} and purpose = 'consult'`,
     );
     const admin = await person(browser, ADMIN, "/en/admin/payments/");
-    await admin
-      .locator("main li")
-      .filter({ hasText: trx })
-      .getByRole("button", { name: "Found it, approve" })
-      .click();
+    const queued = admin.locator("main li").filter({ hasText: trx });
+    // The queue may not show it on the first load: read the page again until it does.
+    await expect(async () => {
+      await admin.goto("/en/admin/payments/");
+      await expect(queued).toBeVisible({ timeout: 5_000 });
+    }).toPass({ timeout: 60_000 });
+    await queued.getByRole("button", { name: "Found it, approve" }).click();
     await expect(admin.getByText("Saved")).toBeVisible({ timeout: 15_000 });
     const rows = await exec(
       (db) => db<{ kind: string; total: number }[]>`

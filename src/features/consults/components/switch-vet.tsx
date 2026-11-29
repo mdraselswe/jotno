@@ -234,8 +234,11 @@ export function HandOffButton({
                         v === true ? [...list, c.id].slice(0, 3) : list.filter((x) => x !== c.id),
                       )
                     }
+                    aria-labelledby={`handoff-${c.id}`}
                   />
-                  <span className="min-w-0 flex-1 truncate font-medium">{c.name}</span>
+                  <span id={`handoff-${c.id}`} className="min-w-0 flex-1 truncate font-medium">
+                    {c.name}
+                  </span>
                   <span className="text-muted-foreground">{c.feeLabel}</span>
                 </label>
               );

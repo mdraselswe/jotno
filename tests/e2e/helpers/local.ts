@@ -48,7 +48,7 @@ export async function signIn(page: Page, email: string, next = "/en/account/") {
   // Repeated local runs would hit the app's 5-codes-per-15-minutes limit.
   const db = sql();
   try {
-    await db`delete from public.rate_limits where key like ${"otp:%"}`;
+    await db`delete from public.rate_limits where key like ${"otp:%"} or key like ${"verify:%"}`;
   } finally {
     await db.end();
   }

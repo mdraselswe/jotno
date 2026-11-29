@@ -281,8 +281,12 @@ test.describe("switching vets", () => {
       });
     }
     async function approve(trx: string) {
-      await admin.goto("/en/admin/payments/");
       const row = admin.locator("main li").filter({ hasText: trx });
+      // The queue may not show it on the first load: read the page again until it does.
+      await expect(async () => {
+        await admin.goto("/en/admin/payments/");
+        await expect(row).toBeVisible({ timeout: 5_000 });
+      }).toPass({ timeout: 60_000 });
       await row.getByRole("button", { name: "Found it, approve" }).click();
       await expect(admin.getByText("Saved")).toBeVisible({ timeout: 15_000 });
     }

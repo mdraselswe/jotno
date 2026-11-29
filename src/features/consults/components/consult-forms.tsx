@@ -324,10 +324,14 @@ export function StartConsultForm({
             disabled={coupon !== null}
             onCheckedChange={(v) => setUsePoints(v === true)}
             className="mt-0.5"
+            aria-labelledby="sc-points-l"
+            aria-describedby="sc-points-d"
           />
           <span className="grid gap-0.5">
-            <span className="font-medium">{t("grow.usePoints", { n: maxPoints })}</span>
-            <span className="text-muted-foreground">
+            <span id="sc-points-l" className="font-medium">
+              {t("grow.usePoints", { n: maxPoints })}
+            </span>
+            <span id="sc-points-d" className="text-muted-foreground">
               {coupon ? t("coupon.notWithPoints") : t("grow.usePointsSub")}
             </span>
           </span>
@@ -336,10 +340,20 @@ export function StartConsultForm({
 
       {canShare ? (
         <label className="flex items-start gap-3 rounded-(--radius-xl) bg-info/8 px-4 py-3 text-sm ring-1 ring-info/20">
-          <Checkbox checked={share} onCheckedChange={(v) => setShare(v === true)} className="mt-0.5" />
+          <Checkbox
+            checked={share}
+            onCheckedChange={(v) => setShare(v === true)}
+            className="mt-0.5"
+            aria-labelledby="sc-share-l"
+            aria-describedby="sc-share-d"
+          />
           <span className="grid gap-0.5">
-            <span className="font-medium">{t("followup.share")}</span>
-            <span className="text-muted-foreground">{t("followup.shareSub")}</span>
+            <span id="sc-share-l" className="font-medium">
+              {t("followup.share")}
+            </span>
+            <span id="sc-share-d" className="text-muted-foreground">
+              {t("followup.shareSub")}
+            </span>
           </span>
         </label>
       ) : null}
@@ -350,10 +364,16 @@ export function StartConsultForm({
             checked={autoReassign}
             onCheckedChange={(v) => setAutoReassign(v === true)}
             className="mt-0.5"
+            aria-labelledby="sc-auto-l"
+            aria-describedby="sc-auto-d"
           />
           <span className="grid gap-0.5">
-            <span className="font-medium">{t("switch.consent")}</span>
-            <span className="text-muted-foreground">{t("switch.consentSub")}</span>
+            <span id="sc-auto-l" className="font-medium">
+              {t("switch.consent")}
+            </span>
+            <span id="sc-auto-d" className="text-muted-foreground">
+              {t("switch.consentSub")}
+            </span>
           </span>
         </label>
       ) : null}
