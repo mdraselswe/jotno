@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { useLocale, useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
-import { handOff, refundNow, switchVet } from "../server/switch-actions";
+import { handOff, quickToChat, refundNow, switchVet } from "../server/switch-actions";
 
 /** Re-reads the page at a moment (when the owner may start switching vets). */
 export function RefreshAt({ at }: { at: string }) {
@@ -48,8 +48,11 @@ export interface SwitchOption {
   rating: number | null;
 }
 
+/** What the money is moving from: a chat with no reply, or an unanswered quick-help question. */
+export type SwitchTarget = { kind: "chat" | "quick"; id: string };
+
 /** Owner: pick an online vet for this chat (the money moves with it). */
-export function SwitchVetList({ consultId, options }: { consultId: string; options: SwitchOption[] }) {
+export function SwitchVetList({ target, options }: { target: SwitchTarget; options: SwitchOption[] }) {
   const t = useT();
   const locale = useLocale();
   const [pending, start] = useTransition();
@@ -101,7 +104,10 @@ export function SwitchVetList({ consultId, options }: { consultId: string; optio
             onClick={() => {
               setPicked(o.id);
               start(async () => {
-                const r = await switchVet(locale, consultId, o.id);
+                const r =
+                  target.kind === "quick"
+                    ? await quickToChat(locale, target.id, o.id)
+                    : await switchVet(locale, target.id, o.id);
                 // Success redirects (to the new chat or the payment).
                 if (r && !r.ok) toast.error(t(r.error));
               });

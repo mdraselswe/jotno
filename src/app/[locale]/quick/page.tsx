@@ -42,6 +42,8 @@ const STATUS: Record<string, { label: MessageKey; tone: "info" | "success" | "wa
   credited: { label: "quick.status.credited", tone: "warning" },
   used: { label: "quick.status.used", tone: "neutral" },
   refunded: { label: "quick.status.refunded", tone: "neutral" },
+  // Used toward a full chat (a credit spent on a new question has no chat).
+  toChat: { label: "quick.status.toChat", tone: "success" },
 };
 
 async function Ask() {
@@ -145,7 +147,7 @@ async function Ask() {
           </h2>
           <ul className="grid">
             {recent.map((r) => {
-              const s = STATUS[r.status];
+              const s = STATUS[r.status === "used" && r.consultId ? "toChat" : r.status];
               return (
                 <li key={r.id}>
                   <Link

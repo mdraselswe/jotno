@@ -6,8 +6,10 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { business } from "@/config";
 import { chatPath, quickRequestPath, ROUTES } from "@/config/routes";
 import { requireViewer } from "@/features/auth/server";
+import { RefreshAt } from "@/features/consults";
+import { QuickToChatPanel } from "@/features/consults/server";
 import { AutoRefresh } from "@/features/payments";
-import { minutesLeft, QuickRefundButton } from "@/features/quick";
+import { convertFrom, mayConvert, minutesLeft, QuickRefundButton } from "@/features/quick";
 import { ownQuickRequest } from "@/features/quick/server";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
@@ -26,7 +28,13 @@ async function Request({ params }: { params: Promise<{ id: string }> }) {
   const viewer = await requireViewer(locale, localeHref(locale, quickRequestPath(id)));
   const r = await ownQuickRequest(id, viewer.id);
   if (!r) notFound();
-  const left = minutesLeft(r, requestNow(), business.quick.answerMinutes);
+  const now = requestNow();
+  const left = minutesLeft(r, now, business.quick.answerMinutes);
+  // Unanswered for a while (or a credit): what was paid may go toward a full chat.
+  const convertible = mayConvert(r, now, business.quick.convertMinutes);
+  const convertAt =
+    r.status === "open" && !convertible ? convertFrom(r, business.quick.convertMinutes) : null;
+  const paid = r.fee - r.pointsUsed * 100;
 
   return (
     <div className="mx-auto grid w-full max-w-xl gap-4">
@@ -41,8 +49,11 @@ async function Request({ params }: { params: Promise<{ id: string }> }) {
             body={t("quick.waitingBody", { n: left ?? 0 })}
             className="border-0 bg-transparent py-6"
           />
+          {convertAt ? <RefreshAt at={convertAt.toISOString()} /> : null}
         </SectionCard>
       ) : null}
+
+      {convertible ? <QuickToChatPanel requestId={r.id} ownerId={viewer.id} paid={paid} /> : null}
 
       {r.status === "pending_payment" ? (
         <SectionCard bodyClassName="grid gap-3">
@@ -78,7 +89,7 @@ async function Request({ params }: { params: Promise<{ id: string }> }) {
             <EmptyState
               icon={RotateCcw}
               title={t("quick.creditTitle")}
-              body={t("quick.creditBody", { fee: taka(fmt, r.fee - r.pointsUsed * 100) })}
+              body={t("quick.creditBody", { fee: taka(fmt, paid) })}
               className="border-0 bg-transparent py-2"
             />
             <div className="flex flex-wrap justify-center gap-2">
@@ -92,7 +103,24 @@ async function Request({ params }: { params: Promise<{ id: string }> }) {
         </SectionCard>
       ) : null}
 
-      {r.status === "refunded" || r.status === "used" || r.status === "cancelled" ? (
+      {r.status === "used" && r.consultId ? (
+        <SectionCard bodyClassName="grid gap-3">
+          <EmptyState
+            icon={MessageCircle}
+            title={t("quick.movedTitle")}
+            body={t("quick.movedBody")}
+            action={
+              <ButtonLink href={localeHref(locale, chatPath(r.consultId))} variant="brand">
+                <MessageCircle aria-hidden="true" />
+                {t("quick.openChat")}
+              </ButtonLink>
+            }
+            className="border-0 bg-transparent py-6"
+          />
+        </SectionCard>
+      ) : null}
+
+      {r.status === "refunded" || (r.status === "used" && !r.consultId) || r.status === "cancelled" ? (
         <SectionCard bodyClassName="grid gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <StatusBadge tone="neutral">{t(`quick.status.${r.status}` as const)}</StatusBadge>

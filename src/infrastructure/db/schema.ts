@@ -585,6 +585,8 @@ export const consults = pgTable(
     transferredFrom: uuid("transferred_from").references((): AnyPgColumn => consults.id, {
       onDelete: "set null",
     }),
+    /** The unanswered quick-help question this chat grew from (what was paid counts toward it). */
+    fromQuick: uuid("from_quick").references((): AnyPgColumn => quickRequests.id, { onDelete: "set null" }),
     /** The owner agreed at booking: if this vet can't, give an equal vet without asking (never costs more). */
     autoReassign: boolean("auto_reassign").notNull().default(false),
     /** The vet said "can't now" (before any reply); the owner picks what happens. */
@@ -611,6 +613,7 @@ export const consults = pgTable(
     index("consults_provider_idx").on(t.providerId, t.status),
     index("consults_follow_up_idx").on(t.followUpOf),
     index("consults_transferred_idx").on(t.transferredFrom),
+    index("consults_from_quick_idx").on(t.fromQuick),
     // One lower-price follow-up per chat (a refunded or cancelled one frees it).
     uniqueIndex("consults_one_discount_uq")
       .on(t.followUpOf)
@@ -1028,6 +1031,10 @@ export const quickRequests = pgTable(
     claimedAt: tstz("claimed_at"),
     /** For a credited request: the request that spent the credit. */
     creditUsedBy: uuid("credit_used_by"),
+    /** Nobody answered for a while: pushed once more (and the team told). */
+    repushedAt: tstz("repushed_at"),
+    /** The owner was offered a full chat with what they paid. */
+    convertOfferedAt: tstz("convert_offered_at"),
     createdAt: createdAt(),
   },
   (t) => [

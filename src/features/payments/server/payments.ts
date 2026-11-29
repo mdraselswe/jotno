@@ -14,6 +14,7 @@ import { audit } from "@/infrastructure/db/helpers";
 import { payments as gateway, usesGateway, type VerifiedPayment } from "@/infrastructure/payments";
 import { localeHref } from "@/lib/locale-href";
 import { paidRows, platformRefundRows, platformRows, refundRows, type LedgerRow } from "../ledger";
+import { finishQuickMove } from "./quick-move";
 import { finishTransfer, refundChatMoney } from "./transfer";
 
 const P = schema.payments;
@@ -214,16 +215,21 @@ async function applyPaid(payment: PaymentRow, locale: string) {
   const now = new Date();
   switch (payment.purpose) {
     case "consult": {
-      // The difference for moving a chat to another vet: the move happens now (or the money goes back).
+      // The difference for moving a chat to another vet, or for a quick-help question
+      // becoming a full chat: the move happens now (or the money goes back).
       const [moving] = await db()
-        .select({ id: schema.consults.id })
+        .select({ id: schema.consults.id, fromQuick: schema.consults.fromQuick })
         .from(schema.consults)
         .where(
-          and(eq(schema.consults.id, payment.refId), sql`${schema.consults.transferredFrom} is not null`),
+          and(
+            eq(schema.consults.id, payment.refId),
+            sql`(${schema.consults.transferredFrom} is not null or ${schema.consults.fromQuick} is not null)`,
+          ),
         )
         .limit(1);
       if (moving) {
-        await finishTransfer(moving.id, payment, locale);
+        if (moving.fromQuick) await finishQuickMove(moving.id, payment, locale);
+        else await finishTransfer(moving.id, payment, locale);
         return;
       }
       const closes = new Date(now.getTime() + business.consult.openHours * 3_600_000);

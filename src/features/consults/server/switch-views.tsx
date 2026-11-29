@@ -4,13 +4,37 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { business } from "@/config";
 import { chatPath } from "@/config/routes";
 import { orderChoices, transferMoney } from "@/features/payments";
-import { switchCandidates } from "@/features/payments/server";
+import { switchCandidates, type SwitchChoice } from "@/features/payments/server";
 import { getFormatter, getT } from "@/i18n/server";
 import { usesGateway } from "@/infrastructure/payments";
 import { mediaUrl } from "@/infrastructure/storage";
 import { localeHref } from "@/lib/locale-href";
 import { taka } from "@/lib/money";
 import { HandOffButton, RefundNowButton, SwitchVetList, type SwitchOption } from "../components/switch-vet";
+
+type T = Awaited<ReturnType<typeof getT>>;
+type Fmt = Awaited<ReturnType<typeof getFormatter>>;
+
+/** One vet to pick, with what it costs compared with what was paid. */
+function optionFor(v: SwitchChoice, paid: number, t: T, fmt: Fmt, firstVet: string | null): SwitchOption {
+  const { due, back } = transferMoney(paid, v.fee);
+  return {
+    id: v.id,
+    name: v.displayName,
+    clinicName: v.clinicName,
+    photoUrl: mediaUrl(v.photoPath),
+    feeLabel: taka(fmt, v.fee),
+    deltaLabel:
+      due > 0
+        ? t("switch.due", { amount: taka(fmt, due) })
+        : back > 0
+          ? t("switch.back", { amount: taka(fmt, back) })
+          : t("switch.same"),
+    free: due === 0,
+    suggestedLabel: v.suggested && firstVet ? t("switch.suggested", { name: firstVet }) : null,
+    rating: v.rating,
+  };
+}
 
 /**
  * Owner, no reply yet (after the wait, or the vet said they can't): keep
@@ -42,25 +66,7 @@ export async function SwitchVetPanel({
     paid,
     handoffTo,
   ).slice(0, 6);
-  const options: SwitchOption[] = vets.map((v) => {
-    const { due, back } = transferMoney(paid, v.fee);
-    return {
-      id: v.id,
-      name: v.displayName,
-      clinicName: v.clinicName,
-      photoUrl: mediaUrl(v.photoPath),
-      feeLabel: taka(fmt, v.fee),
-      deltaLabel:
-        due > 0
-          ? t("switch.due", { amount: taka(fmt, due) })
-          : back > 0
-            ? t("switch.back", { amount: taka(fmt, back) })
-            : t("switch.same"),
-      free: due === 0,
-      suggestedLabel: v.suggested ? t("switch.suggested", { name: vetName }) : null,
-      rating: v.rating,
-    };
-  });
+  const options = vets.map((v) => optionFor(v, paid, t, fmt, vetName));
   const refundBy = new Date(openedAt.getTime() + business.consult.replyWindowMinutes * 60_000);
   const anyDue = options.some((o) => !o.free);
 
@@ -88,7 +94,7 @@ export async function SwitchVetPanel({
       <div className="grid gap-2">
         <h3 className="text-sm font-semibold">{t("switch.other")}</h3>
         {options.length > 0 ? (
-          <SwitchVetList consultId={consultId} options={options} />
+          <SwitchVetList target={{ kind: "chat", id: consultId }} options={options} />
         ) : (
           <p className="text-sm text-muted-foreground">{t("switch.none")}</p>
         )}
@@ -101,6 +107,53 @@ export async function SwitchVetPanel({
         </p>
       </div>
       <RefundNowButton consultId={consultId} amountLabel={taka(fmt, paid)} />
+    </section>
+  );
+}
+
+/**
+ * Owner, a quick-help question nobody has taken yet: what they paid counts
+ * toward a full chat with a vet online now (only the rest is paid), or they
+ * keep waiting. Taken by a vet first, nothing moves and the extra goes back.
+ */
+export async function QuickToChatPanel({
+  requestId,
+  ownerId,
+  paid,
+}: {
+  requestId: string;
+  ownerId: string;
+  paid: number;
+}) {
+  const [t, fmt] = await Promise.all([getT(), getFormatter()]);
+  const vets = orderChoices(await switchCandidates({ ownerId }), paid).slice(0, 6);
+  const options = vets.map((v) => optionFor(v, paid, t, fmt, null));
+  return (
+    <section
+      aria-labelledby="quick-move-h"
+      className="grid gap-4 rounded-(--radius-2xl) bg-warning/8 p-4 ring-1 ring-warning/20"
+    >
+      <div className="grid gap-1">
+        <h2 id="quick-move-h" className="flex items-center gap-2 font-heading text-base font-bold">
+          <ArrowRightLeft aria-hidden="true" className="size-4 text-primary" />
+          {t("quick.convertTitle")}
+        </h2>
+        <p className="text-sm text-pretty text-muted-foreground">
+          {t("quick.convertBody", { fee: taka(fmt, paid) })}
+        </p>
+      </div>
+      {options.length > 0 ? (
+        <SwitchVetList target={{ kind: "quick", id: requestId }} options={options} />
+      ) : (
+        <p className="text-sm text-muted-foreground">{t("switch.none")}</p>
+      )}
+      {options.some((o) => !o.free) && !usesGateway() ? (
+        <p className="text-xs text-muted-foreground">{t("switch.dueNote")}</p>
+      ) : null}
+      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <ShieldCheck aria-hidden="true" className="size-3.5 shrink-0" />
+        {t("quick.convertPrivacy")}
+      </p>
     </section>
   );
 }

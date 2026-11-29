@@ -28,5 +28,6 @@ export {
   type BeginTransfer,
   type SwitchChoice,
 } from "./transfer";
+export { beginQuickMove, quickCash } from "./quick-move";
 export { vetLedger, platformSummary } from "./reports";
 export { afterPaymentPath } from "./target";

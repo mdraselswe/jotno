@@ -62,6 +62,7 @@ const SYSTEM: Record<string, MessageKey> = {
   "system:handoff": "switch.sysHandoff",
   "system:moved": "switch.sysMoved",
   "system:transferred": "switch.sysTransferred",
+  "system:fromQuick": "switch.sysFromQuick",
 };
 
 async function Detail({ params }: { params: Promise<{ id: string }> }) {

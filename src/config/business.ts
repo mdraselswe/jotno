@@ -56,6 +56,8 @@ const business: BusinessConfig = {
     fee: 9_900,
     vetShare: 7_000,
     answerMinutes: REPLY_MINUTES,
+    repushMinutes: 10,
+    convertMinutes: 20,
     openMinutes: 120,
     ownerMessages: 6,
     photos: 3,

@@ -4,6 +4,7 @@
  *
  *   pending_payment ──paid──▶ open ──first on-duty vet answers──▶ claimed (a short chat)
  *                              └──nobody in `answerMinutes`──▶ credited (free retry) ──or──▶ refunded
+ *   open (after `convertMinutes`) or credited ──owner picks a vet online──▶ used (a full chat; the money counts)
  */
 export type QuickStatus =
   "pending_payment" | "open" | "claimed" | "credited" | "used" | "refunded" | "cancelled";
@@ -54,6 +55,29 @@ export function isUnanswered(
   answerMinutes: number,
 ): boolean {
   return minutesLeft(r, now, answerMinutes) === 0;
+}
+
+/**
+ * When the owner may put an unanswered question's money toward a full chat:
+ * from `convertMinutes` after it opened (still unanswered), or once it became
+ * a credit. Returns the moment it becomes possible (null: never, or not now).
+ */
+export function convertFrom(
+  r: { status: QuickStatus; openedAt: Date | null },
+  convertMinutes: number,
+): Date | null {
+  if (r.status === "credited") return r.openedAt ?? new Date(0);
+  if (r.status !== "open" || !r.openedAt) return null;
+  return new Date(r.openedAt.getTime() + convertMinutes * 60_000);
+}
+
+export function mayConvert(
+  r: { status: QuickStatus; openedAt: Date | null },
+  now: Date,
+  convertMinutes: number,
+): boolean {
+  const from = convertFrom(r, convertMinutes);
+  return from !== null && from <= now;
 }
 
 /** What the owner pays to turn a quick chat into the vet's full chat (at least ৳1). */

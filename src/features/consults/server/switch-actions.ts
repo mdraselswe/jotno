@@ -10,6 +10,7 @@ import { actionViewer } from "@/features/auth/server";
 import { notify } from "@/features/notifications/server";
 import {
   beginPayment,
+  beginQuickMove,
   beginTransfer,
   refundConsult,
   switchCandidates,
@@ -99,6 +100,44 @@ export async function switchVet(
         refId,
         amount,
         productName: `Jotno chat consult: ${vetName} (difference)`,
+        customer: {
+          name: viewer.fullName ?? "Jotno user",
+          email: viewer.email ?? "noreply@jotnocare.com",
+          phone: viewer.phone ?? "01700000000",
+        },
+        locale,
+      }),
+  });
+  if (!r.ok) return r;
+  redirect((r.payUrl ?? localeHref(locale, chatPath(r.consultId))) as never);
+}
+
+/**
+ * Owner: a quick-help question nobody has taken: put what was paid toward a
+ * full chat with a vet online now (that vet's fee; only the rest is paid).
+ */
+export async function quickToChat(
+  locale: string,
+  requestId: string,
+  providerId: string,
+): Promise<ConsultResult> {
+  const viewer = await actionViewer();
+  if (!viewer) return { ok: false, error: "common.signInFirst" };
+  if (!uuid.safeParse(requestId).success || !uuid.safeParse(providerId).success)
+    return { ok: false, error: "common.notAllowed" };
+  if (!(await rateLimit(`switch:${viewer.id}`, 10, 3600))) return { ok: false, error: "common.tooMany" };
+  const r = await beginQuickMove({
+    requestId,
+    ownerId: viewer.id,
+    toProviderId: providerId,
+    locale,
+    pay: (amount, refId, vetName) =>
+      beginPayment({
+        userId: viewer.id,
+        purpose: "consult",
+        refId,
+        amount,
+        productName: `Jotno chat consult: ${vetName} (after quick help)`,
         customer: {
           name: viewer.fullName ?? "Jotno user",
           email: viewer.email ?? "noreply@jotnocare.com",

@@ -5,7 +5,7 @@ import { publicEnv } from "@/config/env";
 import { quickRequestPath, ROUTES } from "@/config/routes";
 import { levelFor, type Level } from "@/features/referrals";
 import { notify } from "@/features/notifications/server";
-import { onlineSql } from "@/features/providers/server";
+import { busySql, onlineSql } from "@/features/providers/server";
 import { translator } from "@/i18n";
 import { db, schema } from "@/infrastructure/db";
 import { storage } from "@/infrastructure/storage";
@@ -71,6 +71,40 @@ async function announce(requestId: string, ownerId: string, summary: string, own
     url: localeHref(ownerLocale, quickRequestPath(requestId)),
     tag: `quick-${requestId}`,
   });
+}
+
+/**
+ * Nobody has answered for a while: one more push, to every vet online and to
+ * 24/7 clinics' vets who aren't busy (they may not have the app open).
+ * Returns how many were told.
+ */
+export async function repushQuick(r: { id: string; ownerId: string; summary: string }): Promise<number> {
+  const vets = await db()
+    .select({ profileId: V.profileId, locale: schema.profiles.locale })
+    .from(V)
+    .innerJoin(schema.profiles, eq(schema.profiles.id, V.profileId))
+    .where(
+      and(
+        eq(V.status, "verified"),
+        publicEnv.NEXT_PUBLIC_DEMO ? undefined : eq(V.isDemo, false),
+        ne(V.profileId, r.ownerId),
+        sql`(${onlineSql} or (${V.emergency24x7} and not ${busySql}))`,
+      ),
+    )
+    .limit(200);
+  const earn = business.quick.vetShare / 100;
+  await Promise.all(
+    vets.map((v) => {
+      const t = translator(v.locale);
+      return notify(v.profileId, "quick.new", {
+        title: t("quick.pushRepushTitle", { amount: earn }),
+        body: r.summary.slice(0, 120),
+        url: localeHref(v.locale, ROUTES.vetQuick),
+        tag: `quick-${r.id}`,
+      });
+    }),
+  );
+  return vets.length;
 }
 
 /** Opens a request funded by an earlier credit (no new payment). */

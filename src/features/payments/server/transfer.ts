@@ -146,7 +146,7 @@ export interface SwitchChoice {
 /** Vets online now who could take the chat (not its vet, not the owner). */
 export async function switchCandidates(input: {
   ownerId: string;
-  exceptProviderId: string;
+  exceptProviderId?: string;
   suggested?: readonly string[];
 }): Promise<SwitchChoice[]> {
   const rows = await db()
@@ -167,7 +167,7 @@ export async function switchCandidates(input: {
       and(
         eq(V.status, "verified"),
         publicEnv.NEXT_PUBLIC_DEMO ? undefined : eq(V.isDemo, false),
-        ne(V.id, input.exceptProviderId),
+        input.exceptProviderId ? ne(V.id, input.exceptProviderId) : undefined,
         ne(V.profileId, input.ownerId),
         onlineSql,
       ),
@@ -185,6 +185,25 @@ export async function switchCandidates(input: {
     ratingCount: r.ratingCount,
     suggested: suggested.includes(r.id),
   }));
+}
+
+/** A verified vet online now who may take an owner's chat (not the owner, not `exceptProviderId`). */
+export async function availableVet(providerId: string, ownerId: string, exceptProviderId: string | null) {
+  const [vet] = await db()
+    .select({ id: V.id, fee: V.consultFee, profileId: V.profileId, name: V.displayName })
+    .from(V)
+    .where(
+      and(
+        eq(V.id, providerId),
+        eq(V.status, "verified"),
+        publicEnv.NEXT_PUBLIC_DEMO ? undefined : eq(V.isDemo, false),
+        exceptProviderId ? ne(V.id, exceptProviderId) : undefined,
+        ne(V.profileId, ownerId),
+        onlineSql,
+      ),
+    )
+    .limit(1);
+  return vet ?? null;
 }
 
 export type BeginTransfer =
@@ -211,20 +230,7 @@ export async function beginTransfer(input: {
     .where(and(eq(C.id, input.consultId), movable))
     .limit(1);
   if (!o) return { ok: false, error: "switch.tooLate" };
-  const [vet] = await db()
-    .select({ id: V.id, fee: V.consultFee, profileId: V.profileId, name: V.displayName })
-    .from(V)
-    .where(
-      and(
-        eq(V.id, input.toProviderId),
-        eq(V.status, "verified"),
-        publicEnv.NEXT_PUBLIC_DEMO ? undefined : eq(V.isDemo, false),
-        ne(V.id, o.providerId),
-        ne(V.profileId, o.ownerId),
-        onlineSql,
-      ),
-    )
-    .limit(1);
+  const vet = await availableVet(input.toProviderId, o.ownerId, o.providerId);
   if (!vet) return { ok: false, error: "switch.vetGone" };
 
   const paid = paidCash(o);

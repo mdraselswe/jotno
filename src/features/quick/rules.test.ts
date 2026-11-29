@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  convertFrom,
   formatClock,
   inDutyWindow,
   isUnanswered,
+  mayConvert,
   minutesLeft,
   onDuty,
   ownerCanSend,
@@ -79,5 +81,22 @@ describe("clock", () => {
     expect(parseClock("24:00")).toBeNull();
     expect(parseClock("")).toBeNull();
     expect(formatClock(1110)).toBe("18:30");
+  });
+});
+
+describe("toward a full chat", () => {
+  const opened = new Date("2026-11-29T10:00:00Z");
+  const at = (min: number) => new Date(opened.getTime() + min * 60_000);
+  it("an open question only after the wait", () => {
+    const r = { status: "open" as const, openedAt: opened };
+    expect(mayConvert(r, at(19), 20)).toBe(false);
+    expect(mayConvert(r, at(20), 20)).toBe(true);
+    expect(convertFrom(r, 20)).toEqual(at(20));
+  });
+  it("a credit at once; never once answered, used, refunded or unpaid", () => {
+    expect(mayConvert({ status: "credited", openedAt: opened }, at(0), 20)).toBe(true);
+    for (const status of ["claimed", "used", "refunded", "cancelled", "pending_payment"] as const)
+      expect(mayConvert({ status, openedAt: opened }, at(90), 20)).toBe(false);
+    expect(mayConvert({ status: "open", openedAt: null }, at(90), 20)).toBe(false);
   });
 });

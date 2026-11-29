@@ -272,13 +272,21 @@ export const businessSchema = z.object({
       vetShare: poisha,
       /** Nobody answered within this: the owner gets a free retry (or the money back). */
       answerMinutes: z.number().int().min(5),
+      /** Nobody has answered yet: one more push to vets online and 24/7 clinics, and the team is told. */
+      repushMinutes: z.number().int().min(1),
+      /** Still nobody: the owner may put what they paid toward a full chat with a vet online now. */
+      convertMinutes: z.number().int().min(1),
       /** The quick chat stays open this long after the vet's answer. */
       openMinutes: z.number().int().min(10),
       /** Messages the owner can send after the answer (follow-ups). */
       ownerMessages: z.number().int().min(1),
       photos: z.number().int().min(0).max(10),
     })
-    .refine((q) => q.vetShare <= q.fee, "vetShare must not exceed fee"),
+    .refine((q) => q.vetShare <= q.fee, "vetShare must not exceed fee")
+    .refine(
+      (q) => q.repushMinutes < q.convertMinutes && q.convertMinutes < q.answerMinutes,
+      "quick help: repushMinutes < convertMinutes < answerMinutes",
+    ),
   /**
    * Invites and Jotno points (৳1 each). Points only lower Jotno's own share, so
    * they never cost money that wasn't earned.

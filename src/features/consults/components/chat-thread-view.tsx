@@ -87,6 +87,7 @@ const SYSTEM_TEXT = {
   "system:handoff": { key: "switch.sysHandoff", icon: Hand, tone: "text-warning" },
   "system:moved": { key: "switch.sysMoved", icon: ArrowRightLeft, tone: "text-muted-foreground" },
   "system:transferred": { key: "switch.sysTransferred", icon: ArrowRightLeft, tone: "text-info" },
+  "system:fromQuick": { key: "switch.sysFromQuick", icon: ArrowRightLeft, tone: "text-info" },
 } as const;
 
 /** Lines the app writes: consult opened/closed, prescriptions, calls. */
