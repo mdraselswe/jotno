@@ -315,6 +315,12 @@ export const businessSchema = z.object({
   }),
   /** "Available now" turns itself off after this many hours. */
   availableHours: z.number().int().min(1).max(24),
+  /** "Busy": shown offline this many minutes (also after a chat went unanswered). */
+  busyMinutes: z
+    .number()
+    .int()
+    .min(5)
+    .max(24 * 60),
   /** Emergency hotline shown on the emergency page (optional). */
   emergencyHotline: z.string().optional(),
 });

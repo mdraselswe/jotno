@@ -5,35 +5,21 @@ import { publicEnv } from "@/config/env";
 import { quickRequestPath, ROUTES } from "@/config/routes";
 import { levelFor, type Level } from "@/features/referrals";
 import { notify } from "@/features/notifications/server";
+import { onlineSql } from "@/features/providers/server";
 import { translator } from "@/i18n";
 import { db, schema } from "@/infrastructure/db";
 import { storage } from "@/infrastructure/storage";
-import { dhakaMinute } from "@/lib/dhaka";
 import { localeHref } from "@/lib/locale-href";
 
 const Q = schema.quickRequests;
 const V = schema.providers;
 
-/** On duty now, as SQL (mirrors `onDuty` in ../rules.ts). */
-function onDutySql(now: Date) {
-  const m = dhakaMinute(now);
-  return sql<boolean>`(
-    (${V.availableNow} and (${V.availableUntil} is null or ${V.availableUntil} > now()))
-    or (${V.dutyStart} is not null and ${V.dutyEnd} is not null and (
-      case
-        when ${V.dutyStart} = ${V.dutyEnd} then true
-        when ${V.dutyStart} < ${V.dutyEnd} then ${m} >= ${V.dutyStart} and ${m} < ${V.dutyEnd}
-        else ${m} >= ${V.dutyStart} or ${m} < ${V.dutyEnd}
-      end))
-  )`;
-}
-
 /** Verified vets who can take quick help right now (demo vets only on the demo site). */
-function dutyWhere(now: Date) {
+function dutyWhere() {
   return and(
     eq(V.status, "verified"),
     publicEnv.NEXT_PUBLIC_DEMO ? undefined : eq(V.isDemo, false),
-    onDutySql(now),
+    onlineSql,
   );
 }
 
@@ -41,7 +27,7 @@ export async function onDutyCount(): Promise<number> {
   const [row] = await db()
     .select({ n: sql<number>`count(*)::int` })
     .from(V)
-    .where(dutyWhere(new Date()));
+    .where(dutyWhere());
   return Number(row?.n ?? 0);
 }
 
@@ -64,7 +50,7 @@ async function announce(requestId: string, ownerId: string, summary: string, own
     .select({ profileId: V.profileId, locale: schema.profiles.locale })
     .from(V)
     .innerJoin(schema.profiles, eq(schema.profiles.id, V.profileId))
-    .where(and(dutyWhere(new Date()), ne(V.profileId, ownerId)))
+    .where(and(dutyWhere(), ne(V.profileId, ownerId)))
     .limit(200);
   const earn = business.quick.vetShare / 100;
   await Promise.all(
@@ -188,6 +174,7 @@ export async function vetDuty(profileId: string) {
       dutyEnd: V.dutyEnd,
       availableNow: V.availableNow,
       availableUntil: V.availableUntil,
+      busyUntil: V.busyUntil,
     })
     .from(V)
     .where(eq(V.profileId, profileId))

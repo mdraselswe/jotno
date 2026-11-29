@@ -1,12 +1,12 @@
 "use client";
 
-import { Lock, Radio, Send } from "lucide-react";
+import { Coffee, Lock, Radio, Send } from "lucide-react";
 import { useOptimistic, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useLocale, useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
-import { setAvailableNow, submitForReview } from "../server/actions";
+import { setAvailableNow, setBusy, submitForReview } from "../server/actions";
 
 /**
  * The big "I'm available now" control on the vet dashboard: a card whose
@@ -17,41 +17,74 @@ export function AvailableNowSwitch({
   on,
   until,
   locked = false,
+  inDuty = false,
+  dutyEnd = null,
+  busyUntil = null,
 }: {
+  /** The "available now" switch. */
   on: boolean;
   until: string | null;
   locked?: boolean;
+  /** Inside the vet's duty hours now: online without the switch. */
+  inDuty?: boolean;
+  /** When today's duty hours end (shown time). */
+  dutyEnd?: string | null;
+  /** Marked busy until then (shown time); null when not busy. */
+  busyUntil?: string | null;
 }) {
   const t = useT();
   const [optimistic, setOptimistic] = useOptimistic(on && !locked);
+  const [busy, setOptimisticBusy] = useOptimistic(busyUntil !== null && !locked);
   const [pending, start] = useTransition();
+  // Shown online: the switch or duty hours, and not busy (the same rule as the public pages).
+  const live = !locked && !busy && (optimistic || inDuty);
 
   function toggle(checked: boolean) {
     start(async () => {
       setOptimistic(checked);
+      if (checked) setOptimisticBusy(false);
       const r = await setAvailableNow(checked);
       if (!r.ok) toast.error(t(r.error));
       else toast.success(checked ? t("vetui.avail.onToast") : t("vetui.avail.offToast"));
     });
   }
 
+  function markBusy(next: boolean) {
+    start(async () => {
+      setOptimisticBusy(next);
+      const r = await setBusy(next);
+      if (!r.ok) toast.error(t(r.error));
+      else toast.success(next ? t("vetui.busy.onToast") : t("vetui.busy.offToast"));
+    });
+  }
+
+  const hint = locked
+    ? t("vetui.avail.locked")
+    : busy && busyUntil
+      ? t("vetui.busy.until", { time: busyUntil })
+      : optimistic && until
+        ? t("vet.availableUntil", { time: until })
+        : inDuty && dutyEnd
+          ? t("vetui.busy.duty", { time: dutyEnd })
+          : t("vet.availableHint");
+
   return (
     <section
       aria-labelledby="vet-available-title"
       className={cn(
         "flex items-center gap-4 rounded-(--radius-2xl) p-4 shadow-(--shadow-card) ring-1 transition-colors duration-(--motion-base) ease-(--ease-ui) sm:p-5",
-        optimistic ? "bg-success/10 ring-success/30" : "bg-card ring-foreground/6",
+        live ? "bg-success/10 ring-success/30" : "bg-card ring-foreground/6",
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
           "relative grid size-12 shrink-0 place-items-center rounded-full transition-colors duration-(--motion-base)",
-          optimistic ? "bg-success text-success-foreground" : "bg-muted text-muted-foreground",
+          live ? "bg-success text-success-foreground" : "bg-muted text-muted-foreground",
         )}
       >
         {locked ? <Lock className="size-5" /> : <Radio className="size-5" />}
-        {optimistic ? (
+        {live ? (
           <span className="absolute -end-0.5 -top-0.5 size-3.5 rounded-full bg-success ring-2 ring-card">
             <span className="absolute inset-0 live-ping rounded-full bg-success" />
           </span>
@@ -63,24 +96,46 @@ export function AvailableNowSwitch({
           <span
             className={cn(
               "rounded-full px-2 py-px",
-              optimistic
-                ? "bg-success/15 text-success dark:text-[color-mix(in_oklch,var(--success),white_35%)]"
+              live
+                ? // Darker than the token in light mode: small text on a pale green needs 4.5:1.
+                  "bg-success/15 text-[color-mix(in_oklch,var(--success),black_40%)] dark:text-[color-mix(in_oklch,var(--success),white_35%)]"
                 : "bg-muted text-foreground/70",
             )}
           >
-            {optimistic ? t("vetui.avail.online") : t("vetui.avail.offline")}
+            {busy ? t("vetui.busy.label") : live ? t("vetui.avail.online") : t("vetui.avail.offline")}
           </span>
         </p>
         <p className="font-heading text-lg leading-snug font-bold">
-          {optimistic ? t("vet.availableOn") : t("vet.availableOff")}
+          {live ? t("vet.availableOn") : t("vet.availableOff")}
         </p>
         <p id="vet-available-hint" className="text-sm text-pretty text-muted-foreground">
-          {locked
-            ? t("vetui.avail.locked")
-            : optimistic && until
-              ? t("vet.availableUntil", { time: until })
-              : t("vet.availableHint")}
+          {hint}
         </p>
+        {locked ? null : busy ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="mt-1.5 w-fit"
+            disabled={pending}
+            onClick={() => markBusy(false)}
+          >
+            <Radio aria-hidden="true" />
+            {t("vetui.busy.end")}
+          </Button>
+        ) : live ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="mt-1.5 w-fit"
+            disabled={pending}
+            onClick={() => markBusy(true)}
+          >
+            <Coffee aria-hidden="true" />
+            {t("vetui.busy.start")}
+          </Button>
+        ) : null}
       </div>
       <button
         type="button"

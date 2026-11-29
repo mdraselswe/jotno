@@ -20,10 +20,13 @@ export interface DutyInput {
   availableUntil: Date | null;
   dutyStart: number | null;
   dutyEnd: number | null;
+  /** Marked busy until then: off duty whatever the switch or hours say. */
+  busyUntil?: Date | null;
 }
 
-/** On duty now: "available now" is on, or it is inside the vet's duty hours. */
+/** On duty now: "available now" is on, or it is inside the vet's duty hours, and not busy. */
 export function onDuty(v: DutyInput, now: Date, dhakaMinute: number): boolean {
+  if (v.busyUntil && v.busyUntil > now) return false;
   if (v.availableNow && (v.availableUntil === null || v.availableUntil > now)) return true;
   return inDutyWindow(dhakaMinute, v.dutyStart, v.dutyEnd);
 }

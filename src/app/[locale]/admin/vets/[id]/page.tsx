@@ -23,7 +23,7 @@ import {
 } from "@/components/layout/app-ui";
 import { SuspenseReveal } from "@/components/motion/suspense-reveal";
 import { ButtonLink } from "@/components/ui/button-link";
-import { adminVetPath, ROUTES, vetPath } from "@/config/routes";
+import { adminConsultPath, adminVetPath, ROUTES, vetPath } from "@/config/routes";
 import {
   AdminDetailSkeleton,
   auditActionName,
@@ -41,7 +41,7 @@ import {
   type VerifyCheck,
   type VerifyOverride,
 } from "@/features/admin";
-import { providerForReview, vetConsultStats, adminMetadata } from "@/features/admin/server";
+import { providerForReview, vetConsultStats, vetMissedChats, adminMetadata } from "@/features/admin/server";
 import { requireRole } from "@/features/auth/server";
 import { missingDocs, REQUIRED_DOCS, VetProfileForm, vetProfileValues } from "@/features/providers";
 import { getMyProvider } from "@/features/providers/server";
@@ -79,7 +79,13 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
   const r = await providerForReview(id);
   if (!r) notFound();
   const p = r.p;
-  const [editable, stats] = await Promise.all([getMyProvider(p.profileId), vetConsultStats(p.id)]);
+  const [editable, stats, missed] = await Promise.all([
+    getMyProvider(p.profileId),
+    vetConsultStats(p.id),
+    vetMissedChats(p.id),
+  ]);
+  // Share of chats the vet answered in time (a report for the team, not shown to owners).
+  const answeredShare = stats.consults > 0 ? stats.answered / stats.consults : null;
   const dash = "—";
   const missing = missingDocs(r.documents.map((d) => d.kind));
   const n = (v: number) => fmt.number(v);
@@ -346,6 +352,11 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
             <StatGrid className="xl:grid-cols-5">
               <StatCard label={t("monitor.stats.consults")} value={n(stats.consults)} />
               <StatCard
+                label={t("monitor.stats.answered")}
+                value={answeredShare === null ? dash : fmt.number(answeredShare, { style: "percent" })}
+                tone={answeredShare !== null && answeredShare < 0.9 ? "warning" : "default"}
+              />
+              <StatCard
                 label={t("monitor.stats.reply")}
                 value={
                   stats.avgReplyMinutes === null
@@ -390,6 +401,34 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
               />
             </StatGrid>
           </section>
+
+          {missed.length > 0 ? (
+            <SectionCard
+              title={t("monitor.missed", { n: n(missed.length) })}
+              description={t("monitor.missedHint")}
+              icon={TriangleAlert}
+            >
+              <ul className="grid gap-2">
+                {missed.map((m) => (
+                  <li key={m.id}>
+                    <Link
+                      href={localeHref(locale, adminConsultPath(m.id))}
+                      className="grid gap-0.5 rounded-(--radius-lg) bg-muted/50 px-3 py-2 text-sm transition-colors duration-(--motion-fast) hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                    >
+                      <span className="font-medium">
+                        {m.openedAt
+                          ? fmt.date(m.openedAt, { dateStyle: "medium", timeStyle: "short" })
+                          : dash}
+                        {" · "}
+                        {m.ownerName ?? dash}
+                      </span>
+                      <span className="truncate text-muted-foreground">{m.summary}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </SectionCard>
+          ) : null}
 
           <SectionCard title={t("admin.history")} icon={History}>
             {r.history.length === 0 ? (

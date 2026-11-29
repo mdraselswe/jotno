@@ -161,6 +161,15 @@ async function Overview() {
         })
       : "–";
   const time = (d: Date) => fmt.date(d, { hour: "numeric", minute: "2-digit" });
+  // When today's duty hours end, as a time (minutes from midnight Dhaka).
+  const dutyEndAt =
+    provider.inDuty && provider.dutyEnd !== null && provider.dutyStart !== provider.dutyEnd
+      ? new Date(
+          new Date(`${today}T00:00:00+06:00`).getTime() +
+            // Hours past midnight end tomorrow.
+            (provider.dutyEnd <= minute ? provider.dutyEnd + 1440 : provider.dutyEnd) * 60_000,
+        )
+      : null;
 
   return (
     <div className="grid gap-6">
@@ -258,6 +267,9 @@ async function Overview() {
         on={verified && provider.availableNow}
         locked={!verified}
         until={provider.availableUntil ? time(provider.availableUntil) : null}
+        inDuty={provider.inDuty}
+        dutyEnd={dutyEndAt ? time(dutyEndAt) : null}
+        busyUntil={provider.busyUntil ? time(provider.busyUntil) : null}
       />
 
       {verified ? <PushPrompt /> : null}
@@ -323,7 +335,7 @@ async function Overview() {
               body={
                 !verified
                   ? t("vetui.avail.locked")
-                  : provider.availableNow
+                  : provider.online
                     ? t("vetui.waiting.emptyOn")
                     : t("vetui.waiting.emptyOff")
               }

@@ -39,3 +39,4 @@ export {
   type ConsultView,
 } from "./queries";
 export { WaitingConsults } from "./waiting";
+export { WhileYouWait } from "./waiting-help";

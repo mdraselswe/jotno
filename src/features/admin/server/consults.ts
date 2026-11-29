@@ -364,3 +364,29 @@ export async function consultAlerts(): Promise<{ late7: number; reports: number;
     noAnswerCalls7: Number(r?.noAnswerCalls7 ?? 0),
   };
 }
+
+/** A chat the vet didn't answer in time (refunded automatically), for the admin's vet page. */
+export interface MissedChat {
+  id: string;
+  openedAt: Date | null;
+  ownerName: string | null;
+  summary: string;
+}
+
+/** The vet's unanswered chats in the last 30 days, newest first (a report, not a penalty). */
+export async function vetMissedChats(providerId: string): Promise<MissedChat[]> {
+  return db()
+    .select({ id: C.id, openedAt: C.openedAt, ownerName: schema.profiles.fullName, summary: C.summary })
+    .from(C)
+    .innerJoin(schema.profiles, eq(schema.profiles.id, C.ownerId))
+    .where(
+      and(
+        eq(C.providerId, providerId),
+        eq(C.closeReason, "vet_no_reply"),
+        sql`${C.firstReplyAt} is null`,
+        sql`${C.createdAt} > now() - interval '30 days'`,
+      ),
+    )
+    .orderBy(desc(C.createdAt))
+    .limit(20);
+}

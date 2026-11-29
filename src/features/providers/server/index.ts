@@ -22,6 +22,7 @@ export {
   type SearchResult,
 } from "./queries";
 export { getPayoutAccount, payoutAccountsFor } from "./payout-account";
+export { onlineSql } from "./online";
 export { requireVet } from "./guard";
 export { DistrictLinks, SpeciesLinks } from "./district-links";
 // Reads the vet search URL; on the server only (it loads the full areas list).

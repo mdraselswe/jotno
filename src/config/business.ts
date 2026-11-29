@@ -72,6 +72,8 @@ const business: BusinessConfig = {
     watchPerDay: 5,
   },
   availableHours: 6,
+  // "Busy for an hour", and offline for an hour after a chat went unanswered (not a penalty: owners see the truth).
+  busyMinutes: 60,
   emergencyHotline: undefined,
 };
 

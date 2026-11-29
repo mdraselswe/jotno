@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq, isNull, lte, sql } from "drizzle-orm";
 import { business } from "@/config";
-import { adminConsultPath, chatPath } from "@/config/routes";
+import { adminConsultPath, chatPath, ROUTES } from "@/config/routes";
 import { notify, notifyAdmins } from "@/features/notifications/server";
 import { refundConsult } from "@/features/payments/server";
 import { formatter, translator } from "@/i18n";
@@ -27,7 +27,7 @@ export async function runConsultJobs(): Promise<{
   const window = business.consult.replyWindowMinutes;
   const nudged = await nudgeSilentVets(window);
   const silent = await db()
-    .select({ id: C.id })
+    .select({ id: C.id, providerId: C.providerId })
     .from(C)
     .where(
       and(
@@ -41,7 +41,10 @@ export async function runConsultJobs(): Promise<{
     .limit(50);
   let refunded = 0;
   for (const c of silent) {
-    if (await refundConsult(c.id, "vet_no_reply", null)) refunded += 1;
+    if (await refundConsult(c.id, "vet_no_reply", null)) {
+      refunded += 1;
+      await showOfflineAfterMiss(c.providerId);
+    }
   }
 
   const over = await db()
@@ -265,4 +268,36 @@ async function remindFollowUps(): Promise<number> {
     sent += 1;
   }
   return sent;
+}
+
+/**
+ * A chat went unanswered: show the vet offline for a while so owners don't
+ * book someone who isn't there (not a penalty: nothing else changes). The
+ * vet is told and can switch "available now" back on.
+ */
+async function showOfflineAfterMiss(providerId: string) {
+  const V = schema.providers;
+  const [vet] = await db()
+    .update(V)
+    .set({
+      availableNow: false,
+      availableUntil: null,
+      busyUntil: new Date(Date.now() + business.busyMinutes * 60_000),
+    })
+    .where(eq(V.id, providerId))
+    .returning({ profileId: V.profileId });
+  if (!vet) return;
+  const [who] = await db()
+    .select({ locale: schema.profiles.locale })
+    .from(schema.profiles)
+    .where(eq(schema.profiles.id, vet.profileId))
+    .limit(1);
+  const locale = who?.locale ?? "bn";
+  const t = translator(locale);
+  await notify(vet.profileId, "vet.missed", {
+    title: t("vetui.busy.missedTitle"),
+    body: t("vetui.busy.missedBody"),
+    url: localeHref(locale, ROUTES.dashboard),
+    tag: `missed-${providerId}`,
+  });
 }

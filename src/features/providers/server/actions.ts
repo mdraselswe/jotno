@@ -276,11 +276,32 @@ export async function setAvailableNow(on: boolean): Promise<VetResult> {
   const until = new Date(Date.now() + business.availableHours * 3_600_000);
   const [row] = await db()
     .update(p)
-    .set({ availableNow: on, availableUntil: on ? until : null, lastSeenAt: new Date() })
+    .set({
+      availableNow: on,
+      availableUntil: on ? until : null,
+      // Going online ends "busy".
+      ...(on ? { busyUntil: null } : {}),
+      lastSeenAt: new Date(),
+    })
     .where(eq(p.profileId, viewer.id))
     .returning({ slug: p.slug });
   // Re-render the dashboard so the switch's server value (and "until") catch up;
   // without it useOptimistic falls back to the old value and the switch flips back.
+  revalidatePath("/[locale]/dashboard", "page");
+  if (row) revalidateAvailability(row.slug);
+  return { ok: true };
+}
+
+/** "Busy for an hour": shown offline (no quick help, no green dot) until then; false ends it. */
+export async function setBusy(on: boolean): Promise<VetResult> {
+  const viewer = await actionViewer(["vet"]);
+  if (!viewer) return { ok: false, error: "common.notAllowed" };
+  const until = new Date(Date.now() + business.busyMinutes * 60_000);
+  const [row] = await db()
+    .update(p)
+    .set({ busyUntil: on ? until : null, lastSeenAt: new Date() })
+    .where(eq(p.profileId, viewer.id))
+    .returning({ slug: p.slug });
   revalidatePath("/[locale]/dashboard", "page");
   if (row) revalidateAvailability(row.slug);
   return { ok: true };

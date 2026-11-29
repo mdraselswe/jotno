@@ -274,6 +274,8 @@ export const providers = pgTable(
     /** Quick-help duty hours, minutes from midnight Dhaka time (end before start: past midnight). */
     dutyStart: integer("duty_start"),
     dutyEnd: integer("duty_end"),
+    /** Shown offline until then ("busy for an hour", or after a chat went unanswered). */
+    busyUntil: tstz("busy_until"),
     homeVisit: boolean("home_visit").notNull().default(false),
     photoPath: text("photo_path"),
     ratingSum: integer("rating_sum").notNull().default(0),

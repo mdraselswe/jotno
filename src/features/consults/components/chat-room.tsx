@@ -86,6 +86,7 @@ export function ChatRoom({
   history,
   pinnedNote,
   children,
+  waitingHelp,
 }: {
   consultId: string;
   viewerId: string;
@@ -123,6 +124,8 @@ export function ChatRoom({
   pinnedNote?: string | null;
   /** Under the conversation (the owner's review form). */
   children?: ReactNode;
+  /** Owner, until the vet's first reply: help while waiting (hidden once the vet answers). */
+  waitingHelp?: ReactNode;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -550,6 +553,9 @@ export function ChatRoom({
             <div className="mx-auto max-w-2xl">
               <TypingBubble other={otherForBubble} />
             </div>
+          ) : null}
+          {waitingHelp && role === "owner" && replyDeadline && open && !otherReplied ? (
+            <div className="mx-auto mt-6 max-w-2xl">{waitingHelp}</div>
           ) : null}
           {children ? <div className="mx-auto mt-6 max-w-2xl">{children}</div> : null}
         </div>

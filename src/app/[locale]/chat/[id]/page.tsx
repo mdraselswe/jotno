@@ -27,6 +27,7 @@ import {
   rxForVet,
   SharedRxList,
   VetGoneNotice,
+  WhileYouWait,
 } from "@/features/consults/server";
 import { UpgradeQuickButton } from "@/features/quick";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
@@ -187,6 +188,11 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
             role={c.role}
             otherName={isVet ? (c.ownerName ?? "—") : c.vet.displayName}
           />
+        ) : null
+      }
+      waitingHelp={
+        c.role === "owner" && deadline && !quick ? (
+          <WhileYouWait locale={locale} districtId={viewer.homeDistrictId} providerId={c.vet.id} />
         ) : null
       }
       history={

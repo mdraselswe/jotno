@@ -7,13 +7,14 @@ import { shortId, slugify } from "@/lib/slug";
 import { completeness, RANK } from "../ranking";
 import { withDoctorTitle } from "../vet-name";
 import { DEFAULT_VET_SORT, type VetSort } from "../vet-sort";
+import { busySql, inDutySql, onlineSql, switchOnSql } from "./online";
 
 const p = schema.providers;
 const a = schema.areas;
 const d = schema.districts;
 
-/** Effective "available now": switched on and not expired. */
-const availableSql = sql<boolean>`(${p.availableNow} and (${p.availableUntil} is null or ${p.availableUntil} > now()))`;
+/** Online now: the switch or duty hours, not busy (server/online.ts). */
+const availableSql = onlineSql;
 
 const speciesSlugsSql = sql<
   string[]
@@ -507,8 +508,15 @@ export interface MyProvider {
   lat: number | null;
   lon: number | null;
   phonePublic: string | null;
+  /** The vet's own "available now" switch (on and not expired). */
   availableNow: boolean;
   availableUntil: Date | null;
+  /** Shown online now: the switch or duty hours, and not busy. */
+  online: boolean;
+  inDuty: boolean;
+  busyUntil: Date | null;
+  dutyStart: number | null;
+  dutyEnd: number | null;
   emergency24x7: boolean;
   homeVisit: boolean;
   photoPath: string | null;
@@ -546,8 +554,14 @@ export async function getMyProvider(profileId: string): Promise<MyProvider | nul
       lat: sql<number | null>`extensions.st_y(${p.location})`,
       lon: sql<number | null>`extensions.st_x(${p.location})`,
       phonePublic: p.phonePublic,
-      availableNow: availableSql,
+      availableNow: switchOnSql,
       availableUntil: p.availableUntil,
+      online: onlineSql,
+      inDuty: inDutySql,
+      busy: busySql,
+      busyUntil: p.busyUntil,
+      dutyStart: p.dutyStart,
+      dutyEnd: p.dutyEnd,
       emergency24x7: p.emergency24x7,
       homeVisit: p.homeVisit,
       photoPath: p.photoPath,
@@ -582,6 +596,9 @@ export async function getMyProvider(profileId: string): Promise<MyProvider | nul
     lat: row.lat === null ? null : Number(row.lat),
     lon: row.lon === null ? null : Number(row.lon),
     availableNow: Boolean(row.availableNow),
+    online: Boolean(row.online),
+    inDuty: Boolean(row.inDuty),
+    busyUntil: row.busy ? row.busyUntil : null,
     photoUrl: mediaUrl(row.photoPath),
     speciesIds: speciesRows.map((s) => s.id),
     documents,
