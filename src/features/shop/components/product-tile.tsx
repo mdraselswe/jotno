@@ -78,35 +78,45 @@ export function ProductTile({
   const off = percentOff(p.price, p.compareAt);
   const out = p.stock <= 0;
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card) ring-1 ring-foreground/6 transition-[box-shadow,translate] duration-(--motion-base) ease-(--ease-ui) hover:-translate-y-0.5 hover:shadow-(--shadow-card-hover) motion-reduce:hover:translate-y-0">
+    // A+C (ADR 0017): a white rounded card, the photo inset in its own rounded
+    // frame, the price in the display face, a soft-blue quick add. The card
+    // dips a little while pressed (the link covers it).
+    <article className="group relative flex h-full flex-col rounded-(--radius-3xl) bg-card p-1.5 shadow-(--shadow-card) transition-[box-shadow,scale] duration-(--motion-base) ease-(--ease-ui) hover:shadow-(--shadow-card-hover) has-[a:active]:scale-[0.985] sm:p-2">
       <div className="relative">
-        <ProductThumb imageUrl={p.imageUrl} category={p.category} zoom className={cn(out && "opacity-60")} />
+        <ProductThumb
+          imageUrl={p.imageUrl}
+          category={p.category}
+          zoom
+          className={cn("rounded-[calc(var(--radius-3xl)-0.375rem)]", out && "opacity-60")}
+        />
         <div className="pointer-events-none absolute inset-x-2 top-2 flex flex-wrap items-start gap-1.5">
           {off > 0 ? (
-            <span className="rounded-full bg-highlight px-2 py-0.5 text-xs font-bold text-highlight-foreground tabular-nums shadow-(--shadow-control)">
+            <span className="rounded-full bg-tile-red px-2 py-0.5 text-xs leading-[1.45] font-bold text-white tabular-nums shadow-(--shadow-control)">
               {t("shopui.off", { n: fmt.number(off) })}
             </span>
           ) : null}
           {out ? (
-            <span className="rounded-full bg-foreground px-2 py-0.5 text-xs font-semibold text-background">
+            <span className="rounded-full bg-foreground px-2 py-0.5 text-xs leading-[1.45] font-semibold text-background">
               {t("shop.outOfStock")}
             </span>
           ) : null}
         </div>
       </div>
-      <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
-        <h3 className="text-sm leading-snug font-semibold sm:text-base">
+      <div className="flex flex-1 flex-col gap-1 px-2 pt-2.5 pb-1.5 sm:px-2.5">
+        <h3 className="text-sm leading-[1.4] font-semibold sm:text-[0.9375rem]">
           {/* The whole card is the link (the add button sits above it). */}
           <Link
             href={href}
-            className="line-clamp-2 after:absolute after:inset-0 after:z-0 after:rounded-(--radius-2xl) focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+            className="line-clamp-2 after:absolute after:inset-0 after:z-0 after:rounded-(--radius-3xl) focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
           >
             {p.name}
           </Link>
         </h3>
         {p.unit ? <p className="text-xs text-muted-foreground">{p.unit}</p> : null}
         <p className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1">
-          <span className="font-heading text-lg font-bold tabular-nums sm:text-xl">{taka(fmt, p.price)}</span>
+          <span className="font-heading text-lg leading-tight font-bold tabular-nums sm:text-xl">
+            {taka(fmt, p.price)}
+          </span>
           {off > 0 && p.compareAt ? (
             <span className="text-xs text-muted-foreground tabular-nums line-through sm:text-sm">
               <span className="sr-only">{t("shopui.wasPrice")} </span>
@@ -115,7 +125,7 @@ export function ProductTile({
           ) : null}
         </p>
         {!out && p.stock <= 5 ? (
-          <p className="text-xs font-medium text-warning-foreground dark:text-warning">
+          <p className="w-fit rounded-full bg-soft-amber px-2 py-0.5 text-xs leading-[1.45] font-semibold text-ink-amber">
             {t("shop.onlyLeft", { n: fmt.number(p.stock) })}
           </p>
         ) : null}
@@ -130,9 +140,9 @@ export function ProductTile({
 /** Loading twin of ProductTile. */
 export function ProductTileSkeleton() {
   return (
-    <div className="flex flex-col overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card) ring-1 ring-foreground/6">
-      <Skeleton className="aspect-square rounded-none" />
-      <div className="grid gap-2 p-3 sm:p-4">
+    <div className="flex flex-col rounded-(--radius-3xl) bg-card p-1.5 shadow-(--shadow-card) sm:p-2">
+      <Skeleton className="aspect-square rounded-[calc(var(--radius-3xl)-0.375rem)]" />
+      <div className="grid gap-2 px-2 pt-2.5 pb-1.5 sm:px-2.5">
         <Skeleton className="h-4 w-4/5" />
         <Skeleton className="h-3 w-1/3" />
         <Skeleton className="mt-1 h-6 w-1/2" />

@@ -59,8 +59,8 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
         <div
           className={
             checking
-              ? "flex flex-wrap items-center gap-3 rounded-(--radius-2xl) bg-info/10 p-4 ring-1 ring-info/20"
-              : "flex flex-wrap items-center gap-3 rounded-(--radius-2xl) bg-warning/15 p-4 ring-1 ring-warning/40"
+              ? "flex flex-wrap items-center gap-3 rounded-(--radius-2xl) bg-soft-blue p-4"
+              : "flex flex-wrap items-center gap-3 rounded-(--radius-2xl) bg-soft-amber p-4"
           }
         >
           <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-card text-primary shadow-(--shadow-control)">
@@ -114,7 +114,7 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
             }}
           />
           {o.courier ? (
-            <div className="flex flex-wrap items-center gap-3 rounded-(--radius-xl) bg-muted/60 p-3 text-sm">
+            <div className="flex flex-wrap items-center gap-3 rounded-(--radius-2xl) bg-secondary p-3 text-sm">
               <Truck aria-hidden="true" className="size-5 shrink-0 text-primary" />
               <span className="min-w-0 flex-1">
                 {t("shop.trackWith", { courier: o.courier, code: o.trackingCode ?? "—" })}
@@ -145,7 +145,7 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
           icon={Receipt}
           bodyClassName="p-0 sm:p-0"
         >
-          <ul className="divide-y">
+          <ul className="grouped [--inset:5.25rem] sm:[--inset:5.75rem]">
             {o.items.map((i) => {
               const p = i.productId ? products.get(i.productId) : undefined;
               // Hidden products keep their photo but have no page to link to.
@@ -154,7 +154,7 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
                 <ProductThumb
                   imageUrl={p?.imageUrl ?? null}
                   category={p?.category ?? ""}
-                  className="size-14 shrink-0 rounded-(--radius-lg)"
+                  className="size-14 shrink-0 rounded-(--radius-xl)"
                 />
               );
               return (
@@ -186,13 +186,13 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
               );
             })}
           </ul>
-          <dl className="grid gap-1.5 border-t bg-muted/30 px-4 py-4 text-sm sm:px-5">
+          <dl className="grid gap-1.5 border-t border-border bg-secondary/60 px-4 py-4 text-sm sm:px-5">
             <div className="flex justify-between gap-3">
               <dt className="text-muted-foreground">{t("shop.subtotal")}</dt>
               <dd className="tabular-nums">{taka(fmt, o.subtotal)}</dd>
             </div>
             {o.discount > 0 ? (
-              <div className="flex justify-between gap-3 text-success">
+              <div className="flex justify-between gap-3 text-ink-green">
                 <dt>
                   {t("shop.discount")}{" "}
                   {o.couponCode ? <span className="font-mono text-xs">({o.couponCode})</span> : null}
@@ -208,7 +208,7 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
             </div>
             <div className="flex items-baseline justify-between gap-3 border-t pt-2">
               <dt className="font-semibold">{t("shop.total")}</dt>
-              <dd className="font-heading text-xl font-bold tabular-nums">{taka(fmt, o.total)}</dd>
+              <dd className="font-heading text-2xl font-bold tabular-nums">{taka(fmt, o.total)}</dd>
             </div>
           </dl>
         </SectionCard>

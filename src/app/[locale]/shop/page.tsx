@@ -12,8 +12,9 @@ import {
 } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { EmptyState } from "@/components/layout/app-ui";
+import { IconTile, type TileTone } from "@/components/layout/grouped-list";
 import { ShopScene } from "@/components/illustrations/shop-scene";
 import { FaqList } from "@/components/marketing/faq-list";
 import { PageTransition } from "@/components/motion/page-transition";
@@ -62,6 +63,9 @@ export async function generateMetadata() {
 
 type SP = Record<string, string | string[] | undefined>;
 
+/** Each category's tile colour on the rail (A+C icon tiles), by position. */
+const RAIL_TONES: TileTone[] = ["orange", "teal", "violet", "pink", "green", "amber", "red"];
+
 /** Quick price ranges, in taka. */
 const PRICE_BANDS: [number | null, number | null][] = [
   [null, 300],
@@ -99,7 +103,7 @@ function SearchBox({ t, q }: { t: Translate; q: string }) {
         enterKeyHint="search"
         placeholder={t("shop.search")}
         aria-label={t("shop.search")}
-        className="h-12 min-w-0 flex-1 rounded-full bg-card ps-11 text-base shadow-(--shadow-card)"
+        className="h-12 min-w-0 flex-1 rounded-full bg-secondary ps-11 text-base shadow-none"
       />
       <Button type="submit" form={SHOP_FORM_ID} variant="brand" size="lg" className="h-12 rounded-full px-5">
         <span className="max-[380px]:sr-only">{t("shop.f.go")}</span>
@@ -117,23 +121,22 @@ async function HeaderSearch({ searchParams }: { searchParams: Promise<SP> }) {
 /** Why buy here: delivery, cash on delivery, wallets, checked products. */
 function TrustStrip({ t }: { t: Translate }) {
   const items = [
-    { icon: Truck, title: t("shopui.trust.delivery"), sub: t("shopui.trust.deliverySub") },
-    { icon: Banknote, title: t("shopui.trust.cod"), sub: t("shopui.trust.codSub") },
-    { icon: Smartphone, title: t("shopui.trust.wallets"), sub: t("shopui.trust.walletsSub") },
-    { icon: BadgeCheck, title: t("shopui.trust.checked"), sub: t("shopui.trust.checkedSub") },
-  ];
+    { icon: Truck, tone: "blue", title: t("shopui.trust.delivery"), sub: t("shopui.trust.deliverySub") },
+    { icon: Banknote, tone: "green", title: t("shopui.trust.cod"), sub: t("shopui.trust.codSub") },
+    { icon: Smartphone, tone: "pink", title: t("shopui.trust.wallets"), sub: t("shopui.trust.walletsSub") },
+    { icon: BadgeCheck, tone: "violet", title: t("shopui.trust.checked"), sub: t("shopui.trust.checkedSub") },
+  ] as const;
   return (
     <ul className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
-      {items.map(({ icon: Icon, title, sub }) => (
+      {items.map(({ icon, tone, title, sub }, i) => (
         <li
           key={title}
-          className="flex items-start gap-3 rounded-(--radius-xl) bg-card p-3 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-4"
+          style={{ "--i": i } as CSSProperties}
+          className="flex rv items-center gap-3 rounded-(--radius-2xl) bg-card p-3 shadow-(--shadow-card) sm:items-start sm:p-4"
         >
-          <span className="grid size-9 shrink-0 place-items-center rounded-(--radius-lg) bg-primary/10 text-primary sm:size-10">
-            <Icon aria-hidden="true" className="size-4.5" />
-          </span>
+          <IconTile icon={icon} tone={tone} />
           <span className="grid min-w-0 gap-0.5">
-            <span className="text-sm leading-tight font-semibold">{title}</span>
+            <span className="text-sm leading-[1.35] font-semibold">{title}</span>
             <span className="text-xs text-pretty text-muted-foreground max-sm:hidden">{sub}</span>
           </span>
         </li>
@@ -176,7 +179,7 @@ function Check({
       />
       {icon}
       <span className="min-w-0 flex-1">{label}</span>
-      <span className="rounded-full bg-muted px-1.5 text-xs text-muted-foreground tabular-nums">
+      <span className="rounded-full bg-secondary px-2 text-xs leading-[1.5] text-muted-foreground tabular-nums">
         {fmt.number(count)}
       </span>
     </label>
@@ -185,7 +188,7 @@ function Check({
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <fieldset className="grid gap-0.5 lg:rounded-(--radius-2xl) lg:bg-card lg:p-3 lg:shadow-(--shadow-card) lg:ring-1 lg:ring-foreground/6">
+    <fieldset className="grid gap-0.5 lg:rounded-(--radius-3xl) lg:bg-card lg:p-3 lg:shadow-(--shadow-card)">
       <legend className="float-left mb-1.5 w-full px-2.5 font-heading text-sm font-bold">{title}</legend>
       {children}
     </fieldset>
@@ -343,10 +346,10 @@ async function Catalog({ searchParams }: { searchParams: Promise<SP> }) {
                         scroll={false}
                         aria-current={on ? "true" : undefined}
                         className={cn(
-                          "inline-flex h-8 items-center rounded-full px-3 text-xs font-medium ring-1 transition-colors duration-(--motion-fast)",
+                          "inline-flex h-8 press items-center rounded-full px-3 text-xs font-semibold transition-colors duration-(--motion-fast)",
                           on
-                            ? "bg-foreground text-background ring-foreground"
-                            : "bg-card ring-foreground/15 hover:bg-foreground/5",
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-secondary hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_8%)]",
                         )}
                       >
                         {label}
@@ -417,35 +420,41 @@ async function Catalog({ searchParams }: { searchParams: Promise<SP> }) {
         </aside>
 
         <div className="grid min-w-0 content-start gap-4">
-          {/* Quick category row: one tap, one category. */}
+          {/* The category rail (A+C): a coloured icon tile over each name, one tap, one category.
+              The chosen one turns blue and lifts onto a white card. */}
           <nav
             aria-label={t("shop.category")}
-            className="-mx-4 -my-1 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 py-1 md:-mx-1 md:px-1"
+            className="-mx-4 -my-1 flex [scrollbar-width:none] gap-1.5 overflow-x-auto px-4 py-1 md:-mx-1 md:px-1"
           >
             {[
               { slug: null, label: t("common.all") },
               ...categories.map((c) => ({ slug: c.slug, label: locale === "bn" ? c.bn : c.en })),
-            ].map((c) => {
+            ].map((c, i) => {
               const on =
                 c.slug === null
                   ? f.categories.length === 0
                   : f.categories.length === 1 && f.categories[0] === c.slug;
-              const Icon = c.slug ? productArt(c.slug).icon : null;
+              const icon = c.slug ? productArt(c.slug).icon : Store;
               return (
                 <Link
                   key={c.slug ?? "all"}
                   href={href({ ...fresh, categories: c.slug ? [c.slug] : [] })}
                   scroll={false}
                   aria-current={on ? "page" : undefined}
+                  style={{ "--i": i } as CSSProperties}
                   className={cn(
-                    "inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium ring-1 transition-colors duration-(--motion-fast)",
+                    "grid w-[5.25rem] shrink-0 press rv justify-items-center gap-1.5 rounded-(--radius-2xl) px-1 pt-2.5 pb-2 text-center text-xs leading-[1.35] font-semibold transition-[background-color,box-shadow] duration-(--motion-base) ease-(--ease-ui)",
                     on
-                      ? "bg-foreground text-background ring-foreground"
-                      : "bg-card ring-foreground/10 hover:bg-muted",
+                      ? "bg-card text-foreground shadow-(--shadow-card)"
+                      : "text-muted-foreground hover:bg-card/60",
                   )}
                 >
-                  {Icon ? <Icon aria-hidden="true" className={cn("size-4", !on && "text-primary")} /> : null}
-                  {c.label}
+                  <IconTile
+                    icon={icon}
+                    size="lg"
+                    tone={on ? "blue" : c.slug ? (RAIL_TONES[(i - 1) % RAIL_TONES.length] ?? "gray") : "gray"}
+                  />
+                  <span className="line-clamp-2">{c.label}</span>
                 </Link>
               );
             })}
@@ -453,7 +462,10 @@ async function Catalog({ searchParams }: { searchParams: Promise<SP> }) {
 
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             {/* The grid's heading (each product is an h3 under it). */}
-            <h2 aria-live="polite" className="min-w-0 font-heading text-base font-bold sm:text-lg">
+            <h2
+              aria-live="polite"
+              className="min-w-0 font-heading text-lg leading-[1.35] font-bold sm:text-xl"
+            >
               {f.q
                 ? t("shop.f.resultsFor", { n: fmt.number(total), q: f.q })
                 : t("shop.f.results", { n: fmt.number(total) })}
@@ -486,7 +498,7 @@ async function Catalog({ searchParams }: { searchParams: Promise<SP> }) {
                     href={c.href}
                     scroll={false}
                     aria-label={t("shop.f.remove", { name: c.label })}
-                    className="inline-flex h-8 items-center gap-1 rounded-full bg-primary/12 ps-3 pe-2 text-xs font-semibold text-primary transition-colors duration-(--motion-fast) hover:bg-primary/20"
+                    className="inline-flex h-8 press items-center gap-1 rounded-full bg-accent ps-3 pe-2 text-xs font-semibold text-accent-foreground transition-colors duration-(--motion-fast) hover:bg-[color-mix(in_oklch,var(--accent),var(--primary)_10%)]"
                   >
                     {c.label}
                     <X aria-hidden="true" className="size-3.5" />
@@ -519,9 +531,9 @@ async function Catalog({ searchParams }: { searchParams: Promise<SP> }) {
               }
             />
           ) : (
-            <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
-              {items.map((p) => (
-                <li key={p.id}>
+            <ul className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+              {items.map((p, i) => (
+                <li key={p.id} className="rv" style={{ "--i": Math.min(i, 8) } as CSSProperties}>
                   <ProductTile p={p} locale={locale} t={t} fmt={fmt} />
                 </li>
               ))}
@@ -581,7 +593,7 @@ async function ShopQuestions() {
   return (
     <section className="grid max-w-3xl gap-4 pt-4" aria-labelledby="shop-faq">
       <JsonLd data={faqLd(items)} />
-      <h2 id="shop-faq" className="font-heading text-2xl font-bold tracking-tight">
+      <h2 id="shop-faq" className="title-display text-[1.75rem] sm:text-3xl">
         {faq.title}
       </h2>
       <FaqList items={items} />
@@ -594,20 +606,20 @@ function CatalogSkeleton() {
     <div role="status" className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8">
       <div className="grid content-start gap-4 max-lg:hidden">
         {Array.from({ length: 3 }, (_, i) => (
-          <Skeleton key={i} className="h-44 rounded-(--radius-2xl)" />
+          <Skeleton key={i} className="h-44 rounded-(--radius-3xl)" />
         ))}
       </div>
       <div className="grid min-w-0 content-start gap-4">
-        <div className="flex gap-2 overflow-hidden">
-          {Array.from({ length: 5 }, (_, i) => (
-            <Skeleton key={i} className="h-10 w-24 shrink-0 rounded-full" />
+        <div className="flex gap-1.5 overflow-hidden">
+          {Array.from({ length: 6 }, (_, i) => (
+            <Skeleton key={i} className="h-[5.25rem] w-[5.25rem] shrink-0 rounded-(--radius-2xl)" />
           ))}
         </div>
         <div className="flex items-center justify-between gap-3">
           <Skeleton className="h-6 w-32" />
           <Skeleton className="h-(--control-h) w-36 rounded-(--control-radius)" />
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 8 }, (_, i) => (
             <ProductTileSkeleton key={i} />
           ))}
@@ -624,19 +636,19 @@ export default async function ShopPage({ searchParams }: PageProps<"/[locale]/sh
       <div className="container-page grid gap-6 py-6 md:gap-8 md:py-10">
         <section
           data-no-reveal
-          className="relative grid items-center gap-5 overflow-hidden rounded-(--radius-3xl) surface-warm dots p-5 sm:p-8 md:grid-cols-[1.4fr_1fr] md:p-10"
+          className="relative grid items-center gap-5 overflow-hidden rounded-(--radius-3xl) bg-card p-5 shadow-(--shadow-card) companion-glow sm:p-8 md:grid-cols-[1.4fr_1fr] md:p-10"
         >
           <div className="absolute top-3 right-3 z-10 sm:top-5 sm:right-5">
             <Suspense fallback={null}>
-              <HeaderCart className="bg-card shadow-(--shadow-control)" />
+              <HeaderCart className="bg-secondary" />
             </Suspense>
           </div>
           <div className="grid gap-5">
             <div className="grid max-w-xl gap-2.5 pe-12 md:pe-0">
-              <h1 className="font-heading text-4xl leading-[0.95] font-extrabold tracking-tight sm:text-5xl md:text-6xl">
-                {t("shop.title")}
-              </h1>
-              <p className="text-base text-pretty text-foreground/75 sm:text-lg">{t("shop.sub")}</p>
+              <h1 className="title-display text-[2.5rem] sm:text-5xl md:text-6xl">{t("shop.title")}</h1>
+              <p className="text-base leading-[1.55] text-pretty text-muted-foreground sm:text-lg">
+                {t("shop.sub")}
+              </p>
             </div>
             <Suspense fallback={<SearchBox t={t} q="" />}>
               <HeaderSearch searchParams={searchParams} />

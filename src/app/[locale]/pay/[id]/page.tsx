@@ -22,8 +22,8 @@ export async function generateMetadata() {
 }
 
 const TONE = {
-  success: "bg-success/12 text-success dark:text-[color-mix(in_oklch,var(--success),white_35%)]",
-  waiting: "bg-info/12 text-info dark:text-[color-mix(in_oklch,var(--info),white_35%)]",
+  success: "bg-soft-green text-ink-green",
+  waiting: "bg-soft-blue text-ink-blue",
   stopped: "bg-muted text-muted-foreground",
 } as const;
 
@@ -45,8 +45,8 @@ function Result({
   children?: ReactNode;
 }) {
   return (
-    <section className="grid justify-items-center gap-4 rounded-(--radius-2xl) bg-card px-5 py-8 text-center shadow-(--shadow-card) ring-1 ring-foreground/6 sm:px-8 sm:py-10">
-      <span className={cn("relative grid size-16 place-items-center rounded-full", TONE[tone])}>
+    <section className="grid justify-items-center gap-4 rounded-(--radius-3xl) bg-card px-5 py-8 text-center shadow-(--shadow-card) companion-glow sm:px-8 sm:py-10">
+      <span className={cn("relative grid size-16 msg-pop place-items-center rounded-full", TONE[tone])}>
         {live ? (
           <span
             aria-hidden="true"
@@ -56,7 +56,7 @@ function Result({
         <Icon aria-hidden="true" className="relative size-8" />
       </span>
       <div className="grid gap-1.5">
-        <h1 className="font-heading text-2xl font-bold text-balance">{title}</h1>
+        <h1 className="title-display text-[1.75rem] sm:text-3xl">{title}</h1>
         {sub ? <p className="mx-auto max-w-sm text-sm text-pretty text-muted-foreground">{sub}</p> : null}
       </div>
       {children}
@@ -67,7 +67,7 @@ function Result({
 /** Label/value lines, like a receipt. */
 function Receipt({ rows }: { rows: { label: string; value: ReactNode }[] }) {
   return (
-    <dl className="grid w-full gap-2 rounded-(--radius-xl) bg-muted/50 p-4 text-start text-sm">
+    <dl className="grid w-full gap-2 rounded-(--radius-2xl) bg-secondary p-4 text-start text-sm">
       {rows.map((r) => (
         <div key={r.label} className="flex items-center justify-between gap-3">
           <dt className="text-muted-foreground">{r.label}</dt>

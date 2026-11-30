@@ -41,10 +41,7 @@ export function QtyStepper({
     <div
       role="group"
       aria-label={label}
-      className={cn(
-        "inline-flex items-center rounded-(--control-radius) bg-card shadow-(--shadow-control) inset-ring inset-ring-foreground/15",
-        className,
-      )}
+      className={cn("inline-flex items-center rounded-(--control-radius) bg-secondary", className)}
     >
       <Button
         type="button"
@@ -133,11 +130,8 @@ export function AddToCartButton({
   return (
     <Button
       size="sm"
-      variant="outline"
-      className={cn(
-        "w-full transition-transform duration-(--motion-base) ease-spring active:scale-95",
-        className,
-      )}
+      variant="soft"
+      className={cn("w-full", className)}
       aria-label={t("shopui.addNamed", { name })}
       onClick={() => {
         cart.add(productId, 1);
@@ -257,7 +251,7 @@ export function ProductBuyBox({
       </div>
       {mounted && inCart > 0 ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Check aria-hidden="true" className="size-4 text-success" />
+          <Check aria-hidden="true" className="size-4 text-ink-green" />
           {full
             ? t("shopui.inCartMax", { n: fmt.number(inCart) })
             : t("shopui.inCart", { n: fmt.number(inCart) })}
@@ -275,11 +269,12 @@ export function ProductBuyBox({
         inert={!showBar}
         aria-hidden={!showBar}
         className={cn(
-          "fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 border-t bg-background/95 px-4 py-2.5 shadow-(--shadow-overlay) backdrop-blur transition-[translate,opacity] duration-(--motion-base) ease-(--ease-ui) md:hidden print:hidden",
-          showBar ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-full opacity-0",
+          // A+C: a floating rounded bar above the tab bar, not a full-width band.
+          "fixed inset-x-3 bottom-[calc(var(--tabbar-space)+0.25rem)] z-30 transition-[translate,opacity] duration-(--motion-base) ease-(--ease-sheet) md:hidden print:hidden",
+          showBar ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-[120%] opacity-0",
         )}
       >
-        <div className="mx-auto flex max-w-lg items-center gap-3">
+        <div className="mx-auto flex max-w-lg items-center gap-3 rounded-[1.75rem] bg-card/92 py-2 ps-4 pe-2 shadow-(--shadow-overlay) backdrop-blur-xl">
           <div className="grid min-w-0 flex-1">
             <span className="truncate text-xs text-muted-foreground">{name}</span>
             <span className="font-heading text-lg leading-tight font-bold tabular-nums">{price}</span>

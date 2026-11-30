@@ -160,7 +160,7 @@ export function OrderControls({ id, status, cod }: { id: string; status: OrderSt
       </div>
       {open === "ship" ? (
         <form
-          className="grid gap-3 rounded-(--radius-xl) bg-muted/50 p-3 sm:grid-cols-3 sm:p-4"
+          className="grid gap-3 rounded-(--radius-xl) bg-secondary p-3 sm:grid-cols-3 sm:p-4"
           onSubmit={(e) => {
             e.preventDefault();
             go("ship", ship);
@@ -211,7 +211,7 @@ export function OrderControls({ id, status, cod }: { id: string; status: OrderSt
       ) : null}
       {open === "cancel" || open === "return" ? (
         <form
-          className="grid gap-2 rounded-(--radius-xl) bg-destructive/6 p-3 ring-1 ring-destructive/15 sm:p-4"
+          className="grid gap-2 rounded-(--radius-xl) bg-soft-red p-3 sm:p-4"
           onSubmit={(e) => {
             e.preventDefault();
             go(open, { reason });
@@ -725,7 +725,7 @@ export function ProductForm({
       </SectionCard>
 
       {/* Save: sticky at the bottom on phones (above the tab bar), at the end from md. */}
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 -mx-4 border-t bg-background/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+      <div className="sticky bottom-(--tabbar-space) z-20 -mx-4 border-t bg-background/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
         <Button
           type="submit"
           variant="brand"

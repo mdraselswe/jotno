@@ -57,7 +57,7 @@ async function Orders() {
           }
         />
       ) : (
-        <ul className="grid gap-3">
+        <ul className="grid gap-2.5">
           {orders.map((o) => {
             const count = o.items.reduce((n, i) => n + i.qty, 0);
             const first = o.items[0];
@@ -67,7 +67,7 @@ async function Orders() {
               <li key={o.id}>
                 <Link
                   href={localeHref(locale, orderPath(o.id))}
-                  className="group grid gap-3 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 transition-[box-shadow,translate] duration-(--motion-base) ease-(--ease-ui) hover:-translate-y-0.5 hover:shadow-(--shadow-card-hover) focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:hover:translate-y-0 sm:p-5"
+                  className="group grid press gap-3 rounded-(--radius-3xl) bg-card p-4 shadow-(--shadow-card) transition-[box-shadow,scale] duration-(--motion-base) ease-(--ease-ui) hover:shadow-(--shadow-card-hover) focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:p-5"
                 >
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="font-heading text-base font-bold">
@@ -85,7 +85,7 @@ async function Orders() {
                             key={i.id}
                             imageUrl={p?.imageUrl ?? null}
                             category={p?.category ?? ""}
-                            className="size-12 rounded-(--radius-lg) ring-2 ring-card"
+                            className="size-12 rounded-(--radius-xl) ring-2 ring-card"
                           />
                         );
                       })}
@@ -107,7 +107,9 @@ async function Orders() {
                       </span>
                     </span>
                     <span className="grid justify-items-end gap-0.5">
-                      <span className="font-heading font-bold tabular-nums">{taka(fmt, o.total)}</span>
+                      <span className="font-heading text-lg leading-tight font-bold tabular-nums">
+                        {taka(fmt, o.total)}
+                      </span>
                       {toPay ? (
                         <span className="flex items-center gap-1 text-xs font-semibold text-primary">
                           <Wallet aria-hidden="true" className="size-3.5" />

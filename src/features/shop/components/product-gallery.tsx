@@ -42,7 +42,7 @@ export function ProductGallery({ urls, alt, badge }: { urls: string[]; alt: stri
           startX.current = null;
           if (many && Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
         }}
-        className="group relative aspect-square touch-pan-y overflow-hidden rounded-(--radius-2xl) bg-muted shadow-(--shadow-card) ring-1 ring-foreground/6 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        className="group relative aspect-square touch-pan-y overflow-hidden rounded-(--radius-3xl) bg-muted shadow-(--shadow-card) focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- storage URL */}
         <img key={main} src={main} alt={alt} className="size-full animate-in object-cover fade-in-0" />
@@ -84,7 +84,7 @@ export function ProductGallery({ urls, alt, badge }: { urls: string[]; alt: stri
                 aria-pressed={i === index}
                 aria-label={t("shop.photoN", { n: i + 1 })}
                 className={cn(
-                  "block size-16 overflow-hidden rounded-(--radius-lg) ring-2 ring-offset-2 ring-offset-background transition-[opacity,box-shadow] duration-(--motion-fast) focus-visible:outline-none sm:size-20",
+                  "block size-16 press overflow-hidden rounded-(--radius-xl) ring-2 ring-offset-2 ring-offset-background transition-[opacity,box-shadow] duration-(--motion-fast) focus-visible:outline-none sm:size-20",
                   i === index
                     ? "ring-primary"
                     : "opacity-70 ring-transparent hover:opacity-100 focus-visible:ring-ring",

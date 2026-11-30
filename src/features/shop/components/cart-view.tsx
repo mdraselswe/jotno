@@ -138,7 +138,7 @@ export function CartView({
     return (
       <div
         role="status"
-        className="grid justify-items-center gap-3 rounded-(--radius-2xl) bg-card px-6 py-14 text-center shadow-(--shadow-card) ring-1 ring-foreground/6"
+        className="grid justify-items-center gap-3 rounded-(--radius-3xl) bg-card px-6 py-14 text-center shadow-(--shadow-card) companion-glow"
       >
         <Loader2 aria-hidden="true" className="size-8 animate-spin text-primary" />
         <p className="font-heading text-lg font-semibold">{t("shopui.toPayment")}</p>
@@ -291,7 +291,7 @@ export function CartView({
           bodyClassName="p-0 sm:p-0"
           className="lg:col-start-1 lg:row-start-1"
         >
-          <ul className="divide-y">
+          <ul className="grouped [--inset:6.5rem] sm:[--inset:8rem]">
             {priced.map((l) => {
               const over = l.qty > l.stock;
               const href = localeHref(locale, productPath(l.product.slug));
@@ -301,7 +301,7 @@ export function CartView({
                     <ProductThumb
                       imageUrl={l.product.imageUrl}
                       category={l.product.category}
-                      className="size-18 rounded-(--radius-lg) sm:size-22"
+                      className="size-18 rounded-(--radius-xl) sm:size-22"
                     />
                   </Link>
                   <div className="grid min-w-0 flex-1 gap-2">
@@ -335,7 +335,7 @@ export function CartView({
                       </Button>
                     </div>
                     {over ? (
-                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-(--radius-md) bg-destructive/8 px-2.5 py-1.5 text-xs font-medium text-destructive">
+                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-(--radius-md) bg-soft-red px-2.5 py-1.5 text-xs font-medium text-ink-red">
                         <AlertTriangle aria-hidden="true" className="size-3.5 shrink-0" />
                         {l.stock <= 0 ? t("shop.outOfStock") : t("shop.onlyLeft", { n: fmt.number(l.stock) })}
                         {l.stock > 0 ? (
@@ -357,7 +357,7 @@ export function CartView({
                         max={Math.max(1, Math.min(l.stock, MAX_QTY))}
                         onChange={(n) => cart.setQty(l.productId, n)}
                       />
-                      <span className="font-heading text-base font-bold tabular-nums">
+                      <span className="font-heading text-lg font-bold tabular-nums">
                         {taka(fmt, l.price * l.qty)}
                       </span>
                     </div>
@@ -517,16 +517,16 @@ export function CartView({
         {/* 3. Summary: sticky beside the form on desktop, after it on phones */}
         <aside
           aria-label={t("shopui.summary")}
-          className="grid gap-4 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-5 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+          className="grid gap-4 rounded-(--radius-3xl) bg-card p-4 shadow-(--shadow-card) sm:p-5 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1"
         >
-          <h2 className="font-heading text-lg font-bold">{t("shopui.summary")}</h2>
+          <h2 className="font-heading text-xl font-bold">{t("shopui.summary")}</h2>
 
           <div className="grid gap-1.5">
             <Label htmlFor="co-coupon">{t("shop.coupon")}</Label>
             {coupon ? (
               <div className="grid gap-1.5">
-                <p className="flex items-center gap-2 rounded-(--control-radius) bg-success/10 py-1 ps-3 pe-1 text-sm">
-                  <TicketPercent aria-hidden="true" className="size-4 shrink-0 text-success" />
+                <p className="flex items-center gap-2 rounded-(--control-radius) bg-soft-green py-1 ps-3 pe-1 text-sm">
+                  <TicketPercent aria-hidden="true" className="size-4 shrink-0 text-ink-green" />
                   <span className="min-w-0 flex-1 truncate font-mono font-semibold">{coupon.code}</span>
                   <Button
                     type="button"
@@ -584,7 +584,7 @@ export function CartView({
           </div>
 
           {pointsCap > 0 ? (
-            <label className="flex items-start gap-3 rounded-(--radius-lg) bg-success/8 px-3 py-2.5 text-sm ring-1 ring-success/20">
+            <label className="flex items-start gap-3 rounded-(--radius-lg) bg-soft-green px-3 py-2.5 text-sm">
               <Checkbox
                 checked={usePoints}
                 onCheckedChange={(v) => setUsePoints(v === true)}
@@ -599,7 +599,7 @@ export function CartView({
             </label>
           ) : null}
 
-          <dl className="grid gap-2 border-t pt-4 text-sm">
+          <dl className="grid gap-2 border-t border-border pt-4 text-sm">
             <div className="flex justify-between gap-3">
               <dt className="text-muted-foreground">
                 {t("shop.subtotal")} ({fmt.number(items)})
@@ -607,7 +607,7 @@ export function CartView({
               <dd className="tabular-nums">{taka(fmt, sub)}</dd>
             </div>
             {discount > 0 ? (
-              <div className="flex justify-between gap-3 text-success">
+              <div className="flex justify-between gap-3 text-ink-green">
                 <dt>
                   {t("shop.discount")} <span className="font-mono text-xs">({coupon?.code})</span>
                 </dt>
@@ -615,7 +615,7 @@ export function CartView({
               </div>
             ) : null}
             {pointsOff > 0 ? (
-              <div className="flex justify-between gap-3 text-success">
+              <div className="flex justify-between gap-3 text-ink-green">
                 <dt>{t("grow.pointsLine")}</dt>
                 <dd className="tabular-nums">−{taka(fmt, pointsOff)}</dd>
               </div>
@@ -625,7 +625,7 @@ export function CartView({
               <dd className="text-end tabular-nums">
                 {districtId ? (
                   delivery === 0 ? (
-                    <span className="font-semibold text-success">{t("shop.free")}</span>
+                    <span className="font-semibold text-ink-green">{t("shop.free")}</span>
                   ) : (
                     taka(fmt, delivery)
                   )
@@ -634,9 +634,11 @@ export function CartView({
                 )}
               </dd>
             </div>
-            <div className="flex items-baseline justify-between gap-3 border-t pt-3">
+            <div className="flex items-baseline justify-between gap-3 border-t border-border pt-3">
               <dt className="font-semibold">{t("shop.total")}</dt>
-              <dd className="font-heading text-2xl font-bold tabular-nums">{taka(fmt, total)}</dd>
+              <dd className="font-heading text-[1.75rem] leading-tight font-bold tabular-nums">
+                {taka(fmt, total)}
+              </dd>
             </div>
           </dl>
 
@@ -646,15 +648,15 @@ export function CartView({
                 <Truck aria-hidden="true" className="size-4 shrink-0 text-primary" />
                 {t("shopui.toFree", { amount: taka(fmt, toFree) })}
               </p>
-              <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+              <div className="h-2 overflow-hidden rounded-full bg-secondary" aria-hidden="true">
                 <div
-                  className="h-full origin-left rounded-full bg-primary transition-transform duration-(--motion-slow) ease-(--ease-ui)"
+                  className="h-full origin-left rounded-full bg-tile-green transition-transform duration-(--motion-slow) ease-(--ease-sheet) rtl:origin-right"
                   style={{ transform: `scaleX(${Math.min(1, (sub - discount) / rule.freeFrom)})` }}
                 />
               </div>
             </div>
           ) : rule.freeFrom > 0 ? (
-            <p className="flex items-center gap-2 text-xs font-medium text-success">
+            <p className="flex items-center gap-2 text-xs font-medium text-ink-green">
               <Truck aria-hidden="true" className="size-4 shrink-0" />
               {t("shopui.freeUnlocked")}
             </p>
@@ -666,10 +668,7 @@ export function CartView({
             </p>
           ) : null}
           {error ? (
-            <p
-              role="alert"
-              className="rounded-(--radius-md) bg-destructive/8 px-3 py-2 text-sm text-destructive"
-            >
+            <p role="alert" className="rounded-(--radius-md) bg-soft-red px-3 py-2 text-sm text-ink-red">
               {error}
             </p>
           ) : null}
@@ -682,8 +681,8 @@ export function CartView({
       </div>
 
       {/* Phones and tablets: total + the main button, above the tab bar. */}
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 -mx-4 border-t bg-background/95 px-4 py-3 backdrop-blur md:bottom-0 md:-mx-8 md:px-8 lg:hidden print:hidden">
-        <div className="mx-auto flex max-w-2xl items-center gap-3">
+      <div className="sticky bottom-[calc(var(--tabbar-space)+0.25rem)] z-30 md:bottom-3 lg:hidden print:hidden">
+        <div className="mx-auto flex max-w-2xl items-center gap-3 rounded-[1.75rem] bg-card/92 py-2 ps-4 pe-2 shadow-(--shadow-overlay) backdrop-blur-xl">
           <div className="grid min-w-0">
             <span className="text-xs text-muted-foreground">{t("shop.total")}</span>
             <span className="font-heading text-xl leading-tight font-bold tabular-nums">
@@ -704,12 +703,9 @@ function RemovedNote({ n }: { n: number }) {
   return (
     <p
       role="status"
-      className="flex items-center gap-2 rounded-(--radius-xl) bg-warning/15 px-4 py-3 text-sm"
+      className="flex items-center gap-2 rounded-(--radius-2xl) bg-soft-amber px-4 py-3 text-sm text-ink-amber"
     >
-      <AlertTriangle
-        aria-hidden="true"
-        className="size-4 shrink-0 text-warning-foreground dark:text-warning"
-      />
+      <AlertTriangle aria-hidden="true" className="size-4 shrink-0" />
       {t(plural(locale, n, "shopui.removedGoneOne", "shopui.removedGone"), { n: fmt.number(n) })}
     </p>
   );
@@ -719,13 +715,13 @@ function RemovedNote({ n }: { n: number }) {
 export function CartSkeleton() {
   return (
     <div role="status" className="grid gap-6">
-      <Skeleton className="h-6 w-72 max-w-full rounded-full" />
+      <Skeleton className="h-11 w-72 max-w-full rounded-full" />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">
-        <div className="grid gap-0 overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card) ring-1 ring-foreground/6">
+        <div className="grid gap-0 overflow-hidden rounded-(--radius-3xl) bg-card shadow-(--shadow-card)">
           <Skeleton className="h-14 rounded-none" />
           {Array.from({ length: 2 }, (_, i) => (
             <div key={i} className="flex gap-4 border-t p-4 sm:p-5">
-              <Skeleton className="size-18 shrink-0 rounded-(--radius-lg) sm:size-22" />
+              <Skeleton className="size-18 shrink-0 rounded-(--radius-xl) sm:size-22" />
               <div className="grid flex-1 gap-2">
                 <Skeleton className="h-4 w-3/4" />
                 <Skeleton className="h-3 w-1/3" />
@@ -734,7 +730,7 @@ export function CartSkeleton() {
             </div>
           ))}
         </div>
-        <Skeleton className="h-80 rounded-(--radius-2xl)" />
+        <Skeleton className="h-80 rounded-(--radius-3xl)" />
       </div>
     </div>
   );
