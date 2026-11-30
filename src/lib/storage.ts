@@ -6,6 +6,7 @@ const ns = (key: string) => `${site.shortName.toLowerCase().replace(/\W+/g, "-")
 export const STORAGE_KEYS = {
   theme: ns("theme"),
   installDismissed: ns("install-dismissed"),
+  recentEmoji: ns("recent-emoji"),
 } as const;
 
 /** localStorage that never throws (private windows, blocked storage, SSR). */

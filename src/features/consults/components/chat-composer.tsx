@@ -5,6 +5,8 @@ import { useLayoutEffect, useRef, useSyncExternalStore, type FormEvent } from "r
 import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
+import { insertAt } from "../emoji";
+import { EmojiPicker } from "./emoji-picker";
 
 const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 const subscribePointer = (cb: () => void) => {
@@ -23,6 +25,8 @@ function useEnterSends() {
 
 /** About five lines; the box grows with the text up to this, then scrolls. */
 const MAX_HEIGHT_PX = 144;
+/** The longest message (the server allows the same). */
+const MAX_LENGTH = 4000;
 
 /**
  * The message box at the bottom: photo button, a pill text box that grows,
@@ -50,6 +54,8 @@ export function ChatComposer({
   const enterSends = useEnterSends();
   const box = useRef<HTMLTextAreaElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  // Where the next emoji goes while the box isn't focused (the picker has focus).
+  const emojiCaret = useRef<number | null>(null);
   const ready = value.trim().length > 0 || draft !== null;
 
   // Browsers without `field-sizing: content` (older Safari): grow by hand.
@@ -60,9 +66,20 @@ export function ChatComposer({
     el.style.height = `${Math.min(el.scrollHeight, MAX_HEIGHT_PX)}px`;
   }, [value]);
 
+  function insertEmoji(emoji: string) {
+    const el = box.current;
+    const start = emojiCaret.current ?? el?.selectionStart ?? value.length;
+    const end = emojiCaret.current ?? el?.selectionEnd ?? value.length;
+    const next = insertAt(value, start, end, emoji, MAX_LENGTH);
+    if (!next) return;
+    emojiCaret.current = next.caret;
+    onChange(next.text);
+  }
+
   function submit(e?: FormEvent) {
     e?.preventDefault();
     if (!ready) return;
+    emojiCaret.current = null;
     onSend();
     box.current?.focus();
   }
@@ -131,12 +148,18 @@ export function ChatComposer({
             id="chat-text"
             rows={1}
             value={value}
-            maxLength={4000}
+            maxLength={MAX_LENGTH}
             enterKeyHint={enterSends ? "send" : "enter"}
             autoComplete="off"
             placeholder={t("consult.write")}
             aria-describedby={enterSends ? "chat-enter-hint" : undefined}
-            className="field-sizing-content max-h-36 min-h-10 w-full resize-none bg-transparent px-4 py-2 text-base leading-6 outline-none placeholder:text-muted-foreground md:text-[0.9375rem]"
+            className="field-sizing-content max-h-36 min-h-10 w-full resize-none bg-transparent py-2 ps-4 pe-1 text-base leading-6 outline-none placeholder:text-muted-foreground md:text-[0.9375rem]"
+            onFocus={(e) => {
+              // Back from the emoji grid: the caret goes after the last emoji, not to the end.
+              const caret = emojiCaret.current;
+              emojiCaret.current = null;
+              if (caret !== null) e.currentTarget.setSelectionRange(caret, caret);
+            }}
             onChange={(e) => onChange(e.target.value)}
             onPaste={(e) => {
               const file = [...e.clipboardData.files].find((f) => f.type.startsWith("image/"));
@@ -156,6 +179,7 @@ export function ChatComposer({
               {t("chatui.enterHint")}
             </span>
           ) : null}
+          <EmojiPicker onPick={insertEmoji} returnFocus={box} />
         </div>
         <Button
           type="submit"
