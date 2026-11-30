@@ -3,6 +3,7 @@ import type { Metadata, Route } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/layout/app-ui";
+import { bandTone, SectionBand } from "@/components/layout/section-band";
 import { FaqList } from "@/components/marketing/faq-list";
 import { PageTransition } from "@/components/motion/page-transition";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -15,6 +16,7 @@ import { searchProviders, SpeciesLinks, vetCountsBySpecies } from "@/features/pr
 import { pickLocale, plural } from "@/i18n";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
+import { cn } from "@/lib/utils";
 import { pageMetadata } from "@/lib/metadata";
 import { splitAccent, stripAccent } from "@/lib/rich-text";
 import { absoluteUrl, breadcrumbLd, faqLd } from "@/lib/structured-data";
@@ -135,7 +137,8 @@ async function SpeciesPage({ params }: { params: Promise<{ species: string }> })
         ])}
       />
       <JsonLd data={faqLd(page.faq)} />
-      <section data-no-reveal className="relative">
+      {/* The page's header band (ADR 0017): blue, as the vets section on the landing page. */}
+      <section data-no-reveal className={cn("relative", bandTone("blue"))}>
         <div className="container-page grid max-w-4xl gap-5 py-10 md:py-16">
           <p className="inline-flex items-center gap-2 justify-self-start rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-primary shadow-(--shadow-control)">
             <BadgeCheck aria-hidden="true" className="size-4" />
@@ -166,36 +169,38 @@ async function SpeciesPage({ params }: { params: Promise<{ species: string }> })
         </div>
       </section>
 
-      <div className="container-page grid gap-14 py-8 md:py-12">
+      <div className="container-page py-8 md:py-12">
         <Suspense fallback={<ResultsSkeleton />}>
           <SpeciesVets species={species} name={name} />
         </Suspense>
-
-        <section className="grid gap-4" aria-labelledby="species-issues">
-          <h2 id="species-issues" className="font-heading text-2xl font-bold tracking-tight">
-            {page.issuesTitle}
-          </h2>
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {page.issues.map((issue) => (
-              <li key={issue} className="flex items-start gap-2 text-pretty">
-                <CircleCheck aria-hidden="true" className="mt-0.5 size-4.5 shrink-0 text-ink-green" />
-                {issue}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="grid gap-4" aria-labelledby="species-faq">
-          <h2 id="species-faq" className="font-heading text-2xl font-bold tracking-tight">
-            {t("pubui.species.faq")}
-          </h2>
-          <FaqList items={page.faq} />
-        </section>
-
-        <Suspense fallback={null}>
-          <SpeciesLinks title={t("pubui.species.others")} exclude={species} />
-        </Suspense>
       </div>
+
+      <SectionBand size="md" className="grid gap-4" aria-labelledby="species-issues">
+        <h2 id="species-issues" className="font-heading text-2xl font-bold tracking-tight">
+          {page.issuesTitle}
+        </h2>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {page.issues.map((issue) => (
+            <li key={issue} className="flex items-start gap-2 text-pretty">
+              <CircleCheck aria-hidden="true" className="mt-0.5 size-4.5 shrink-0 text-ink-green" />
+              {issue}
+            </li>
+          ))}
+        </ul>
+      </SectionBand>
+
+      <SectionBand tone="canvas" size="md" className="grid gap-4" aria-labelledby="species-faq">
+        <h2 id="species-faq" className="font-heading text-2xl font-bold tracking-tight">
+          {t("pubui.species.faq")}
+        </h2>
+        <FaqList items={page.faq} />
+      </SectionBand>
+
+      <Suspense fallback={null}>
+        <SectionBand size="md">
+          <SpeciesLinks title={t("pubui.species.others")} exclude={species} />
+        </SectionBand>
+      </Suspense>
     </>
   );
 }

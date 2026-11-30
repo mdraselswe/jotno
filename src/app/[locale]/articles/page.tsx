@@ -2,6 +2,7 @@ import { BookOpen, PenLine } from "lucide-react";
 import type { Route } from "next";
 import { Suspense } from "react";
 import { EmptyState, FilterPills } from "@/components/layout/app-ui";
+import { bandTone } from "@/components/layout/section-band";
 import { PageTransition } from "@/components/motion/page-transition";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -11,6 +12,7 @@ import { ArticleCard, ArticleCardSkeleton, ArticleFeature } from "@/features/art
 import { ARTICLES_PAGE, listArticles } from "@/features/articles/server";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
+import { cn } from "@/lib/utils";
 import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata() {
@@ -126,7 +128,8 @@ export default async function ArticlesPage({ searchParams }: PageProps<"/[locale
   const t = await getT();
   return (
     <PageTransition>
-      <section data-no-reveal className="relative">
+      {/* The page's header band (ADR 0017): warm amber for reading. */}
+      <section data-no-reveal className={cn("relative", bandTone("amber"))}>
         <div className="container-page grid gap-4 py-10 md:py-16">
           <p className="inline-flex items-center gap-2 justify-self-start rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-primary shadow-(--shadow-control)">
             <PenLine aria-hidden="true" className="size-4" />

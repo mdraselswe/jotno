@@ -19,10 +19,12 @@ import {
 import type { Route } from "next";
 import type { ReactNode } from "react";
 import { PeekingPet, type PetKind } from "@/components/illustrations/pets";
+import { bandTone, SectionBand, SectionCallout } from "@/components/layout/section-band";
 import { ButtonLink } from "@/components/ui/button-link";
 import type { JoinContent, JoinIcon } from "@/content/join";
 import { format, type Formatter } from "@/i18n";
 import { ShareButton } from "@/features/share";
+import { cn } from "@/lib/utils";
 
 const ICONS: Record<JoinIcon, LucideIcon> = {
   search: Search,
@@ -90,8 +92,8 @@ export function JoinPage({
   const f = (s: string) => format(s, vars);
   return (
     <div className="grid">
-      {/* Hero */}
-      <section data-no-reveal className="relative overflow-hidden">
+      {/* Hero: a full-width band, like the header and footer (ADR 0017) */}
+      <section data-no-reveal className={cn("relative overflow-hidden", bandTone("blue"))}>
         <div className="container-page grid items-center gap-10 py-10 md:grid-cols-[1.1fr_1fr] md:py-16">
           <div className="grid gap-5">
             <p className="justify-self-start rounded-full bg-card px-3 py-1 text-sm font-semibold shadow-(--shadow-control)">
@@ -125,7 +127,7 @@ export function JoinPage({
       </section>
 
       {/* What you get, each with its price */}
-      <section className="container-page grid gap-6 py-12 md:py-16">
+      <SectionBand size="md" className="grid gap-6">
         <h2 className="font-heading text-3xl font-bold tracking-tight text-balance md:text-4xl">
           {c.itemsTitle}
         </h2>
@@ -156,45 +158,48 @@ export function JoinPage({
             );
           })}
         </ul>
-      </section>
+      </SectionBand>
 
       {middle}
 
       {/* Three steps, the call to action and share */}
-      <section className="container-page pt-4 pb-20">
-        <div className="relative grid gap-8 rounded-(--radius-3xl) surface-sun p-6 shadow-(--shadow-card) sm:p-10 md:grid-cols-[1.4fr_1fr] md:items-center">
-          <PeekingPet kind={pets[1]} delay={2} className="left-[10%]" />
-          <div className="grid gap-5">
-            <h2 className="title-display text-3xl md:text-4xl">{c.stepsTitle}</h2>
-            <ol className="grid gap-3">
-              {c.steps.map((s, n) => (
-                <li key={s} className="flex items-center gap-3">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-foreground font-heading text-sm font-bold text-background tabular-nums">
-                    {fmt.number(n + 1)}
-                  </span>
-                  <span className="font-medium text-pretty">{f(s)}</span>
-                </li>
-              ))}
-            </ol>
-            <ButtonLink href={ctaHref} size="lg" className="justify-self-start">
-              {c.cta}
-              <ArrowRight aria-hidden="true" />
-            </ButtonLink>
-            <p className="text-sm text-foreground/75">{c.final.body}</p>
-          </div>
-          <div className="grid gap-3 rounded-(--radius-2xl) bg-card p-6 shadow-(--shadow-card)">
-            <p className="font-heading text-xl font-bold">{c.share.title}</p>
-            <p className="text-sm text-pretty text-muted-foreground">{c.share.body}</p>
-            <ShareButton
-              size="lg"
-              className="justify-self-start"
-              label={c.share.button}
-              title={c.share.title}
-              text={c.share.text}
-            />
-          </div>
+      {/* The page's one call-out card; on phones a canvas strip above holds the pet. */}
+      <SectionCallout
+        tone="sun"
+        outerClassName="max-sm:pt-16 max-sm:pb-10"
+        className="grid gap-8 shadow-(--shadow-card) md:grid-cols-[1.4fr_1fr] md:items-center"
+      >
+        <PeekingPet kind={pets[1]} delay={2} className="left-[10%]" />
+        <div className="grid gap-5">
+          <h2 className="title-display text-3xl md:text-4xl">{c.stepsTitle}</h2>
+          <ol className="grid gap-3">
+            {c.steps.map((s, n) => (
+              <li key={s} className="flex items-center gap-3">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-foreground font-heading text-sm font-bold text-background tabular-nums">
+                  {fmt.number(n + 1)}
+                </span>
+                <span className="font-medium text-pretty">{f(s)}</span>
+              </li>
+            ))}
+          </ol>
+          <ButtonLink href={ctaHref} size="lg" className="justify-self-start">
+            {c.cta}
+            <ArrowRight aria-hidden="true" />
+          </ButtonLink>
+          <p className="text-sm text-foreground/75">{c.final.body}</p>
         </div>
-      </section>
+        <div className="grid gap-3 rounded-(--radius-2xl) bg-card p-6 shadow-(--shadow-card)">
+          <p className="font-heading text-xl font-bold">{c.share.title}</p>
+          <p className="text-sm text-pretty text-muted-foreground">{c.share.body}</p>
+          <ShareButton
+            size="lg"
+            className="justify-self-start"
+            label={c.share.button}
+            title={c.share.title}
+            text={c.share.text}
+          />
+        </div>
+      </SectionCallout>
     </div>
   );
 }

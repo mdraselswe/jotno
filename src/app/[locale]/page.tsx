@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Companion } from "@/components/brand/companion";
 import { PeekingPet, RollingBall } from "@/components/illustrations/pets";
 import { GroupedList, GroupedRow, IconTile, type TileTone } from "@/components/layout/grouped-list";
+import { SectionBand, SectionCallout } from "@/components/layout/section-band";
 import { Spot, type SpotName } from "@/components/illustrations/spots";
 import { HeroOrbit, type OrbitPetItem } from "@/components/marketing/hero-orbit";
 import { Marquee } from "@/components/marketing/marquee";
@@ -91,49 +92,47 @@ async function CommunityRow() {
   ]);
   if (questions.length === 0 && articles.length === 0) return null;
   return (
-    <section className="relative">
+    <SectionBand className="grid gap-10 lg:grid-cols-2">
       <PeekingPet kind="bird" delay={2} className="right-[10%]" />
-      <div className="container-page grid gap-10 py-20 md:py-24 lg:grid-cols-2">
-        {questions.length > 0 ? (
-          <div className="grid content-start gap-4">
-            <div className="flex items-end justify-between gap-3">
-              <h2 className="min-w-0 title-display text-2xl sm:text-3xl">{t("qa.highlights")}</h2>
-              <ButtonLink href={localeHref(locale, ROUTES.ask)} size="sm">
-                {t("qa.ask")}
-              </ButtonLink>
-            </div>
-            <QuestionList items={questions} locale={locale} t={t} fmt={fmt} />
+      {questions.length > 0 ? (
+        <div className="grid content-start gap-4">
+          <div className="flex items-end justify-between gap-3">
+            <h2 className="min-w-0 title-display text-2xl sm:text-3xl">{t("qa.highlights")}</h2>
+            <ButtonLink href={localeHref(locale, ROUTES.ask)} size="sm">
+              {t("qa.ask")}
+            </ButtonLink>
           </div>
-        ) : null}
-        {articles.length > 0 ? (
-          <div className="grid content-start gap-4">
-            <div className="flex items-end justify-between gap-3">
-              <h2 className="min-w-0 title-display text-2xl sm:text-3xl">{t("art.title")}</h2>
-              <Link
-                href={localeHref(locale, ROUTES.articles)}
-                className="shrink-0 pb-1 text-sm font-medium whitespace-nowrap text-primary hover:underline"
-              >
-                {t("common.seeAll")}
-              </Link>
-            </div>
-            {/* A's inset grouped list: a coloured tile, the title, who wrote it. */}
-            <GroupedList inset="4.375rem">
-              {articles.slice(0, 3).map((a, i) => (
-                <GroupedRow
-                  key={a.id}
-                  href={localeHref(locale, articlePath(a.slug))}
-                  lead={<IconTile icon={BookOpen} tone={ARTICLE_TONES[i] ?? "blue"} />}
-                  title={a.title}
-                  sub={a.excerpt ? <span className="line-clamp-2">{a.excerpt}</span> : a.vetName}
-                  className="rv"
-                  style={{ "--i": i } as CSSProperties}
-                />
-              ))}
-            </GroupedList>
+          <QuestionList items={questions} locale={locale} t={t} fmt={fmt} />
+        </div>
+      ) : null}
+      {articles.length > 0 ? (
+        <div className="grid content-start gap-4">
+          <div className="flex items-end justify-between gap-3">
+            <h2 className="min-w-0 title-display text-2xl sm:text-3xl">{t("art.title")}</h2>
+            <Link
+              href={localeHref(locale, ROUTES.articles)}
+              className="shrink-0 pb-1 text-sm font-medium whitespace-nowrap text-primary hover:underline"
+            >
+              {t("common.seeAll")}
+            </Link>
           </div>
-        ) : null}
-      </div>
-    </section>
+          {/* A's inset grouped list: a coloured tile, the title, who wrote it. */}
+          <GroupedList inset="4.375rem">
+            {articles.slice(0, 3).map((a, i) => (
+              <GroupedRow
+                key={a.id}
+                href={localeHref(locale, articlePath(a.slug))}
+                lead={<IconTile icon={BookOpen} tone={ARTICLE_TONES[i] ?? "blue"} />}
+                title={a.title}
+                sub={a.excerpt ? <span className="line-clamp-2">{a.excerpt}</span> : a.vetName}
+                className="rv"
+                style={{ "--i": i } as CSSProperties}
+              />
+            ))}
+          </GroupedList>
+        </div>
+      ) : null}
+    </SectionBand>
   );
 }
 
@@ -145,10 +144,10 @@ async function AdoptionRow() {
   const [locale, t, fmt] = await Promise.all([getLocale(), getT(), getFormatter()]);
   const places = await Promise.all(items.map((i) => placeLabel(i.districtId, i.areaId, locale)));
   return (
-    <section className="container-page grid gap-6 py-20 md:py-24">
+    <SectionBand tone="green" className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid max-w-2xl gap-2">
-          <p className="justify-self-start rounded-full bg-soft-green px-3 py-1 text-xs font-semibold tracking-wide text-ink-green">
+          <p className="justify-self-start rounded-full bg-card px-3 py-1 text-xs font-semibold tracking-wide text-ink-green">
             {t("adopt.eyebrow")}
           </p>
           <h2 className="title-display text-3xl sm:text-4xl">{t("adopt.title")}</h2>
@@ -168,7 +167,7 @@ async function AdoptionRow() {
           </li>
         ))}
       </ul>
-    </section>
+    </SectionBand>
   );
 }
 
@@ -298,14 +297,16 @@ export default async function HomePage() {
         </HeroOrbit>
       </div>
 
+      {/* Below the hero: full-width colour bands like the header and footer, and two
+          call-outs on their own cards (A+C, ADR 0017). */}
       {/* How it works */}
-      <section className="container-page grid gap-10 py-20 md:py-28">
+      <SectionBand className="grid gap-10">
         <SectionTitle title={c.stepsTitle} />
         <ol className="grid gap-5 md:grid-cols-3">
           {c.steps.map((s, i) => (
             <li
               key={s.title}
-              className="group relative grid rv content-start gap-3 rounded-(--radius-3xl) bg-card p-6 shadow-(--shadow-card) transition-shadow duration-(--motion-base) ease-(--ease-ui) hover:shadow-(--shadow-card-hover)"
+              className="group relative grid content-start gap-3 rounded-(--radius-3xl) bg-card p-6 shadow-(--shadow-card) transition-[translate,box-shadow] duration-(--motion-base) ease-(--ease-ui) hover:-translate-y-1 hover:shadow-(--shadow-card-hover)"
               style={{ "--i": i } as CSSProperties}
             >
               <span
@@ -324,39 +325,37 @@ export default async function HomePage() {
             </li>
           ))}
         </ol>
-      </section>
+      </SectionBand>
 
       {/* Live vets */}
-      <section className="relative">
+      <SectionBand tone="blue" className="grid gap-8 lg:grid-cols-[22rem_1fr]">
         <PeekingPet kind="cat" className="right-[8%]" />
         <RollingBall className="-top-9 left-[6%] [--roll:9rem] sm:[--roll:16rem]" />
-        <div className="container-page grid gap-8 py-20 md:py-24 lg:grid-cols-[22rem_1fr]">
-          <div className="grid content-start gap-6 lg:sticky lg:top-24">
-            <SectionTitle title={t("home.vetsTitle")} />
-            <Suspense fallback={<Skeleton className="aspect-[5/6] rounded-(--radius-3xl)" />}>
-              <LivePanel />
-            </Suspense>
-            <ButtonLink href={vets} variant="outline" className="justify-self-start">
-              {t("common.seeAll")}
-              <ArrowRight aria-hidden="true" />
-            </ButtonLink>
-          </div>
-          <Suspense
-            fallback={
-              <div className="grid gap-3">
-                {Array.from({ length: 4 }, (_, i) => (
-                  <Skeleton key={i} className="h-36 rounded-(--radius-3xl)" />
-                ))}
-              </div>
-            }
-          >
-            <FeaturedVets />
+        <div className="grid content-start gap-6 lg:sticky lg:top-24">
+          <SectionTitle title={t("home.vetsTitle")} />
+          <Suspense fallback={<Skeleton className="aspect-[5/6] rounded-(--radius-3xl)" />}>
+            <LivePanel />
           </Suspense>
+          <ButtonLink href={vets} variant="outline" className="justify-self-start">
+            {t("common.seeAll")}
+            <ArrowRight aria-hidden="true" />
+          </ButtonLink>
         </div>
-      </section>
+        <Suspense
+          fallback={
+            <div className="grid gap-3">
+              {Array.from({ length: 4 }, (_, i) => (
+                <Skeleton key={i} className="h-36 rounded-(--radius-3xl)" />
+              ))}
+            </div>
+          }
+        >
+          <FeaturedVets />
+        </Suspense>
+      </SectionBand>
 
       {/* Pricing */}
-      <section className="container-page grid gap-12 py-20 md:py-28">
+      <SectionBand tone="amber" className="grid gap-12">
         <SectionTitle eyebrow={c.pricing.eyebrow} title={c.pricing.title} sub={c.pricing.sub} />
         <SquishyPricing plans={plans} />
         <p className="text-center text-sm text-muted-foreground">
@@ -368,103 +367,104 @@ export default async function HomePage() {
             {t("nav.forVets")}
           </Link>
         </p>
-      </section>
+      </SectionBand>
 
       {/* Shop: only once it sells something */}
       <Suspense fallback={null}>
         <WhenShopOpen>
-          <section>
-            <div className="container-page grid items-center gap-10 py-20 md:grid-cols-[1fr_1.1fr] md:py-24">
-              <div className="grid gap-4">
-                <h2 className="title-display text-[2.25rem] md:text-5xl">{c.shopTeaser.title}</h2>
-                <p className="max-w-md text-pretty text-foreground/75">{c.shopTeaser.body}</p>
-                <p className="flex items-center gap-2 text-sm font-medium">
-                  <Truck aria-hidden="true" className="size-4 text-primary" />
-                  {t("shop.codNote")}
-                </p>
-                <ButtonLink href={localeHref(locale, ROUTES.shop)} size="lg" className="justify-self-start">
-                  {c.shopTeaser.button}
-                  <ArrowRight aria-hidden="true" />
-                </ButtonLink>
-              </div>
-              <div className="relative mx-auto w-full max-w-md">
-                <PeekingPet kind="dog" delay={1} className="right-8" />
-                {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized local photo */}
-                <img
-                  src="/images/pets/dog-bowl-800.webp"
-                  srcSet="/images/pets/dog-bowl-400.webp 400w, /images/pets/dog-bowl-800.webp 800w"
-                  sizes="(min-width: 768px) 28rem, 90vw"
-                  alt=""
-                  width={800}
-                  height={800}
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-[4/3] w-full rounded-(--radius-3xl) object-cover shadow-(--shadow-card)"
-                />
-                <span className="absolute -bottom-8 -left-6 rounded-(--radius-2xl) bg-card p-1 shadow-(--shadow-card) max-sm:hidden">
-                  <Spot name="shop" className="w-32" />
-                </span>
-              </div>
+          <SectionBand className="grid items-center gap-10 md:grid-cols-[1fr_1.1fr]">
+            <div className="grid gap-4">
+              <h2 className="title-display text-[2.25rem] md:text-5xl">{c.shopTeaser.title}</h2>
+              <p className="max-w-md text-pretty text-foreground/75">{c.shopTeaser.body}</p>
+              <p className="flex items-center gap-2 text-sm font-medium">
+                <Truck aria-hidden="true" className="size-4 text-primary" />
+                {t("shop.codNote")}
+              </p>
+              <ButtonLink href={localeHref(locale, ROUTES.shop)} size="lg" className="justify-self-start">
+                {c.shopTeaser.button}
+                <ArrowRight aria-hidden="true" />
+              </ButtonLink>
             </div>
-          </section>
+            <div className="relative mx-auto w-full max-w-md">
+              <PeekingPet kind="dog" delay={1} className="right-8" />
+              {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized local photo */}
+              <img
+                src="/images/pets/dog-bowl-800.webp"
+                srcSet="/images/pets/dog-bowl-400.webp 400w, /images/pets/dog-bowl-800.webp 800w"
+                sizes="(min-width: 768px) 28rem, 90vw"
+                alt=""
+                width={800}
+                height={800}
+                loading="lazy"
+                decoding="async"
+                className="aspect-[4/3] w-full rounded-(--radius-3xl) object-cover shadow-(--shadow-card)"
+              />
+              <span className="absolute -bottom-8 -left-6 rounded-(--radius-2xl) bg-card p-1 shadow-(--shadow-card) max-sm:hidden">
+                <Spot name="shop" className="w-32" />
+              </span>
+            </div>
+          </SectionBand>
         </WhenShopOpen>
       </Suspense>
 
       {/* Questions people (and search engines, and AI assistants) ask most */}
-      <section className="container-page grid gap-10 py-20 md:grid-cols-[minmax(0,22rem)_1fr] md:py-28">
+      <SectionBand tone="canvas" className="grid gap-10 md:grid-cols-[minmax(0,22rem)_1fr]">
         <div className="md:sticky md:top-24 md:self-start">
           <SectionTitle eyebrow={faq.eyebrow} title={faq.title} sub={faq.sub} />
         </div>
         <FaqList items={faqItems} />
-      </section>
+      </SectionBand>
 
       {/* Emergency: a stacked card on phones (icon + title, text, full-width
           actions), one row from md up. */}
-      <section className="container-page py-14">
-        <div className="relative grid gap-5 overflow-hidden rounded-(--radius-3xl) bg-soft-red p-5 sm:p-8 md:grid-cols-[auto_1fr_auto] md:items-center md:gap-x-8 md:gap-y-1">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-destructive/8"
-          />
-          <div className="flex items-center gap-4 md:contents">
-            <span className="sos-breathe grid size-14 shrink-0 place-items-center rounded-full bg-destructive text-white shadow-(--shadow-control) md:row-span-2 md:size-16">
-              <Siren aria-hidden="true" className="size-7 md:size-8" />
-            </span>
-            <h2 className="relative title-display text-2xl md:col-start-2 md:row-start-1 md:self-end">
-              {c.emergency.title}
-            </h2>
-          </div>
-          <p className="relative text-pretty text-foreground/80 md:col-start-2 md:row-start-2 md:self-start">
-            {c.emergency.body}
-          </p>
-          <div className="relative grid gap-2 sm:flex sm:flex-wrap md:col-start-3 md:row-span-2 md:row-start-1 md:grid md:justify-items-stretch">
+      {/* Continues the FAQ's canvas band; on phones a strip below leaves room for the bird. */}
+      <SectionCallout
+        tone="red"
+        outerClassName="max-sm:pb-16 sm:pt-0"
+        className="grid gap-5 overflow-hidden py-8 sm:p-8 md:grid-cols-[auto_1fr_auto] md:items-center md:gap-x-8 md:gap-y-1 md:p-10 lg:p-12"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-destructive/8"
+        />
+        <div className="flex items-center gap-4 md:contents">
+          <span className="sos-breathe grid size-14 shrink-0 place-items-center rounded-full bg-destructive text-white shadow-(--shadow-control) md:row-span-2 md:size-16">
+            <Siren aria-hidden="true" className="size-7 md:size-8" />
+          </span>
+          <h2 className="relative title-display text-2xl md:col-start-2 md:row-start-1 md:self-end">
+            {c.emergency.title}
+          </h2>
+        </div>
+        <p className="relative text-pretty text-foreground/80 md:col-start-2 md:row-start-2 md:self-start">
+          {c.emergency.body}
+        </p>
+        <div className="relative grid gap-2 sm:flex sm:flex-wrap md:col-start-3 md:row-span-2 md:row-start-1 md:grid md:justify-items-stretch">
+          <ButtonLink
+            href={localeHref(locale, ROUTES.emergency)}
+            variant="destructive"
+            size="lg"
+            className="w-full sm:w-auto md:w-full"
+          >
+            <Siren aria-hidden="true" />
+            {c.emergency.button}
+          </ButtonLink>
+          {business.quick.enabled ? (
             <ButtonLink
-              href={localeHref(locale, ROUTES.emergency)}
-              variant="destructive"
+              href={localeHref(locale, ROUTES.quick)}
+              variant="outline"
               size="lg"
               className="w-full sm:w-auto md:w-full"
             >
-              <Siren aria-hidden="true" />
-              {c.emergency.button}
+              <Zap aria-hidden="true" />
+              {t("quick.ctaTitle", { fee: taka(fmt, business.quick.fee) })}
             </ButtonLink>
-            {business.quick.enabled ? (
-              <ButtonLink
-                href={localeHref(locale, ROUTES.quick)}
-                variant="outline"
-                size="lg"
-                className="w-full sm:w-auto md:w-full"
-              >
-                <Zap aria-hidden="true" />
-                {t("quick.ctaTitle", { fee: taka(fmt, business.quick.fee) })}
-              </ButtonLink>
-            ) : null}
-            <ButtonLink href={vets} variant="outline" size="lg" className="w-full sm:w-auto md:w-full">
-              {t("nav.vets")}
-              <ArrowRight aria-hidden="true" />
-            </ButtonLink>
-          </div>
+          ) : null}
+          <ButtonLink href={vets} variant="outline" size="lg" className="w-full sm:w-auto md:w-full">
+            {t("nav.vets")}
+            <ArrowRight aria-hidden="true" />
+          </ButtonLink>
         </div>
-      </section>
+      </SectionCallout>
 
       <Suspense fallback={null}>
         <CommunityRow />
@@ -475,44 +475,41 @@ export default async function HomePage() {
       </Suspense>
 
       {/* For vets */}
-      <section className="relative container-page py-20 md:py-24">
-        <PeekingPet
-          kind="cat"
-          delay={4}
-          className="top-20 bottom-auto left-[12%] -translate-y-full md:top-24"
-        />
-        <div className="relative grid items-center gap-10 overflow-hidden rounded-(--radius-3xl) bg-primary p-8 text-primary-foreground shadow-(--shadow-card) sm:p-12 md:grid-cols-[1.3fr_1fr]">
-          <div
-            aria-hidden="true"
-            className="absolute -top-24 -right-24 size-80 rounded-full bg-primary-foreground/6"
-          />
-          <div className="relative grid gap-5">
-            <h2 className="title-display text-[2.25rem] md:text-6xl">{c.vetCta.title}</h2>
-            <p className="max-w-lg text-lg text-pretty text-primary-foreground/95">{c.vetCta.body}</p>
-            <ButtonLink
-              href={localeHref(locale, ROUTES.forVets)}
-              size="lg"
-              className="justify-self-start bg-primary-foreground text-primary hover:bg-primary-foreground/90"
-            >
-              {c.vetCta.button}
-              <ArrowRight aria-hidden="true" />
-            </ButtonLink>
-          </div>
-          <ul className="relative grid gap-3">
-            {c.stickers.map((item, i) => (
-              <li
-                key={item}
-                data-animate
-                className="flex items-center gap-3 rounded-(--radius-2xl) bg-primary-foreground/10 px-4 py-3 font-medium"
-                style={{ "--i": i } as CSSProperties}
-              >
-                <CircleCheck aria-hidden="true" className="size-5 shrink-0 text-highlight" />
-                {item}
-              </li>
-            ))}
-          </ul>
+      <SectionCallout tone="primary" className="grid items-center gap-10 md:grid-cols-[1.3fr_1fr]">
+        <PeekingPet kind="cat" delay={4} className="left-[12%]" />
+        {/* The glow is clipped on its own layer so the cat can peek over the top edge. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
+        >
+          <div className="absolute -top-24 -right-24 size-80 rounded-full bg-primary-foreground/6" />
         </div>
-      </section>
+        <div className="relative grid gap-5">
+          <h2 className="title-display text-[2.25rem] md:text-6xl">{c.vetCta.title}</h2>
+          <p className="max-w-lg text-lg text-pretty text-primary-foreground/95">{c.vetCta.body}</p>
+          <ButtonLink
+            href={localeHref(locale, ROUTES.forVets)}
+            size="lg"
+            className="justify-self-start bg-primary-foreground text-primary hover:bg-primary-foreground/90"
+          >
+            {c.vetCta.button}
+            <ArrowRight aria-hidden="true" />
+          </ButtonLink>
+        </div>
+        <ul className="relative grid gap-3">
+          {c.stickers.map((item, i) => (
+            <li
+              key={item}
+              data-animate
+              className="flex items-center gap-3 rounded-(--radius-2xl) bg-primary-foreground/10 px-4 py-3 font-medium"
+              style={{ "--i": i } as CSSProperties}
+            >
+              <CircleCheck aria-hidden="true" className="size-5 shrink-0 text-highlight" />
+              {item}
+            </li>
+          ))}
+        </ul>
+      </SectionCallout>
       <p className="sr-only">{t("meta.description")}</p>
     </PageTransition>
   );

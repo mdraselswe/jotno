@@ -14,6 +14,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { EmptyState } from "@/components/layout/app-ui";
+import { bandTone, SectionBand } from "@/components/layout/section-band";
 import { IconTile, type TileTone } from "@/components/layout/grouped-list";
 import { ShopScene } from "@/components/illustrations/shop-scene";
 import { FaqList } from "@/components/marketing/faq-list";
@@ -633,14 +634,12 @@ export default async function ShopPage({ searchParams }: PageProps<"/[locale]/sh
   const t = await getT();
   return (
     <PageTransition>
-      <div className="container-page grid gap-6 py-6 md:gap-8 md:py-10">
-        <section
-          data-no-reveal
-          className="relative grid items-center gap-5 overflow-hidden rounded-(--radius-3xl) bg-card p-5 shadow-(--shadow-card) companion-glow sm:p-8 md:grid-cols-[1.4fr_1fr] md:p-10"
-        >
-          <div className="absolute top-3 right-3 z-10 sm:top-5 sm:right-5">
+      {/* The shop's header band (ADR 0017): warm amber, as the shop's pricing band on the landing page. */}
+      <section data-no-reveal className={cn("relative", bandTone("amber"))}>
+        <div className="relative container-page grid items-center gap-5 py-8 sm:py-10 md:grid-cols-[1.4fr_1fr] md:py-14">
+          <div className="absolute top-6 right-4 z-10 sm:top-8 md:top-12 md:right-8">
             <Suspense fallback={null}>
-              <HeaderCart className="bg-secondary" />
+              <HeaderCart className="bg-card" />
             </Suspense>
           </div>
           <div className="grid gap-5">
@@ -655,13 +654,17 @@ export default async function ShopPage({ searchParams }: PageProps<"/[locale]/sh
             </Suspense>
           </div>
           <ShopScene className="mx-auto max-w-[20rem] max-md:hidden" />
-        </section>
+        </div>
+      </section>
+      <div className="container-page grid gap-6 py-6 md:gap-8 md:py-10">
         <TrustStrip t={t} />
         <Suspense fallback={<CatalogSkeleton />}>
           <Catalog searchParams={searchParams} />
         </Suspense>
-        <ShopQuestions />
       </div>
+      <SectionBand size="md">
+        <ShopQuestions />
+      </SectionBand>
     </PageTransition>
   );
 }

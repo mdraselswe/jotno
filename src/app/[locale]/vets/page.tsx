@@ -13,6 +13,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/layout/app-ui";
 import { IconTile } from "@/components/layout/grouped-list";
+import { bandTone, SectionBand } from "@/components/layout/section-band";
 import { FaqList } from "@/components/marketing/faq-list";
 import { PageTransition } from "@/components/motion/page-transition";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -48,6 +49,7 @@ import { pageMetadata } from "@/lib/metadata";
 import { taka } from "@/lib/money";
 import { splitAccent } from "@/lib/rich-text";
 import { faqLd } from "@/lib/structured-data";
+import { cn } from "@/lib/utils";
 
 export async function generateMetadata() {
   const t = await getT();
@@ -323,7 +325,8 @@ export default async function VetsPage({ searchParams }: PageProps<"/[locale]/ve
   ];
   return (
     <PageTransition>
-      <section data-no-reveal className="relative">
+      {/* The page's header band (ADR 0017): blue, as the vets section on the landing page. */}
+      <section data-no-reveal className={cn("relative", bandTone("blue"))}>
         <div className="container-page grid max-w-4xl gap-5 py-10 md:py-16">
           <p className="inline-flex items-center gap-2 justify-self-start rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-primary shadow-(--shadow-control)">
             <BadgeCheck aria-hidden="true" className="size-4" />
@@ -402,14 +405,14 @@ export default async function VetsPage({ searchParams }: PageProps<"/[locale]/ve
         </Suspense>
       </div>
       <Suspense fallback={null}>
-        <div className="container-page grid gap-10 pb-12 md:pb-16">
+        <SectionBand size="md" className="grid gap-10">
           <SpeciesLinks title={t("pubui.species.browse")} />
           <DistrictLinks title={t("pubui.district.browse")} />
-        </div>
+        </SectionBand>
       </Suspense>
-      <div className="container-page pb-12 md:pb-16">
+      <SectionBand tone="canvas" size="md">
         <VetsQuestions />
-      </div>
+      </SectionBand>
     </PageTransition>
   );
 }

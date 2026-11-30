@@ -1,5 +1,6 @@
 import type { Route } from "next";
 import { VetScene } from "@/components/illustrations/join-scenes";
+import { SectionCallout } from "@/components/layout/section-band";
 import { EarningsCalc } from "@/components/marketing/join-parts";
 import { JoinPage } from "@/components/marketing/join-page";
 import { business } from "@/config";
@@ -53,30 +54,31 @@ export default async function ForVetsPage() {
       secondaryHref={"#earnings" as Route}
       pets={["cat", "dog"]}
       middle={
-        <section id="earnings" className="container-page scroll-mt-24 pb-12 md:pb-16">
-          <div
-            data-animate
-            className="grid gap-6 rounded-(--radius-3xl) bg-card p-6 shadow-(--shadow-card) sm:p-10"
-          >
-            <div className="grid gap-2">
-              <h2 className="font-heading text-3xl font-bold tracking-tight md:text-4xl">{c.calc.title}</h2>
-              <p className="text-muted-foreground">{f(c.calc.sub)}</p>
-            </div>
-            <EarningsCalc
-              minFee={business.consult.minFee}
-              maxFee={business.consult.maxFee}
-              commissionBps={business.consult.commissionBps}
-              labels={{
-                chats: c.calc.chats,
-                fee: c.calc.fee,
-                perDay: c.calc.perDay,
-                monthly: c.calc.monthly,
-                keep: f(c.calc.keep),
-                note: c.calc.note,
-              }}
-            />
+        // The calculator is a tool, so it keeps a card: edge to edge on phones, between canvas strips.
+        <SectionCallout
+          id="earnings"
+          tone="card"
+          outerClassName="scroll-mt-24 max-sm:py-10"
+          className="grid gap-6 shadow-(--shadow-card) sm:p-10"
+        >
+          <div className="grid gap-2">
+            <h2 className="font-heading text-3xl font-bold tracking-tight md:text-4xl">{c.calc.title}</h2>
+            <p className="text-muted-foreground">{f(c.calc.sub)}</p>
           </div>
-        </section>
+          <EarningsCalc
+            minFee={business.consult.minFee}
+            maxFee={business.consult.maxFee}
+            commissionBps={business.consult.commissionBps}
+            labels={{
+              chats: c.calc.chats,
+              fee: c.calc.fee,
+              perDay: c.calc.perDay,
+              monthly: c.calc.monthly,
+              keep: f(c.calc.keep),
+              note: c.calc.note,
+            }}
+          />
+        </SectionCallout>
       }
     />
   );

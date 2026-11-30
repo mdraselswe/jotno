@@ -20,6 +20,7 @@ import {
   type TileTone,
 } from "@/components/layout/grouped-list";
 import { HealthRing } from "@/components/layout/health-ring";
+import { SectionBand, SectionCallout } from "@/components/layout/section-band";
 import { Segmented } from "@/components/layout/segmented";
 import { Button } from "@/components/ui/button";
 
@@ -74,6 +75,22 @@ export function AcKit({ base }: { base: string }) {
         <Button variant="outline">Outline</Button>
         <Button variant="secondary">Secondary</Button>
         <Button variant="ghost">Ghost</Button>
+      </div>
+
+      {/* Marketing sections: full-width bands, and a call-out card (edge to edge on phones). */}
+      <div className="-mx-4 overflow-hidden rounded-(--radius-3xl) sm:-mx-6">
+        {(["card", "canvas", "blue", "amber", "green", "red"] as const).map((tone) => (
+          <SectionBand key={tone} tone={tone} className="grid gap-3">
+            <h3 className="title-display text-2xl">Band · {tone}</h3>
+            <p className="rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card)">
+              ভেতরের কার্ড: সাদা ব্যান্ডে ক্যানভাস রঙের ঘর, রঙিন ব্যান্ডে সাদা কার্ড।
+            </p>
+          </SectionBand>
+        ))}
+        <SectionCallout tone="primary" className="grid gap-3">
+          <h3 className="title-display text-2xl">Card · primary</h3>
+          <p>আলাদা করে চোখে পড়ার মতো এক-দুটি অংশের জন্য।</p>
+        </SectionCallout>
       </div>
 
       <div className="grid max-w-md gap-3">
