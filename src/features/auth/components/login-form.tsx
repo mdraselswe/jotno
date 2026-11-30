@@ -25,7 +25,7 @@ const DEMO_ROLES = [
 ] as const;
 
 const CARD =
-  "mx-auto grid w-full max-w-md gap-6 rounded-(--radius-3xl) bg-card p-5 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-8";
+  "mx-auto grid w-full max-w-md gap-6 rounded-(--radius-3xl) bg-card p-5 shadow-(--shadow-card) sm:p-8";
 
 export function LoginForm() {
   const t = useT();
@@ -108,7 +108,7 @@ export function LoginForm() {
     <p
       id="login-error"
       role="alert"
-      className="rounded-(--radius-lg) bg-destructive/8 px-3 py-2 text-center text-sm text-destructive"
+      className="rounded-(--radius-lg) bg-soft-red px-3 py-2 text-center text-sm text-ink-red"
     >
       {error}
     </p>
@@ -120,9 +120,7 @@ export function LoginForm() {
         <>
           <div className="grid justify-items-center gap-2 text-center">
             <Spot name="welcome" className="w-28 lg:hidden" />
-            <h1 className="font-heading text-2xl font-bold tracking-tight text-balance sm:text-3xl">
-              {t("auth.title")}
-            </h1>
+            <h1 className="title-display text-2xl sm:text-3xl">{t("auth.title")}</h1>
             <p className="text-sm text-pretty text-muted-foreground sm:text-base">{t("auth.sub")}</p>
           </div>
 
@@ -184,9 +182,9 @@ export function LoginForm() {
                     type="button"
                     disabled={pending}
                     onClick={() => demo(role)}
-                    className="grid min-h-22 content-start justify-items-center gap-1.5 rounded-(--radius-xl) bg-card px-1.5 py-3 text-center shadow-(--shadow-control) ring-1 ring-foreground/8 transition-[box-shadow,translate] duration-(--motion-fast) ease-(--ease-press) hover:-translate-y-0.5 hover:shadow-(--shadow-card-hover) focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none active:scale-(--press-scale) disabled:pointer-events-none disabled:opacity-50 motion-reduce:hover:translate-y-0"
+                    className="grid min-h-22 press content-start justify-items-center gap-1.5 rounded-(--radius-xl) bg-card px-1.5 py-3 text-center shadow-(--shadow-control) ring-1 ring-foreground/8 transition-[box-shadow,scale] duration-(--motion-fast) ease-(--ease-press) hover:shadow-(--shadow-card-hover) focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none active:scale-(--press-scale) disabled:pointer-events-none disabled:opacity-50"
                   >
-                    <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-primary">
+                    <span className="grid size-9 place-items-center rounded-full bg-tile-blue text-white">
                       <Icon aria-hidden="true" className="size-4.5" />
                     </span>
                     <span className="text-sm leading-tight font-semibold">{t(label)}</span>
@@ -203,10 +201,10 @@ export function LoginForm() {
       ) : (
         <form onSubmit={verify} className="grid gap-4" noValidate>
           <div className="grid justify-items-center gap-3 text-center">
-            <span className="grid size-14 place-items-center rounded-full bg-primary/10 text-primary">
+            <span className="grid size-14 place-items-center rounded-full bg-tile-blue text-white">
               <MailCheck aria-hidden="true" className="size-7" />
             </span>
-            <h1 className="font-heading text-2xl font-bold tracking-tight">{t("ownerui.login.codeTitle")}</h1>
+            <h1 className="title-display text-2xl">{t("ownerui.login.codeTitle")}</h1>
             <p className="text-sm break-words text-muted-foreground" aria-live="polite">
               {t("auth.codeSent", { email })}
             </p>

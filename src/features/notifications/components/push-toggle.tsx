@@ -35,7 +35,7 @@ export function PushToggle() {
     );
   const on = state === "on";
   return (
-    <div className="flex items-center gap-3 rounded-(--radius-xl) bg-muted/50 p-3 ring-1 ring-foreground/6">
+    <div className="flex items-center gap-3 rounded-(--radius-xl) bg-secondary p-3">
       <span
         className={cn(
           "grid size-10 shrink-0 place-items-center rounded-(--radius-lg)",

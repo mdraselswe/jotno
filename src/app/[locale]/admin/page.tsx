@@ -277,7 +277,7 @@ async function Overview() {
             ))}
           </StatGrid>
         ) : (
-          <p className="flex items-center gap-3 rounded-(--radius-2xl) bg-success/10 p-4 text-sm font-medium ring-1 ring-success/25 sm:p-5">
+          <p className="flex items-center gap-3 rounded-(--radius-2xl) bg-soft-green p-4 text-sm font-medium sm:p-5">
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-success text-success-foreground">
               <CircleCheck aria-hidden="true" className="size-5" />
             </span>
@@ -299,9 +299,9 @@ async function Overview() {
             <li key={title}>
               <Link
                 href={href}
-                className="group flex h-full items-center gap-3.5 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 transition-[box-shadow,translate] duration-(--motion-base) ease-(--ease-ui) hover:-translate-y-0.5 hover:shadow-(--shadow-card-hover) focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="group flex h-full press items-center gap-3.5 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) transition-[box-shadow,scale] duration-(--motion-base) ease-(--ease-ui) hover:shadow-(--shadow-card-hover) focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-primary/10 text-primary">
+                <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-tile-blue text-white">
                   <Icon aria-hidden="true" className="size-5" />
                 </span>
                 <span className="grid min-w-0 flex-1 gap-0.5">

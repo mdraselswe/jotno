@@ -78,7 +78,7 @@ async function EmergencyVets() {
         return (
           <li
             key={v.id}
-            className="grid gap-4 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-5"
+            className="grid gap-4 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) sm:p-5"
           >
             <Link
               href={localeHref(locale, vetPath(v.slug))}
@@ -100,12 +100,12 @@ async function EmergencyVets() {
                 {place ? <span className="truncate text-sm text-muted-foreground">{place}</span> : null}
                 <span className="flex flex-wrap gap-1.5 pt-0.5 text-xs font-semibold">
                   {v.availableNow ? (
-                    <span className="rounded-full bg-success/15 px-2 py-0.5 text-success dark:text-[color-mix(in_oklch,var(--success),white_35%)]">
+                    <span className="rounded-full bg-soft-green px-2 py-0.5 text-ink-green">
                       {t("vets.onlineNow")}
                     </span>
                   ) : null}
                   {v.emergency24x7 ? (
-                    <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-destructive">
+                    <span className="rounded-full bg-soft-red px-2 py-0.5 text-ink-red">
                       {t("vets.emergency")}
                     </span>
                   ) : null}
@@ -146,10 +146,7 @@ function EmergencyVetsSkeleton() {
   return (
     <ul className="grid gap-3 md:grid-cols-2">
       {Array.from({ length: 2 }, (_, i) => (
-        <li
-          key={i}
-          className="grid gap-4 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-5"
-        >
+        <li key={i} className="grid gap-4 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) sm:p-5">
           <div className="flex items-center gap-3">
             <Skeleton className="size-14 rounded-full" />
             <div className="grid flex-1 gap-1">
@@ -185,14 +182,14 @@ function BigAction({
     <Link
       href={href}
       className={cn(
-        "flex min-h-18 items-center gap-4 rounded-(--radius-2xl) p-4 shadow-(--shadow-card) transition-[translate,box-shadow] duration-(--motion-fast) ease-(--ease-ui) hover:-translate-y-0.5 hover:shadow-(--shadow-card-hover) focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none active:scale-(--press-scale)",
+        "flex min-h-18 items-center gap-4 rounded-(--radius-2xl) p-4 shadow-(--shadow-card) transition-[translate,box-shadow] duration-(--motion-fast) ease-(--ease-ui) hover:shadow-(--shadow-card-hover) focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none active:scale-(--press-scale)",
         tone === "brand" ? "bg-primary text-primary-foreground" : "bg-card ring-1 ring-foreground/8",
       )}
     >
       <span
         className={cn(
           "grid size-11 shrink-0 place-items-center rounded-(--radius-lg)",
-          tone === "brand" ? "bg-primary-foreground/15" : "bg-primary/10 text-primary",
+          tone === "brand" ? "bg-primary-foreground/15" : "bg-accent text-accent-foreground",
         )}
       >
         <Icon aria-hidden="true" className="size-5.5" />
@@ -222,9 +219,7 @@ export default async function EmergencyPage() {
             <Siren aria-hidden="true" className="size-4" />
             {t("pubui.emg.eyebrow")}
           </p>
-          <h1 className="font-heading text-4xl leading-[1.05] font-extrabold tracking-tight text-balance md:text-6xl">
-            {t("emg.title")}
-          </h1>
+          <h1 className="title-display text-4xl md:text-6xl">{t("emg.title")}</h1>
           <p className="text-lg text-pretty text-foreground/80">{c.intro}</p>
           <ShareButton
             className="justify-self-start bg-card"
@@ -287,9 +282,9 @@ export default async function EmergencyPage() {
                 <li key={card.id}>
                   <a
                     href={`#${card.id}`}
-                    className="flex h-full min-h-16 items-center gap-3 rounded-(--radius-xl) bg-card p-3 text-sm leading-snug font-semibold shadow-(--shadow-card) ring-1 ring-foreground/6 transition-colors duration-(--motion-fast) hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:p-4"
+                    className="flex h-full min-h-16 items-center gap-3 rounded-(--radius-xl) bg-card p-3 text-sm leading-snug font-semibold shadow-(--shadow-card) transition-colors duration-(--motion-fast) hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:p-4"
                   >
-                    <span className="grid size-9 shrink-0 place-items-center rounded-(--radius-lg) bg-destructive/10 text-destructive">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-(--radius-lg) bg-soft-red text-ink-red">
                       <Icon aria-hidden="true" className="size-4.5" />
                     </span>
                     {card.title}
@@ -326,10 +321,10 @@ export default async function EmergencyPage() {
                 <li
                   key={card.id}
                   id={card.id}
-                  className="grid scroll-mt-24 content-start gap-4 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-6"
+                  className="grid scroll-mt-24 content-start gap-4 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) sm:p-6"
                 >
                   <h3 className="flex items-center gap-3 font-heading text-xl leading-snug font-bold">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-destructive/10 text-destructive">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-soft-red text-ink-red">
                       <Icon aria-hidden="true" className="size-5" />
                     </span>
                     {card.title}
@@ -364,10 +359,10 @@ export default async function EmergencyPage() {
 
         <section
           aria-labelledby="emg-tell"
-          className="grid gap-4 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-6"
+          className="grid gap-4 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) sm:p-6"
         >
           <h2 id="emg-tell" className="flex items-center gap-3 font-heading text-xl font-bold">
-            <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-primary/10 text-primary">
+            <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-tile-blue text-white">
               <ClipboardList aria-hidden="true" className="size-5" />
             </span>
             {c.tellTitle}

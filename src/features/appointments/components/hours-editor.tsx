@@ -291,7 +291,7 @@ export function HoursEditor({ initial }: { initial: HoursRow[] }) {
         })}
       </ul>
 
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 md:bottom-4">
+      <div className="sticky bottom-(--tabbar-space) z-10 md:bottom-4">
         <div className="flex flex-wrap items-center gap-3 rounded-(--radius-2xl) bg-card/95 p-3 shadow-(--shadow-card-hover) ring-1 ring-foreground/8 backdrop-blur supports-[backdrop-filter]:bg-card/85 sm:px-4">
           <div className="grid min-w-0 flex-1 basis-48 gap-0.5 text-sm" aria-live="polite">
             <p className="font-medium">

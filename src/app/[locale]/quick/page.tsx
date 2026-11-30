@@ -34,7 +34,7 @@ export async function generateMetadata() {
   );
 }
 
-const CARD = "rounded-(--radius-2xl) bg-card shadow-(--shadow-card) ring-1 ring-foreground/6";
+const CARD = "rounded-(--radius-2xl) bg-card shadow-(--shadow-card)";
 
 const STATUS: Record<string, { label: MessageKey; tone: "info" | "success" | "warning" | "neutral" }> = {
   open: { label: "quick.status.open", tone: "info" },
@@ -84,7 +84,7 @@ async function Ask() {
       >
         <CircleDot
           aria-hidden="true"
-          className={cn("size-5 shrink-0", onDuty > 0 ? "text-success" : "text-warning-foreground")}
+          className={cn("size-5 shrink-0", onDuty > 0 ? "text-ink-green" : "text-warning-foreground")}
         />
         <p className="text-sm font-medium text-pretty">
           {onDuty > 0
@@ -111,7 +111,7 @@ async function Ask() {
         <>
           {credit ? (
             <p className="flex items-start gap-2 rounded-(--radius-xl) bg-success/10 px-4 py-3 text-sm text-pretty">
-              <RotateCcw aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success" />
+              <RotateCcw aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ink-green" />
               {t("quick.creditNote")}
             </p>
           ) : null}
@@ -195,9 +195,7 @@ export default async function QuickPage() {
             <Siren aria-hidden="true" className="size-4" />
             {t("quick.eyebrow")}
           </p>
-          <h1 className="font-heading text-3xl leading-tight font-extrabold tracking-tight text-balance">
-            {t("quick.title", { fee })}
-          </h1>
+          <h1 className="title-display text-3xl">{t("quick.title", { fee })}</h1>
           <p className="text-pretty text-foreground/80">{t("quick.sub")}</p>
           <ShareButton
             className="justify-self-start bg-card"
@@ -213,7 +211,7 @@ export default async function QuickPage() {
           <ol className="grid gap-3 text-sm">
             {steps.map((s) => (
               <li key={s.text} className="flex items-start gap-3">
-                <span className="grid size-8 shrink-0 place-items-center rounded-(--radius-md) bg-primary/10 text-primary">
+                <span className="grid size-8 shrink-0 place-items-center rounded-(--radius-md) bg-tile-blue text-white">
                   <s.icon aria-hidden="true" className="size-4" />
                 </span>
                 <span className="pt-1 text-pretty">{s.text}</span>

@@ -240,7 +240,7 @@ export function ReviewActions({
       {overrides.length ? (
         <div
           id={`${id}-override`}
-          className="grid gap-1.5 rounded-(--radius-lg) bg-warning/15 px-3 py-2.5 text-sm ring-1 ring-warning/40"
+          className="grid gap-1.5 rounded-(--radius-lg) bg-soft-amber px-3 py-2.5 text-sm"
         >
           <p className="flex items-center gap-2 font-semibold">
             <TriangleAlert

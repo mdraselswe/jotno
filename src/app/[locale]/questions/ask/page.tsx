@@ -60,7 +60,7 @@ export default async function AskPage() {
   const locale = await getLocale();
   return (
     <>
-      <section data-no-reveal className="surface-soft dots">
+      <section data-no-reveal>
         <div className="container-page grid max-w-2xl gap-4 pt-6 pb-10 md:pt-8 md:pb-12">
           <nav>
             <Link
@@ -71,9 +71,7 @@ export default async function AskPage() {
               {t("qa.title")}
             </Link>
           </nav>
-          <h1 className="font-heading text-4xl leading-[1.05] font-extrabold tracking-tight text-balance md:text-5xl">
-            {t("qa.ask")}
-          </h1>
+          <h1 className="title-display text-4xl md:text-5xl">{t("qa.ask")}</h1>
           <p className="text-lg text-pretty text-muted-foreground">{t("qa.sub")}</p>
         </div>
       </section>

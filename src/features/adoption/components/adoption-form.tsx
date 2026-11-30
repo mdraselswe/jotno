@@ -40,7 +40,7 @@ export interface AdoptionFormValues {
 function Part({ n, title, sub, children }: { n: number; title: string; sub?: string; children: ReactNode }) {
   const fmt = useFormatter();
   return (
-    <section className="grid gap-4 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-6">
+    <section className="grid gap-4 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) sm:p-6">
       <div className="flex gap-3.5">
         <span
           aria-hidden="true"
@@ -183,7 +183,7 @@ export function AdoptionForm({
   return (
     <form onSubmit={submit} className="grid gap-4" aria-busy={pending} noValidate>
       {fromPetName ? (
-        <p className="rounded-(--radius-xl) bg-info/10 px-4 py-3 text-sm text-pretty ring-1 ring-info/25">
+        <p className="rounded-(--radius-xl) bg-soft-blue px-4 py-3 text-sm text-pretty">
           {t("adopt.form.fromPet", { name: fromPetName })}
         </p>
       ) : null}
@@ -331,7 +331,7 @@ export function AdoptionForm({
               <span
                 className={cn(
                   "inline-flex items-center gap-1",
-                  descLength >= LIMITS.descriptionMin ? "text-success" : "text-muted-foreground",
+                  descLength >= LIMITS.descriptionMin ? "text-ink-green" : "text-muted-foreground",
                 )}
               >
                 {descLength >= LIMITS.descriptionMin ? (
@@ -389,15 +389,12 @@ export function AdoptionForm({
       </Part>
 
       {error ? (
-        <p
-          role="alert"
-          className="rounded-(--radius-lg) bg-destructive/10 px-4 py-3 text-sm text-destructive"
-        >
+        <p role="alert" className="rounded-(--radius-lg) bg-soft-red px-4 py-3 text-sm text-ink-red">
           {error}
         </p>
       ) : null}
       {/* Phones: the submit button stays in reach above the tab bar */}
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 -mx-4 border-t bg-background/92 px-4 py-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+      <div className="sticky bottom-(--tabbar-space) z-20 -mx-4 border-t bg-background/92 px-4 py-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
         <Button
           type="submit"
           variant="brand"

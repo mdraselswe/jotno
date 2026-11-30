@@ -124,7 +124,7 @@ export function UserMenu() {
             {user.name && user.email ? (
               <p className="truncate text-xs leading-tight text-muted-foreground">{user.email}</p>
             ) : null}
-            <span className="mt-1 justify-self-start rounded-full bg-primary/12 px-2 py-0.5 text-[0.6875rem] font-semibold text-primary">
+            <span className="mt-1 justify-self-start rounded-full bg-accent px-2 py-0.5 text-[0.6875rem] font-semibold text-accent-foreground">
               {t(ROLE_LABEL[user.role])}
             </span>
           </div>

@@ -185,7 +185,7 @@ async function Reports({
             rowKey={(p) => p.name}
             caption={t("shopAdmin.topProducts")}
             empty={
-              <p className="rounded-(--radius-2xl) bg-card p-5 text-sm text-muted-foreground shadow-(--shadow-card) ring-1 ring-foreground/6">
+              <p className="rounded-(--radius-2xl) bg-card p-5 text-sm text-muted-foreground shadow-(--shadow-card)">
                 {t("shopui.admin.noSales")}
               </p>
             }

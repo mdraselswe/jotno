@@ -42,7 +42,7 @@ export default function OnboardingPage({ searchParams }: PageProps<"/[locale]/on
         fallback={
           <div
             role="status"
-            className="mx-auto grid w-full max-w-lg gap-6 rounded-(--radius-3xl) bg-card p-5 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-8"
+            className="mx-auto grid w-full max-w-lg gap-6 rounded-(--radius-3xl) bg-card p-5 shadow-(--shadow-card) sm:p-8"
           >
             <div className="grid justify-items-center gap-2">
               <Skeleton className="size-24 rounded-full" />

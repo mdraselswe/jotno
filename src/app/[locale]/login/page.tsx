@@ -39,9 +39,7 @@ export default async function LoginPage() {
           aria-hidden="true"
           className="pointer-events-none absolute -end-24 -top-24 size-72 rounded-full bg-highlight/30 blur-3xl"
         />
-        <h2 className="relative max-w-md font-heading text-4xl leading-tight font-bold tracking-tight text-balance">
-          {t("ownerui.login.brandTitle")}
-        </h2>
+        <h2 className="relative max-w-md title-display text-4xl">{t("ownerui.login.brandTitle")}</h2>
         <ul className="relative grid gap-3">
           {BENEFITS.map(([Icon, key]) => (
             <li key={key} className="flex items-center gap-3 text-base font-medium">
@@ -64,9 +62,9 @@ export default async function LoginPage() {
           {BENEFITS.map(([, key]) => (
             <li
               key={key}
-              className="flex items-start gap-2 rounded-(--radius-xl) bg-card/70 p-3 text-xs font-medium ring-1 ring-foreground/6"
+              className="flex items-start gap-2 rounded-(--radius-xl) bg-card/70 p-3 text-xs font-medium"
             >
-              <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-success" />
+              <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-ink-green" />
               {t(key)}
             </li>
           ))}

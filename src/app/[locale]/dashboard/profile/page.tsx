@@ -132,10 +132,7 @@ function ProfileSkeleton() {
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="grid gap-5">
           {["h-24", "h-12", "h-20", "h-10"].map((h, i) => (
-            <div
-              key={i}
-              className="overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card) ring-1 ring-foreground/6"
-            >
+            <div key={i} className="overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card)">
               <div className="flex items-center gap-2.5 border-b px-5 py-3.5">
                 <Skeleton className="size-4.5 rounded-full" />
                 <Skeleton className="h-4 w-40" />

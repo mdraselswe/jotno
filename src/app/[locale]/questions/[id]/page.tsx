@@ -50,7 +50,7 @@ function VetAvatar({ photoUrl }: { photoUrl: string | null }) {
   ) : (
     <span
       aria-hidden="true"
-      className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"
+      className="grid size-11 shrink-0 place-items-center rounded-full bg-tile-blue text-white"
     >
       <Stethoscope className="size-5" />
     </span>
@@ -106,7 +106,7 @@ async function Question({ params }: { params: Promise<{ id: string }> }) {
           { name: q.title, route: questionPath(q.id) },
         ])}
       />
-      <header data-no-reveal className="surface-soft dots">
+      <header data-no-reveal>
         <div className="container-page grid gap-4 pt-6 pb-10 md:pt-8 md:pb-12">
           <nav>
             <Link
@@ -125,9 +125,7 @@ async function Question({ params }: { params: Promise<{ id: string }> }) {
             )}
             {q.speciesId ? <StatusBadge>{speciesName(q.speciesId, locale)}</StatusBadge> : null}
           </div>
-          <h1 className="max-w-3xl font-heading text-3xl leading-tight font-bold tracking-tight text-balance md:text-4xl">
-            {q.title}
-          </h1>
+          <h1 className="max-w-3xl title-display text-3xl md:text-4xl">{q.title}</h1>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-muted-foreground">
               <time dateTime={q.createdAt.toISOString()}>
@@ -144,7 +142,7 @@ async function Question({ params }: { params: Promise<{ id: string }> }) {
           {/* The question */}
           <section
             aria-label={q.title}
-            className="grid gap-4 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-6"
+            className="grid gap-4 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) sm:p-6"
           >
             <p className="leading-relaxed text-pretty whitespace-pre-wrap">{q.body}</p>
             {q.photoUrl ? (
@@ -259,7 +257,7 @@ async function Question({ params }: { params: Promise<{ id: string }> }) {
         </div>
 
         <aside className="grid gap-4 lg:sticky lg:top-24">
-          <section className="grid gap-3 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) ring-1 ring-foreground/6">
+          <section className="grid gap-3 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card)">
             <h2 className="font-heading text-base font-semibold">{t("account.quickAsk")}</h2>
             <p className="text-sm text-pretty text-muted-foreground">{t("pubui.qa.how1")}</p>
             <ButtonLink href={localeHref(locale, ROUTES.ask)} variant="outline" className="w-full">
@@ -267,7 +265,7 @@ async function Question({ params }: { params: Promise<{ id: string }> }) {
               {t("qa.ask")}
             </ButtonLink>
           </section>
-          <section className="grid gap-2 rounded-(--radius-2xl) bg-destructive/8 p-5 ring-1 ring-destructive/20">
+          <section className="grid gap-2 rounded-(--radius-2xl) bg-soft-red p-5">
             <h2 className="flex items-center gap-2 font-heading text-base font-semibold">
               <Siren aria-hidden="true" className="size-4.5 text-destructive" />
               {t("pubui.qa.urgentTitle")}

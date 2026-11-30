@@ -43,10 +43,10 @@ async function Categories() {
             return (
               <li
                 key={row.slug}
-                className="grid gap-3 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-5"
+                className="grid gap-3 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) sm:p-5"
               >
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="grid size-9 place-items-center rounded-(--radius-lg) bg-primary/10 text-primary">
+                  <span className="grid size-9 place-items-center rounded-(--radius-lg) bg-tile-blue text-white">
                     <Icon aria-hidden="true" className="size-4.5" />
                   </span>
                   <span className="font-heading font-bold">{locale === "bn" ? row.bn : row.en}</span>

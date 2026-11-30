@@ -51,13 +51,13 @@ export function MockCheckout() {
     ) : null;
 
   return (
-    <div className="mx-auto grid w-full max-w-sm gap-5 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-6">
+    <div className="mx-auto grid w-full max-w-sm gap-5 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) sm:p-6">
       <div className="flex items-center gap-2 rounded-(--radius-lg) bg-highlight/20 px-3 py-2 text-sm text-highlight-foreground">
         <FlaskConical aria-hidden="true" className="size-4 shrink-0" />
         {t("pay.mockNote")}
       </div>
       <div className="grid justify-items-center gap-2 text-center">
-        <span className="grid size-14 place-items-center rounded-full bg-primary/10 text-primary">
+        <span className="grid size-14 place-items-center rounded-full bg-tile-blue text-white">
           <CreditCard aria-hidden="true" className="size-7" />
         </span>
         {product ? <p className="text-sm text-muted-foreground">{product}</p> : null}

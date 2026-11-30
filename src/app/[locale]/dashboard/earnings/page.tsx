@@ -161,7 +161,7 @@ async function Earnings() {
       {payoutAccount ? null : (
         <a
           href="#payout-account"
-          className="flex items-start gap-2.5 rounded-(--radius-xl) bg-warning/12 px-4 py-3 text-sm font-medium text-pretty ring-1 ring-warning/30 hover:bg-warning/18 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="flex items-start gap-2.5 rounded-(--radius-xl) bg-soft-amber px-4 py-3 text-sm font-medium text-pretty hover:bg-warning/18 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           <CircleAlert
             aria-hidden="true"
@@ -236,7 +236,7 @@ async function Earnings() {
               rowKey={(p) => p.id}
               caption={t("earn.payouts")}
               empty={
-                <p className="rounded-(--radius-xl) bg-card/60 px-4 py-6 text-center text-sm text-muted-foreground ring-1 ring-foreground/6">
+                <p className="rounded-(--radius-xl) bg-card/60 px-4 py-6 text-center text-sm text-muted-foreground">
                   {t("vetui.earn.payoutsEmpty")}
                 </p>
               }
@@ -254,7 +254,7 @@ async function Earnings() {
             <ul className="grid gap-3 text-sm">
               {how.map((h) => (
                 <li key={h.text} className="flex gap-3">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-(--radius-md) bg-primary/10 text-primary">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-(--radius-md) bg-tile-blue text-white">
                     <h.icon aria-hidden="true" className="size-4" />
                   </span>
                   <span className="text-pretty text-muted-foreground">{h.text}</span>
@@ -283,7 +283,7 @@ function EarningsSkeleton() {
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="grid gap-3">
           <Skeleton className="h-6 w-40" />
-          <div className="grid gap-px overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card) ring-1 ring-foreground/6">
+          <div className="grid gap-px overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card)">
             {Array.from({ length: 5 }, (_, i) => (
               <div key={i} className="flex items-center gap-4 px-4 py-3.5">
                 <Skeleton className="h-4 flex-1" />

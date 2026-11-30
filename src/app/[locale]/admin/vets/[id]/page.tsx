@@ -160,7 +160,7 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
       />
 
       {p.rejectionReason && (p.status === "rejected" || p.status === "suspended") ? (
-        <p className="flex gap-2.5 rounded-(--radius-xl) bg-destructive/8 px-4 py-3 text-sm text-pretty ring-1 ring-destructive/20">
+        <p className="flex gap-2.5 rounded-(--radius-xl) bg-soft-red px-4 py-3 text-sm text-pretty">
           <MessageSquareWarning aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-destructive" />
           <span>
             <span className="font-semibold">{t("adminui.vet.lastReason")}</span> {p.rejectionReason}
@@ -169,10 +169,7 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
       ) : null}
 
       {r.twins.length > 0 ? (
-        <div
-          role="alert"
-          className="grid gap-2 rounded-(--radius-xl) bg-warning/15 px-4 py-3 text-sm ring-1 ring-warning/30"
-        >
+        <div role="alert" className="grid gap-2 rounded-(--radius-xl) bg-soft-amber px-4 py-3 text-sm">
           <p className="flex gap-2.5 font-semibold text-pretty">
             <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
             {t("adminui.vet.dupTitle", { no: p.registrationNo ?? "" })}
@@ -204,7 +201,7 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
                 <img
                   src={r.photoUrl}
                   alt={t("adminui.vet.photoOf", { name: p.displayName })}
-                  className="aspect-square size-28 rounded-(--radius-xl) object-cover ring-1 ring-foreground/6"
+                  className="aspect-square size-28 rounded-(--radius-xl) object-cover"
                 />
               ) : (
                 <span className="grid aspect-square size-28 place-items-center rounded-(--radius-xl) bg-muted text-xs text-muted-foreground">
@@ -430,7 +427,7 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
                   <li key={m.id}>
                     <Link
                       href={localeHref(locale, adminConsultPath(m.id))}
-                      className="grid gap-0.5 rounded-(--radius-lg) bg-muted/50 px-3 py-2 text-sm transition-colors duration-(--motion-fast) hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                      className="grid gap-0.5 rounded-(--radius-lg) bg-secondary px-3 py-2 text-sm transition-colors duration-(--motion-fast) hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                     >
                       <span className="font-medium">
                         {m.openedAt

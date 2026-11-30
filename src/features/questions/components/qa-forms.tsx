@@ -56,7 +56,7 @@ function Step({
   );
   const cls = "font-heading text-lg leading-snug font-semibold";
   return (
-    <section className="grid gap-4 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-6">
+    <section className="grid gap-4 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) sm:p-6">
       <div className="flex gap-3.5">
         <span
           aria-hidden="true"
@@ -88,7 +88,7 @@ function Counter({ id, value, min, max }: { id: string; value: string; min: numb
   const ok = n >= min;
   return (
     <p id={id} className="flex items-center justify-between gap-3 text-xs">
-      <span className={cn("inline-flex items-center gap-1", ok ? "text-success" : "text-muted-foreground")}>
+      <span className={cn("inline-flex items-center gap-1", ok ? "text-ink-green" : "text-muted-foreground")}>
         {ok ? <Check aria-hidden="true" className="size-3.5" /> : null}
         {t("pubui.ask.min", { n: fmt.number(min) })}
       </span>
@@ -216,15 +216,12 @@ export function AskForm() {
         </p>
       </div>
       {error ? (
-        <p
-          role="alert"
-          className="rounded-(--radius-lg) bg-destructive/10 px-4 py-3 text-sm text-destructive"
-        >
+        <p role="alert" className="rounded-(--radius-lg) bg-soft-red px-4 py-3 text-sm text-ink-red">
           {error}
         </p>
       ) : null}
       {/* Phones: the submit button stays in reach above the tab bar */}
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 -mx-4 border-t bg-background/92 px-4 py-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+      <div className="sticky bottom-(--tabbar-space) z-20 -mx-4 border-t bg-background/92 px-4 py-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
         <Button
           type="submit"
           variant="brand"
@@ -251,7 +248,7 @@ export function AnswerForm({ questionId }: { questionId: string }) {
   const [body, setBody] = useState("");
   const [done, setDone] = useState(false);
   const [pending, start] = useTransition();
-  if (done) return <p className="text-sm text-success">{t("qa.thanksAnswer")}</p>;
+  if (done) return <p className="text-sm text-ink-green">{t("qa.thanksAnswer")}</p>;
   return (
     <form
       className="grid gap-3"

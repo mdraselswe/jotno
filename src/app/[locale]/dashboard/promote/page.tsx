@@ -43,7 +43,7 @@ async function Promote() {
         }
       />
       {!verified ? (
-        <p className="flex items-start gap-3 rounded-(--radius-2xl) bg-warning/15 p-4 text-sm text-pretty ring-1 ring-warning/40 sm:px-5">
+        <p className="flex items-start gap-3 rounded-(--radius-2xl) bg-soft-amber p-4 text-sm text-pretty sm:px-5">
           <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
           {t("promote.notVerified")}
         </p>
@@ -66,7 +66,7 @@ async function Promote() {
         }}
         extra={
           atLeast(summary.level, "gold") ? (
-            <div className="grid gap-2 rounded-(--radius-xl) bg-primary/6 p-3 ring-1 ring-primary/15">
+            <div className="grid gap-2 rounded-(--radius-xl) bg-soft-blue p-3">
               <p className="text-sm text-pretty">{t("grow.goldHint", { n: r.goldFeaturedDays })}</p>
               <div>
                 <GoldFeaturedButton days={r.goldFeaturedDays} />

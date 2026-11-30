@@ -123,7 +123,7 @@ async function Product({ params }: { params: Promise<{ id: string }> }) {
                     <span
                       className={cn(
                         "w-12 font-mono font-semibold tabular-nums",
-                        m.delta > 0 ? "text-success" : "text-destructive",
+                        m.delta > 0 ? "text-ink-green" : "text-destructive",
                       )}
                     >
                       {m.delta > 0 ? `+${m.delta}` : m.delta}

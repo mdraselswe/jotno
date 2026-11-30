@@ -60,7 +60,7 @@ function CopyButton({ value, done, label }: { value: string; done: string; label
       }}
       className="shrink-0"
     >
-      {copied ? <Check aria-hidden="true" className="text-success" /> : <Copy aria-hidden="true" />}
+      {copied ? <Check aria-hidden="true" className="text-ink-green" /> : <Copy aria-hidden="true" />}
       {copied ? t("payui.copied") : t("pay.copy")}
     </Button>
   );
@@ -103,7 +103,7 @@ function FieldError({ id, msg }: { id: string; msg: string | null }) {
   ) : null;
 }
 
-const card = "rounded-(--radius-2xl) bg-card shadow-(--shadow-card) ring-1 ring-foreground/6";
+const card = "rounded-(--radius-2xl) bg-card shadow-(--shadow-card)";
 
 /**
  * Paying by bKash/Nagad send money: pick the wallet, send amount + charge to
@@ -208,7 +208,7 @@ export function ManualPay({
     });
 
   const errorBox = error ? (
-    <p role="alert" className="rounded-(--radius-md) bg-destructive/8 px-3 py-2 text-sm text-destructive">
+    <p role="alert" className="rounded-(--radius-md) bg-soft-red px-3 py-2 text-sm text-ink-red">
       {error}
     </p>
   ) : null;
@@ -222,17 +222,15 @@ export function ManualPay({
       <aside aria-label={t("payui.summary")} className="grid gap-4 lg:sticky lg:top-24">
         <section className={cn(card, "grid gap-4 p-4 sm:p-6")}>
           <div className="flex items-start gap-3">
-            <span className="grid size-11 shrink-0 place-items-center rounded-(--radius-lg) bg-primary/10 text-primary">
+            <span className="grid size-11 shrink-0 place-items-center rounded-(--radius-lg) bg-tile-blue text-white">
               <Receipt aria-hidden="true" className="size-5" />
             </span>
             <div className="grid min-w-0 flex-1 gap-0.5">
               <p className="text-xs font-medium text-muted-foreground">{t("pay.for")}</p>
-              <h1 className="font-heading text-lg leading-tight font-bold text-balance lg:text-xl">
-                {title}
-              </h1>
+              <h1 className="title-display text-lg lg:text-xl">{title}</h1>
               {detail ? <p className="text-sm text-muted-foreground">{detail}</p> : null}
             </div>
-            <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-success/12 px-2 text-xs font-semibold text-success dark:text-[color-mix(in_oklch,var(--success),white_35%)]">
+            <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-soft-green px-2 text-xs font-semibold text-ink-green">
               <Lock aria-hidden="true" className="size-3" />
               <span className="max-[380px]:sr-only">{t("payui.secure")}</span>
             </span>
@@ -254,7 +252,7 @@ export function ManualPay({
             </div>
           </dl>
           {deadline ? (
-            <p className="flex items-center gap-2 rounded-(--radius-lg) bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+            <p className="flex items-center gap-2 rounded-(--radius-lg) bg-secondary px-3 py-2 text-xs text-muted-foreground">
               <Clock aria-hidden="true" className="size-4 shrink-0 text-primary" />
               {deadline}
             </p>
@@ -272,7 +270,7 @@ export function ManualPay({
         {note ? (
           <p
             role="alert"
-            className="flex gap-2.5 rounded-(--radius-xl) bg-destructive/8 px-4 py-3 text-sm text-destructive ring-1 ring-destructive/20"
+            className="flex gap-2.5 rounded-(--radius-xl) bg-soft-red px-4 py-3 text-sm text-ink-red ring-1 ring-destructive/20"
           >
             <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
             {t("pay.rejected", { reason: note })}
@@ -364,7 +362,7 @@ export function ManualPay({
                         })}
                       />
                       <Step n={2} title={t("payui.stepNumber")}>
-                        <div className="flex flex-wrap items-center gap-2 rounded-(--radius-xl) bg-muted/50 p-3">
+                        <div className="flex flex-wrap items-center gap-2 rounded-(--radius-xl) bg-secondary p-3">
                           <span className="grid min-w-0 flex-1">
                             <span className="font-mono text-xl font-bold tracking-wider tabular-nums select-all">
                               {wallet.number}
@@ -387,7 +385,7 @@ export function ManualPay({
                         ) : null}
                       </Step>
                       <Step n={3} title={t("payui.stepAmount")}>
-                        <div className="flex flex-wrap items-center gap-2 rounded-(--radius-xl) bg-muted/50 p-3">
+                        <div className="flex flex-wrap items-center gap-2 rounded-(--radius-xl) bg-secondary p-3">
                           <span className="grid min-w-0 flex-1">
                             <span className="font-heading text-xl font-bold tabular-nums">
                               {money(total)}
@@ -486,11 +484,11 @@ export function ManualPay({
                   </div>
                   <ul className="grid gap-2 text-sm">
                     <li className="flex gap-2">
-                      <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success" />
+                      <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ink-green" />
                       {t("payui.codPoint1")}
                     </li>
                     <li className="flex gap-2">
-                      <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success" />
+                      <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ink-green" />
                       {t("payui.codPoint2", { amount: money(amount) })}
                     </li>
                   </ul>
@@ -501,7 +499,7 @@ export function ManualPay({
           </AnimatePresence>
 
           {/* The main button: sticky above the tab bar on phones, in the panel from sm. */}
-          <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 grid gap-3 rounded-b-(--radius-2xl) border-t bg-card/95 p-4 backdrop-blur sm:static sm:bg-transparent sm:p-6 sm:backdrop-blur-none">
+          <div className="sticky bottom-(--tabbar-space) z-20 grid gap-3 rounded-b-(--radius-2xl) border-t bg-card/95 p-4 backdrop-blur sm:static sm:bg-transparent sm:p-6 sm:backdrop-blur-none">
             {wallet ? (
               <Button
                 type="submit"
@@ -531,7 +529,7 @@ export function ManualPay({
           </div>
         </div>
 
-        <p className="flex gap-2.5 rounded-(--radius-xl) bg-primary/6 px-4 py-3 text-xs text-pretty text-foreground/80 ring-1 ring-primary/15 lg:hidden">
+        <p className="flex gap-2.5 rounded-(--radius-xl) bg-soft-blue px-4 py-3 text-xs text-pretty text-foreground/80 lg:hidden">
           <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-primary" />
           {t("pay.safe")}
         </p>

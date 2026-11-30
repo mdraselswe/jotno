@@ -48,7 +48,7 @@ export function VetVisitCard({
   return (
     <article
       className={cn(
-        "flex flex-wrap items-start gap-3 rounded-(--radius-xl) bg-card p-3.5 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:flex-nowrap sm:items-center sm:p-4",
+        "flex flex-wrap items-start gap-3 rounded-(--radius-xl) bg-card p-3.5 shadow-(--shadow-card) sm:flex-nowrap sm:items-center sm:p-4",
         muted && "bg-card/70",
       )}
     >
@@ -56,7 +56,7 @@ export function VetVisitCard({
         dateTime={visit.startsAt.toISOString()}
         className={cn(
           "grid w-18 shrink-0 justify-items-center gap-0.5 rounded-(--radius-lg) px-2 py-2 text-center tabular-nums",
-          muted ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary",
+          muted ? "bg-muted text-muted-foreground" : "bg-accent text-accent-foreground",
         )}
       >
         {compact ? null : (
@@ -105,7 +105,7 @@ export function VetVisitCard({
 /** Loading twin of VetVisitCard. */
 export function VetVisitCardSkeleton() {
   return (
-    <div className="flex items-center gap-3 rounded-(--radius-xl) bg-card p-3.5 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-4">
+    <div className="flex items-center gap-3 rounded-(--radius-xl) bg-card p-3.5 shadow-(--shadow-card) sm:p-4">
       <Skeleton className="h-14 w-18 shrink-0 rounded-(--radius-lg)" />
       <div className="grid flex-1 gap-2">
         <Skeleton className="h-4 w-40 max-w-full" />

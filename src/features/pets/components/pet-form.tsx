@@ -275,7 +275,7 @@ export function PetForm({
       </SectionCard>
 
       {/* Save bar: floats above the tab bar on phones, sticks to the bottom on desktop. */}
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 grid gap-2 rounded-(--radius-2xl) bg-card/95 p-3 shadow-(--shadow-card-hover) ring-1 ring-foreground/8 backdrop-blur md:bottom-4">
+      <div className="sticky bottom-(--tabbar-space) z-10 grid gap-2 rounded-(--radius-2xl) bg-card/95 p-3 shadow-(--shadow-card-hover) ring-1 ring-foreground/8 backdrop-blur md:bottom-4">
         {error ? (
           <p role="alert" className="px-1 text-sm text-destructive">
             {error}

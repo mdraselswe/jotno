@@ -49,7 +49,7 @@ export function AdoptionCard({
   return (
     <Link
       href={localeHref(locale, adoptPath(item.id))}
-      className="group grid overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card) ring-1 ring-foreground/6 transition-shadow duration-(--motion-base) ease-(--ease-ui) hover:shadow-(--shadow-card-hover) focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      className="group grid overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card) transition-shadow duration-(--motion-base) ease-(--ease-ui) hover:shadow-(--shadow-card-hover) focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-muted">
         {item.photoUrl ? (
@@ -99,7 +99,7 @@ export function AdoptionGridSkeleton({ count = 6 }: { count?: number }) {
   return (
     <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {Array.from({ length: count }, (_, i) => (
-        <li key={i} className="overflow-hidden rounded-(--radius-2xl) bg-card ring-1 ring-foreground/6">
+        <li key={i} className="overflow-hidden rounded-(--radius-2xl) bg-card">
           <Skeleton className="aspect-[4/3] rounded-none" />
           <div className="grid gap-2 p-4">
             <Skeleton className="h-[1lh] w-1/2 font-heading text-lg leading-tight" />

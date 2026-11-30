@@ -153,7 +153,7 @@ async function Payments() {
                         {p.submittedAt ? fmt.dateTime(p.submittedAt) : ""}
                       </span>
                     </div>
-                    <dl className="grid grid-cols-2 gap-3 rounded-(--radius-xl) bg-muted/50 p-3 text-sm sm:grid-cols-4">
+                    <dl className="grid grid-cols-2 gap-3 rounded-(--radius-xl) bg-secondary p-3 text-sm sm:grid-cols-4">
                       <div className="grid min-w-0 gap-0.5">
                         <dt className="text-xs text-muted-foreground">{t("payAdmin.trx")}</dt>
                         <dd className="truncate font-mono text-base font-bold tracking-wider select-all">
@@ -210,7 +210,7 @@ async function Payments() {
                     </span>
                   </div>
                   {p.note ? (
-                    <p className="rounded-(--radius-md) bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
+                    <p className="rounded-(--radius-md) bg-secondary px-3 py-2 text-sm text-muted-foreground">
                       {t("payAdmin.reason")}: {reasonText(p.note)}
                     </p>
                   ) : null}

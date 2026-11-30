@@ -25,6 +25,7 @@ import {
   StatusBadge,
   type BadgeTone,
 } from "@/components/layout/app-ui";
+import { Companion } from "@/components/brand/companion";
 import { SuspenseReveal } from "@/components/motion/suspense-reveal";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -73,7 +74,7 @@ const STATUS: Record<
     banner: "vetui.banner.draft",
     icon: FilePen,
     box: "bg-card ring-foreground/6",
-    tile: "bg-primary/10 text-primary",
+    tile: "bg-accent text-accent-foreground",
   },
   pending: {
     pill: "vetui.status.pending",
@@ -81,7 +82,7 @@ const STATUS: Record<
     banner: "vetui.banner.pending",
     icon: Clock,
     box: "bg-info/8 ring-info/25",
-    tile: "bg-info/15 text-info",
+    tile: "bg-soft-blue text-ink-blue",
   },
   verified: {
     pill: "vetui.status.verified",
@@ -97,7 +98,7 @@ const STATUS: Record<
     banner: "vetui.banner.rejected",
     icon: CircleAlert,
     box: "bg-destructive/6 ring-destructive/25",
-    tile: "bg-destructive/12 text-destructive",
+    tile: "bg-soft-red text-ink-red",
   },
   suspended: {
     pill: "vetui.status.suspended",
@@ -105,7 +106,7 @@ const STATUS: Record<
     banner: "vetui.banner.suspended",
     icon: CircleAlert,
     box: "bg-destructive/6 ring-destructive/25",
-    tile: "bg-destructive/12 text-destructive",
+    tile: "bg-soft-red text-ink-red",
   },
 };
 
@@ -174,16 +175,10 @@ async function Overview() {
   return (
     <div className="grid gap-6">
       {/* Greeting */}
-      <header className="relative isolate overflow-hidden rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-6">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -end-20 -top-24 -z-10 size-64 rounded-full bg-primary/10 blur-3xl"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -start-10 -bottom-28 -z-10 size-48 rounded-full bg-highlight/25 blur-3xl"
-        />
-        <div className="flex flex-wrap items-center gap-4">
+      <header className="relative isolate overflow-hidden rounded-(--radius-3xl) bg-card p-4 shadow-(--shadow-card) companion-glow sm:p-6">
+        {/* The companion keeps the vet company too (A+C, decorative). */}
+        <Companion size="4.5rem" live className="absolute end-5 top-4 max-md:hidden" />
+        <div className="flex flex-wrap items-center gap-4 md:pe-24">
           <VetPhoto
             vet={{ id: provider.id, photoUrl: provider.photoUrl, displayName: provider.displayName }}
             className="size-16 ring-4 ring-background sm:size-20"
@@ -192,9 +187,7 @@ async function Overview() {
             <p className="text-xs font-semibold text-primary">
               {fmt.date(now, { weekday: "long", day: "numeric", month: "long" })}
             </p>
-            <h1 className="font-heading text-2xl leading-tight font-bold tracking-tight text-balance md:text-3xl">
-              {greeting}
-            </h1>
+            <h1 className="title-display text-2xl md:text-3xl">{greeting}</h1>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
               <StatusBadge tone={status.tone}>{t(status.pill)}</StatusBadge>
               {verified ? (
@@ -255,7 +248,7 @@ async function Overview() {
               locale={locale}
               t={t}
               className={cn(
-                "rounded-(--radius-xl) bg-card p-3 ring-1 ring-foreground/6 sm:p-4",
+                "rounded-(--radius-xl) bg-card p-3 sm:p-4",
                 readyForReview(checklist) && "ring-success/30",
               )}
             />
@@ -351,7 +344,7 @@ async function Overview() {
                   >
                     <span
                       aria-hidden="true"
-                      className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 font-semibold text-primary"
+                      className="grid size-10 shrink-0 place-items-center rounded-full bg-accent font-semibold text-accent-foreground"
                     >
                       {(c.otherName ?? "?").trim().charAt(0).toUpperCase() || "?"}
                     </span>
@@ -475,9 +468,9 @@ function QuickAction({
   return (
     <Link
       href={href}
-      className="group flex h-full items-center gap-3 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 transition-[box-shadow,translate] duration-(--motion-base) ease-(--ease-ui) hover:-translate-y-0.5 hover:shadow-(--shadow-card-hover) focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      className="group flex h-full press items-center gap-3 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) transition-[box-shadow,scale] duration-(--motion-base) ease-(--ease-ui) hover:shadow-(--shadow-card-hover) focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-primary/10 text-primary">
+      <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-tile-blue text-white">
         <Icon aria-hidden="true" className="size-5" />
       </span>
       <span className="grid min-w-0 flex-1">
@@ -495,7 +488,7 @@ function QuickAction({
 function OverviewSkeleton() {
   return (
     <div role="status" className="grid gap-6">
-      <div className="flex items-center gap-4 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-6">
+      <div className="flex items-center gap-4 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) sm:p-6">
         <Skeleton className="size-16 shrink-0 rounded-full sm:size-20" />
         <div className="grid flex-1 gap-2">
           <Skeleton className="h-3.5 w-32" />

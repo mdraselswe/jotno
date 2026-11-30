@@ -87,7 +87,7 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="grid content-start gap-6">
           {o.status === "placed" ? (
-            <p className="flex items-start gap-3 rounded-(--radius-2xl) bg-warning/15 p-4 text-sm ring-1 ring-warning/40 print:hidden">
+            <p className="flex items-start gap-3 rounded-(--radius-2xl) bg-soft-amber p-4 text-sm print:hidden">
               <PhoneCall aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
               <span className="min-w-0 flex-1">{t("shopAdmin.callToConfirm", { phone: o.phone })}</span>
             </p>
@@ -146,7 +146,7 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
           </SectionCard>
 
           {/* The invoice: also what prints. */}
-          <section className="grid gap-5 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-6 print:p-0 print:shadow-none print:ring-0">
+          <section className="grid gap-5 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) sm:p-6 print:p-0 print:shadow-none print:ring-0">
             <header className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="font-heading text-lg font-bold">{site.name}</p>
@@ -253,7 +253,7 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
             ) : (
               <ul className="grid gap-2">
                 {o.payments.map((p) => (
-                  <li key={p.id} className="grid gap-1.5 rounded-(--radius-lg) bg-muted/50 p-3 text-sm">
+                  <li key={p.id} className="grid gap-1.5 rounded-(--radius-lg) bg-secondary p-3 text-sm">
                     <span className="flex items-center justify-between gap-2">
                       {mark(p.gateway)}
                       <StatusBadge tone={PAY_TONE[p.status]}>{t(`pay.status.${p.status}`)}</StatusBadge>

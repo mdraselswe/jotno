@@ -41,13 +41,13 @@ async function Questions({ searchParams }: { searchParams: Promise<SP> }) {
       <PageHeader icon={MessageCircleQuestion} title={t("vet.openQuestions")} sub={t("qa.vetSub")} />
 
       {!verified ? (
-        <p className="flex items-center gap-2.5 rounded-(--radius-xl) bg-warning/15 px-3 py-2.5 text-sm ring-1 ring-warning/40 sm:px-4">
+        <p className="flex items-center gap-2.5 rounded-(--radius-xl) bg-soft-amber px-3 py-2.5 text-sm sm:px-4">
           <Lock aria-hidden="true" className="size-4 shrink-0" />
           {t("qa.verifiedOnly")}
         </p>
       ) : null}
       {provider.speciesIds.length === 0 ? (
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-(--radius-xl) bg-info/10 px-3 py-2.5 text-sm ring-1 ring-info/25 sm:px-4">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-(--radius-xl) bg-soft-blue px-3 py-2.5 text-sm sm:px-4">
           <PawPrint aria-hidden="true" className="size-4 shrink-0 text-info" />
           <span className="min-w-0 flex-1 basis-48 text-pretty">{t("vetui.qa.addSpecies")}</span>
           <ButtonLink
@@ -102,11 +102,11 @@ async function Questions({ searchParams }: { searchParams: Promise<SP> }) {
             return (
               <li
                 key={q.id}
-                className="relative grid gap-3 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 transition-shadow duration-(--motion-base) ease-(--ease-ui) hover:shadow-(--shadow-card-hover) sm:flex sm:items-start sm:gap-4 sm:p-5"
+                className="relative grid gap-3 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) transition-shadow duration-(--motion-base) ease-(--ease-ui) hover:shadow-(--shadow-card-hover) sm:flex sm:items-start sm:gap-4 sm:p-5"
               >
                 <span
                   aria-hidden="true"
-                  className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-primary/10 text-primary max-sm:hidden"
+                  className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-tile-blue text-white max-sm:hidden"
                 >
                   <MessageCircleQuestion className="size-5" />
                 </span>
@@ -176,7 +176,7 @@ function QuestionsSkeleton() {
         {Array.from({ length: 4 }, (_, i) => (
           <div
             key={i}
-            className="grid gap-2 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-5"
+            className="grid gap-2 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) sm:p-5"
           >
             <Skeleton className="h-5 w-3/4" />
             <Skeleton className="h-4 w-full" />

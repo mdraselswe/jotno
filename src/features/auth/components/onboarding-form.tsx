@@ -105,7 +105,7 @@ export function OnboardingForm({ defaultName, defaultRole }: { defaultName: stri
       <span
         className={cn(
           "grid size-12 shrink-0 place-items-center rounded-(--radius-xl)",
-          role === value ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary",
+          role === value ? "bg-primary text-primary-foreground" : "bg-accent text-accent-foreground",
         )}
       >
         {icon}
@@ -131,7 +131,7 @@ export function OnboardingForm({ defaultName, defaultRole }: { defaultName: stri
   return (
     <form
       onSubmit={submit}
-      className="mx-auto grid w-full max-w-lg gap-6 rounded-(--radius-3xl) bg-card p-5 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-8"
+      className="mx-auto grid w-full max-w-lg gap-6 rounded-(--radius-3xl) bg-card p-5 shadow-(--shadow-card) sm:p-8"
       noValidate
     >
       <div className="grid justify-items-center gap-2 text-center">
@@ -174,7 +174,7 @@ export function OnboardingForm({ defaultName, defaultRole }: { defaultName: stri
       <h1
         ref={heading}
         tabIndex={-1}
-        className="flex items-center gap-2.5 font-heading text-xl font-semibold outline-none"
+        className="flex items-center gap-2.5 title-display text-xl outline-none"
       >
         <Current.icon aria-hidden="true" className="size-5 text-primary" />
         {step === 0 ? t("onboarding.who") : step === 1 ? t(Current.key) : t("onboarding.where")}
@@ -244,7 +244,7 @@ export function OnboardingForm({ defaultName, defaultRole }: { defaultName: stri
       </fieldset>
 
       {error ? (
-        <p role="alert" className="rounded-(--radius-lg) bg-destructive/8 px-3 py-2 text-sm text-destructive">
+        <p role="alert" className="rounded-(--radius-lg) bg-soft-red px-3 py-2 text-sm text-ink-red">
           {error}
         </p>
       ) : null}

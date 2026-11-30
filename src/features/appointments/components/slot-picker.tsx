@@ -21,7 +21,7 @@ const PERIODS: { key: MessageKey; icon: LucideIcon; until: number }[] = [
 
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
-    <fieldset className="grid gap-3 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-5">
+    <fieldset className="grid gap-3 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) sm:p-5">
       <legend className="contents">
         <span className="flex items-center gap-2.5 font-heading font-semibold">
           <span className="grid size-7 place-items-center rounded-full bg-primary text-sm text-primary-foreground tabular-nums">
@@ -84,7 +84,7 @@ export function SlotPicker({
 
   const submitLabel = pending ? t("pay.redirecting") : t("appt.payBook", { fee: feeLabel });
   const errorLine = error ? (
-    <p role="alert" className="rounded-(--radius-lg) bg-destructive/8 px-3 py-2 text-sm text-destructive">
+    <p role="alert" className="rounded-(--radius-lg) bg-soft-red px-3 py-2 text-sm text-ink-red">
       {error}
     </p>
   ) : null;
@@ -144,7 +144,7 @@ export function SlotPicker({
                   <span
                     className={cn(
                       "mt-1 text-[0.6875rem] font-semibold",
-                      on ? "text-primary-foreground/85" : "text-success",
+                      on ? "text-primary-foreground/85" : "text-ink-green",
                     )}
                   >
                     {t("ownerui.book.free", { n: fmt.number(d.slots.length) })}
@@ -222,7 +222,7 @@ export function SlotPicker({
       </div>
 
       {/* Desktop: summary on the side */}
-      <aside className="sticky top-24 grid gap-4 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) ring-1 ring-foreground/6 max-lg:hidden">
+      <aside className="sticky top-24 grid gap-4 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) max-lg:hidden">
         <p className="font-heading text-lg font-semibold">{t("ownerui.book.summary")}</p>
         <dl className="grid gap-3 text-sm">
           <SummaryLine icon={Clock} label={t("ownerui.book.when")}>
@@ -251,7 +251,7 @@ export function SlotPicker({
       </aside>
 
       {/* Phones and tablets: a confirm bar above the tab bar */}
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 grid gap-2 rounded-(--radius-2xl) bg-card/95 p-3 shadow-(--shadow-card-hover) ring-1 ring-foreground/8 backdrop-blur md:bottom-4 lg:hidden">
+      <div className="sticky bottom-(--tabbar-space) z-10 grid gap-2 rounded-(--radius-2xl) bg-card/95 p-3 shadow-(--shadow-card-hover) ring-1 ring-foreground/8 backdrop-blur md:bottom-4 lg:hidden">
         <p className="flex items-center gap-2 px-1 text-sm" aria-live="polite">
           <Clock aria-hidden="true" className="size-4 shrink-0 text-primary" />
           {when ? (

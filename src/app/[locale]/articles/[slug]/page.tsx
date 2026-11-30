@@ -58,7 +58,10 @@ function VetAvatar({ photoUrl, className }: { photoUrl: string | null; className
   ) : (
     <span
       aria-hidden="true"
-      className={cn("grid shrink-0 place-items-center rounded-full bg-primary/10 text-primary", className)}
+      className={cn(
+        "grid shrink-0 place-items-center rounded-full bg-accent text-accent-foreground",
+        className,
+      )}
     >
       <Stethoscope className="size-1/2" />
     </span>
@@ -140,7 +143,7 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
           { name: a.title, route: articlePath(slug) },
         ])}
       />
-      <header data-no-reveal className="surface-warm dots">
+      <header data-no-reveal>
         <div className="container-page grid max-w-4xl gap-5 pt-6 pb-10 md:pt-8 md:pb-14">
           <nav>
             <Link
@@ -152,9 +155,7 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
             </Link>
           </nav>
           {a.speciesId ? <StatusBadge tone="primary">{speciesName(a.speciesId, locale)}</StatusBadge> : null}
-          <h1 className="font-heading text-3xl leading-[1.1] font-extrabold tracking-tight text-balance sm:text-4xl md:text-5xl">
-            {a.title}
-          </h1>
+          <h1 className="title-display text-3xl sm:text-4xl md:text-5xl">{a.title}</h1>
           {a.excerpt ? (
             <p className="max-w-2xl text-lg text-pretty text-foreground/75 md:text-xl">{a.excerpt}</p>
           ) : null}
@@ -199,7 +200,7 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
 
           <aside
             aria-labelledby="author-h"
-            className="grid gap-4 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-6"
+            className="grid gap-4 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) sm:p-6"
           >
             <h2 id="author-h" className="text-xs font-semibold text-muted-foreground uppercase">
               {t("pubui.art.aboutAuthor")}

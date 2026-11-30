@@ -55,7 +55,7 @@ function CancelDialog({
       />
       <DialogContent>
         <DialogHeader>
-          <span className="grid size-11 place-items-center rounded-full bg-destructive/10 text-destructive">
+          <span className="grid size-11 place-items-center rounded-full bg-soft-red text-ink-red">
             <CalendarX aria-hidden="true" className="size-5" />
           </span>
           <DialogTitle>{t("ownerui.appt.cancelTitle")}</DialogTitle>

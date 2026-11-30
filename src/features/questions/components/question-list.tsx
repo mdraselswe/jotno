@@ -38,15 +38,15 @@ export function QuestionList({
         const answered = q.answerCount > 0;
         return (
           <li key={q.id}>
-            <article className="group glow-border relative grid gap-2.5 rounded-(--radius-2xl) bg-card p-(--card-pad) shadow-(--shadow-card) ring-1 ring-foreground/6 transition-[box-shadow,translate] duration-(--motion-base) ease-(--ease-ui) hover:-translate-y-0.5 hover:shadow-(--shadow-card-hover)">
+            <article className="group relative grid press gap-2.5 rounded-(--radius-2xl) bg-card p-(--card-pad) shadow-(--shadow-card) transition-[box-shadow,scale] duration-(--motion-base) ease-(--ease-ui) hover:shadow-(--shadow-card-hover)">
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 {answered ? (
-                  <span className="inline-flex h-6 items-center gap-1 rounded-full bg-success/15 px-2.5 font-semibold text-success dark:text-[color-mix(in_oklch,var(--success),white_35%)]">
+                  <span className="inline-flex h-6 items-center gap-1 rounded-full bg-soft-green px-2.5 font-semibold text-ink-green">
                     <BadgeCheck aria-hidden="true" className="size-3.5" />
                     {t("pubui.qa.vetAnswered")}
                   </span>
                 ) : (
-                  <span className="inline-flex h-6 items-center gap-1 rounded-full bg-warning/25 px-2.5 font-semibold text-warning-foreground dark:text-warning">
+                  <span className="inline-flex h-6 items-center gap-1 rounded-full bg-soft-amber px-2.5 font-semibold text-ink-amber">
                     <Clock aria-hidden="true" className="size-3.5" />
                     {t("qa.unanswered")}
                   </span>
@@ -98,7 +98,7 @@ export function QuestionListSkeleton({ count = 5 }: { count?: number }) {
       {Array.from({ length: count }, (_, i) => (
         <li
           key={i}
-          className="grid gap-2.5 rounded-(--radius-2xl) bg-card p-(--card-pad) shadow-(--shadow-card) ring-1 ring-foreground/6"
+          className="grid gap-2.5 rounded-(--radius-2xl) bg-card p-(--card-pad) shadow-(--shadow-card)"
         >
           <div className="flex gap-2">
             <Skeleton className="h-6 w-28 rounded-full" />

@@ -64,7 +64,7 @@ async function Coupons() {
                   : { tone: "success", label: t("shopAdmin.active") };
             return (
               <li key={c.id}>
-                <details className="group overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card) ring-1 ring-foreground/6">
+                <details className="group overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card)">
                   <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-2 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
                     <span className="rounded-(--radius-md) border border-dashed border-primary/40 bg-primary/6 px-3 py-1 font-mono text-sm font-bold text-primary">
                       {c.code}

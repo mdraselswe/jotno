@@ -59,7 +59,7 @@ export function ReportAdoptionButton({ postId }: { postId: string }) {
               key={r}
               className={cn(
                 "flex cursor-pointer items-center gap-3 rounded-(--radius-lg) px-3.5 py-2.5 text-sm ring-1 transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
-                reason === r ? "bg-primary/8 ring-primary/40" : "ring-foreground/12 hover:bg-muted/60",
+                reason === r ? "bg-accent ring-primary/40" : "ring-foreground/12 hover:bg-muted/60",
               )}
             >
               <input

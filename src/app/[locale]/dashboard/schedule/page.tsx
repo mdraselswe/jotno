@@ -58,7 +58,7 @@ async function Schedule() {
             <ul className="grid gap-3 text-sm">
               {tips.map((tip) => (
                 <li key={tip.text} className="flex gap-3">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-(--radius-md) bg-primary/10 text-primary">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-(--radius-md) bg-tile-blue text-white">
                     <tip.icon aria-hidden="true" className="size-4" />
                   </span>
                   <span className="text-pretty text-muted-foreground">{tip.text}</span>
@@ -84,7 +84,7 @@ function ScheduleSkeleton() {
           {Array.from({ length: 7 }, (_, i) => (
             <li
               key={i}
-              className="flex items-center gap-3 rounded-(--radius-2xl) bg-card p-3 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-4"
+              className="flex items-center gap-3 rounded-(--radius-2xl) bg-card p-3 shadow-(--shadow-card) sm:p-4"
             >
               <Skeleton className="h-[18px] w-8 rounded-full" />
               <Skeleton className="h-4 w-24" />

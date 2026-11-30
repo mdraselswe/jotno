@@ -163,10 +163,7 @@ function StatsSkeleton({ n }: { n: number }) {
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
       {Array.from({ length: n }, (_, i) => (
-        <div
-          key={i}
-          className="grid gap-3 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-5"
-        >
+        <div key={i} className="grid gap-3 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) sm:p-5">
           <div className="flex items-start justify-between gap-2">
             <Skeleton className="h-[1lh] w-2/3 text-xs sm:text-sm" />
             <Skeleton className="size-8 rounded-(--radius-md)" />
@@ -183,18 +180,15 @@ function RowsSkeleton({ rows }: { rows: number }) {
     <>
       <ul className="grid gap-2.5 md:hidden">
         {Array.from({ length: rows }, (_, i) => (
-          <li
-            key={i}
-            className="grid gap-2.5 rounded-(--radius-xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6"
-          >
+          <li key={i} className="grid gap-2.5 rounded-(--radius-xl) bg-card p-4 shadow-(--shadow-card)">
             <Skeleton className="h-[1lh] w-2/3" />
             <Skeleton className="h-[1lh] w-full text-sm" />
             <Skeleton className="h-[1lh] w-1/2 text-sm" />
           </li>
         ))}
       </ul>
-      <div className="overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card) ring-1 ring-foreground/6 max-md:hidden">
-        <div className="h-10 border-b bg-muted/50" />
+      <div className="overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card) max-md:hidden">
+        <div className="h-10 border-b bg-secondary" />
         <div className="divide-y">
           {Array.from({ length: rows }, (_, i) => (
             <div key={i} className="flex items-center gap-4 px-4 py-3.5">
@@ -287,10 +281,7 @@ export function AdminFormSkeleton({ label, cards = 4 }: { label: string; cards?:
     <div role="status" aria-label={label} className="grid gap-6">
       <HeaderSkeleton />
       {Array.from({ length: cards }, (_, i) => (
-        <div
-          key={i}
-          className="grid overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card) ring-1 ring-foreground/6"
-        >
+        <div key={i} className="grid overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card)">
           <div className="flex items-center gap-2.5 border-b px-4 py-3.5 sm:px-5">
             <Skeleton className="size-4.5 rounded-full" />
             <Skeleton className="h-[1lh] w-40 text-base" />

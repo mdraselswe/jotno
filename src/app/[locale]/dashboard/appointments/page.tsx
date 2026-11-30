@@ -87,7 +87,7 @@ async function Appointments({ searchParams }: { searchParams: Promise<SP> }) {
       />
 
       {hours.length === 0 ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-(--radius-xl) bg-info/10 p-3 text-sm ring-1 ring-info/25 sm:px-4">
+        <div className="flex flex-wrap items-center gap-3 rounded-(--radius-xl) bg-soft-blue p-3 text-sm sm:px-4">
           <Info aria-hidden="true" className="size-5 shrink-0 text-info" />
           <p className="min-w-0 flex-1 basis-48 text-pretty">{t("appt.noHours")}</p>
           <ButtonLink href={localeHref(locale, ROUTES.vetSchedule)} variant="brand" size="sm">

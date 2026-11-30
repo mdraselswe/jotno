@@ -137,7 +137,7 @@ function ArticlesSkeleton() {
         <Skeleton className="h-28 rounded-(--radius-2xl)" />
         <Skeleton className="h-28 rounded-(--radius-2xl)" />
       </div>
-      <div className="grid gap-px overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card) ring-1 ring-foreground/6">
+      <div className="grid gap-px overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card)">
         {Array.from({ length: 4 }, (_, i) => (
           <div key={i} className="flex items-center gap-4 px-4 py-3.5">
             <Skeleton className="h-4 flex-1" />

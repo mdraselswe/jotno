@@ -158,10 +158,7 @@ export function NewCouponForm({
         {example}
       </p>
       {error ? (
-        <p
-          role="alert"
-          className="rounded-(--radius-lg) bg-destructive/10 px-3 py-2 text-sm text-destructive"
-        >
+        <p role="alert" className="rounded-(--radius-lg) bg-soft-red px-3 py-2 text-sm text-ink-red">
           {error}
         </p>
       ) : null}

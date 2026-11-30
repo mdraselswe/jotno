@@ -97,7 +97,10 @@ export function ArticleForm({
               <Label htmlFor="ar-title">{t("art.titleField")}</Label>
               <span
                 id="ar-title-count"
-                className={cn("text-xs tabular-nums", titleShort ? "text-muted-foreground" : "text-success")}
+                className={cn(
+                  "text-xs tabular-nums",
+                  titleShort ? "text-muted-foreground" : "text-ink-green",
+                )}
               >
                 {t("vetui.art.titleCount", { n: fmt.number(titleLen) })}
               </span>
@@ -135,7 +138,7 @@ export function ArticleForm({
                 aria-live="polite"
                 className={cn(
                   "shrink-0 font-medium tabular-nums",
-                  bodyShort ? "text-muted-foreground" : "text-success",
+                  bodyShort ? "text-muted-foreground" : "text-ink-green",
                 )}
               >
                 {bodyShort
@@ -200,7 +203,7 @@ export function ArticleForm({
               </p>
             </div>
             {!canPublish ? (
-              <p className="rounded-(--radius-lg) bg-warning/15 px-3 py-2 text-xs text-pretty ring-1 ring-warning/40">
+              <p className="rounded-(--radius-lg) bg-soft-amber px-3 py-2 text-xs text-pretty">
                 {t("vetui.art.verifyFirst")}
               </p>
             ) : null}
@@ -224,7 +227,7 @@ export function ArticleForm({
         </div>
       </div>
 
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 md:bottom-4">
+      <div className="sticky bottom-(--tabbar-space) z-10 md:bottom-4">
         <div className="flex flex-wrap items-center gap-2 rounded-(--radius-2xl) bg-card/95 p-3 shadow-(--shadow-card-hover) ring-1 ring-foreground/8 backdrop-blur supports-[backdrop-filter]:bg-card/85 sm:px-4">
           <p className="flex min-w-0 flex-1 basis-40 items-center gap-2 text-sm" aria-live="polite">
             <span
@@ -266,13 +269,13 @@ export function ArticleFormSkeleton() {
         <Skeleton className="h-4 w-80 max-w-full" />
       </div>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <div className="grid gap-5 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-5">
+        <div className="grid gap-5 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) sm:p-5">
           <Skeleton className="h-4 w-20" />
           <Skeleton className="h-12 w-full rounded-(--control-radius)" />
           <Skeleton className="h-4 w-16" />
           <Skeleton className="h-80 w-full rounded-(--control-radius)" />
         </div>
-        <div className="grid gap-4 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-5">
+        <div className="grid gap-4 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) sm:p-5">
           <Skeleton className="h-4 w-24" />
           <Skeleton className="h-(--control-h) w-full rounded-(--control-radius)" />
           <Skeleton className="h-20 w-full rounded-(--control-radius)" />

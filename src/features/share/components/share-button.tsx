@@ -23,7 +23,7 @@ function AppTile({ label, onClick, children }: { label: string; onClick: () => v
       onClick={onClick}
       className="group grid justify-items-center gap-1.5 rounded-(--radius-lg) p-1 text-xs font-medium text-foreground/80 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
-      <span className="grid size-13 place-items-center rounded-full bg-muted text-foreground ring-1 ring-foreground/6 transition-[background-color,scale] duration-(--motion-fast) group-hover:bg-primary/10 group-hover:text-primary group-active:scale-95">
+      <span className="grid size-13 place-items-center rounded-full bg-muted text-foreground transition-[background-color,scale] duration-(--motion-fast) group-hover:bg-primary/10 group-hover:text-primary group-active:scale-95">
         {children}
       </span>
       <span className="max-w-full truncate">{label}</span>
@@ -142,7 +142,7 @@ export function ShareButton({
 
         <div className="flex min-w-0 flex-col gap-2">
           <p className="text-xs font-semibold text-muted-foreground">{t("share.link")}</p>
-          <div className="flex items-center gap-2 rounded-(--radius-xl) bg-muted/70 p-1.5 ps-3 ring-1 ring-foreground/6">
+          <div className="flex items-center gap-2 rounded-(--radius-xl) bg-muted/70 p-1.5 ps-3">
             <Link2 aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1 truncate text-sm" dir="ltr" title={href}>
               {shown}

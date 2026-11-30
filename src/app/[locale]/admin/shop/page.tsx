@@ -222,7 +222,7 @@ async function Orders({
                   <span
                     className={
                       p.stock <= 0
-                        ? "rounded-full bg-destructive/15 px-1.5 text-xs font-bold text-destructive tabular-nums"
+                        ? "rounded-full bg-soft-red px-1.5 text-xs font-bold text-ink-red tabular-nums"
                         : "rounded-full bg-warning/30 px-1.5 text-xs font-bold tabular-nums"
                     }
                   >

@@ -139,7 +139,7 @@ async function Payouts() {
             {queue.map((v) => (
               <li
                 key={v.providerId}
-                className="grid gap-4 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-5"
+                className="grid gap-4 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) sm:p-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <span className="grid min-w-0 gap-0.5">

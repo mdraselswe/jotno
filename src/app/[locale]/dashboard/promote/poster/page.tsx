@@ -42,7 +42,7 @@ async function Poster() {
       {/* The sheet: plain and high-contrast so it prints well on A4 in black and white. */}
       <article className="grid justify-items-center gap-6 rounded-(--radius-2xl) bg-card p-8 text-center ring-1 ring-foreground/10 sm:p-12 print:rounded-none print:p-0 print:ring-0">
         <Logo locale={locale} className="[&_svg]:size-10 [&>span:last-child]:text-3xl" />
-        <h1 className="font-heading text-3xl leading-tight font-extrabold text-balance sm:text-4xl">
+        <h1 className="title-display text-3xl sm:text-4xl">
           {t("promote.posterTitle", { name: provider.displayName })}
         </h1>
         {provider.clinicName ? (

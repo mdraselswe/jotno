@@ -1,8 +1,10 @@
-import { ArrowRight, BadgeCheck, CircleCheck, Siren, Truck, Zap } from "lucide-react";
+import { ArrowRight, BadgeCheck, BookOpen, CircleCheck, Siren, Truck, Zap } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Suspense } from "react";
+import { Companion } from "@/components/brand/companion";
 import { PeekingPet, RollingBall } from "@/components/illustrations/pets";
+import { GroupedList, GroupedRow, IconTile, type TileTone } from "@/components/layout/grouped-list";
 import { Spot, type SpotName } from "@/components/illustrations/spots";
 import { HeroOrbit, type OrbitPetItem } from "@/components/marketing/hero-orbit";
 import { Marquee } from "@/components/marketing/marquee";
@@ -34,17 +36,17 @@ import { splitAccent } from "@/lib/rich-text";
 import { faqLd, organizationLd, websiteLd } from "@/lib/structured-data";
 
 const STEP_ART: Record<StepIcon, SpotName> = { search: "search", chat: "chat", heart: "care" };
+const ARTICLE_TONES: TileTone[] = ["green", "orange", "violet"];
 
 async function LivePanel() {
   const t = await getT();
   const stats = await liveStats();
   return (
-    <div className="glow-border relative grid gap-4 rounded-(--radius-3xl) bg-card p-6 shadow-(--shadow-card)">
+    <div className="relative grid gap-4 rounded-(--radius-3xl) bg-card p-6 shadow-(--shadow-card) companion-glow">
+      {/* The companion keeps watch over the live map (decorative). */}
+      <Companion size="3.75rem" live className="absolute end-5 -top-7" />
       <p className="flex items-baseline gap-2">
-        <span className="relative flex size-3 self-center">
-          <span className="absolute inline-flex size-full rounded-full bg-success opacity-60 motion-safe:animate-ping" />
-          <span className="relative inline-flex size-3 rounded-full bg-success" />
-        </span>
+        <span className="live-dot relative flex size-3 self-center rounded-full bg-tile-green" />
         <span className="font-heading text-5xl font-bold tabular-nums">
           <NumberTicker value={stats.online} />
         </span>
@@ -89,15 +91,13 @@ async function CommunityRow() {
   ]);
   if (questions.length === 0 && articles.length === 0) return null;
   return (
-    <section className="relative surface-muted dots">
+    <section className="relative">
       <PeekingPet kind="bird" delay={2} className="right-[10%]" />
       <div className="container-page grid gap-10 py-20 md:py-24 lg:grid-cols-2">
         {questions.length > 0 ? (
           <div className="grid content-start gap-4">
             <div className="flex items-end justify-between gap-3">
-              <h2 className="min-w-0 font-heading text-2xl font-bold tracking-tight text-balance sm:text-3xl">
-                {t("qa.highlights")}
-              </h2>
+              <h2 className="min-w-0 title-display text-2xl sm:text-3xl">{t("qa.highlights")}</h2>
               <ButtonLink href={localeHref(locale, ROUTES.ask)} size="sm">
                 {t("qa.ask")}
               </ButtonLink>
@@ -108,9 +108,7 @@ async function CommunityRow() {
         {articles.length > 0 ? (
           <div className="grid content-start gap-4">
             <div className="flex items-end justify-between gap-3">
-              <h2 className="min-w-0 font-heading text-2xl font-bold tracking-tight text-balance sm:text-3xl">
-                {t("art.title")}
-              </h2>
+              <h2 className="min-w-0 title-display text-2xl sm:text-3xl">{t("art.title")}</h2>
               <Link
                 href={localeHref(locale, ROUTES.articles)}
                 className="shrink-0 pb-1 text-sm font-medium whitespace-nowrap text-primary hover:underline"
@@ -118,28 +116,20 @@ async function CommunityRow() {
                 {t("common.seeAll")}
               </Link>
             </div>
-            <ul className="grid gap-3">
-              {articles.slice(0, 3).map((a) => (
-                <li key={a.id}>
-                  <Link
-                    href={localeHref(locale, articlePath(a.slug))}
-                    className="group glow-border relative grid gap-1 rounded-(--radius-2xl) bg-card p-(--card-pad) shadow-(--shadow-card) transition-[transform,box-shadow] duration-(--motion-base) ease-(--ease-ui) hover:shadow-(--shadow-card-hover)"
-                  >
-                    <span className="font-heading text-lg font-semibold">{a.title}</span>
-                    {a.excerpt ? (
-                      <span className="line-clamp-2 text-sm text-muted-foreground">{a.excerpt}</span>
-                    ) : null}
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                      {a.vetName}
-                      <ArrowRight
-                        aria-hidden="true"
-                        className="ms-auto size-4 transition-transform duration-(--motion-fast) group-hover:translate-x-1"
-                      />
-                    </span>
-                  </Link>
-                </li>
+            {/* A's inset grouped list: a coloured tile, the title, who wrote it. */}
+            <GroupedList inset="4.375rem">
+              {articles.slice(0, 3).map((a, i) => (
+                <GroupedRow
+                  key={a.id}
+                  href={localeHref(locale, articlePath(a.slug))}
+                  lead={<IconTile icon={BookOpen} tone={ARTICLE_TONES[i] ?? "blue"} />}
+                  title={a.title}
+                  sub={a.excerpt ? <span className="line-clamp-2">{a.excerpt}</span> : a.vetName}
+                  className="rv"
+                  style={{ "--i": i } as CSSProperties}
+                />
               ))}
-            </ul>
+            </GroupedList>
           </div>
         ) : null}
       </div>
@@ -158,12 +148,10 @@ async function AdoptionRow() {
     <section className="container-page grid gap-6 py-20 md:py-24">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid max-w-2xl gap-2">
-          <p className="justify-self-start rounded-full bg-success/12 px-3 py-1 text-xs font-semibold tracking-wide text-success">
+          <p className="justify-self-start rounded-full bg-soft-green px-3 py-1 text-xs font-semibold tracking-wide text-ink-green">
             {t("adopt.eyebrow")}
           </p>
-          <h2 className="font-heading text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-            {t("adopt.title")}
-          </h2>
+          <h2 className="title-display text-3xl sm:text-4xl">{t("adopt.title")}</h2>
           <p className="text-pretty text-muted-foreground">{t("adopt.home.sub")}</p>
         </div>
         <Link
@@ -192,9 +180,7 @@ function SectionTitle({ eyebrow, title, sub }: { eyebrow?: string; title: string
           {eyebrow}
         </p>
       ) : null}
-      <h2 className="font-heading text-4xl leading-[0.95] font-bold tracking-tight text-balance md:text-6xl">
-        {title}
-      </h2>
+      <h2 className="title-display text-[2.25rem] md:text-6xl">{title}</h2>
       {sub ? <p className="text-lg text-pretty text-muted-foreground">{sub}</p> : null}
     </header>
   );
@@ -261,53 +247,56 @@ export default async function HomePage() {
       <JsonLd data={organizationLd(description)} />
       <JsonLd data={websiteLd(locale, description)} />
       <JsonLd data={faqLd(faqItems)} />
-      <HeroOrbit
-        pets={pets}
-        label={c.orbit.label}
-        prev={c.orbit.prev}
-        next={c.orbit.next}
-        pause={c.orbit.pause}
-        play={c.orbit.play}
-        badges={c.orbit.badges.map((b) => format(b, replyVars))}
-        footer={
-          <Marquee
-            items={c.marquee}
-            className="bg-foreground py-3 font-heading text-lg font-semibold text-background md:text-xl"
-          />
-        }
-      >
-        <p className="inline-flex items-center gap-2 justify-self-start rounded-full bg-card/80 px-3 py-1.5 text-sm font-semibold text-primary shadow-(--shadow-control) backdrop-blur">
-          <BadgeCheck aria-hidden="true" className="size-4" />
-          {c.hero.eyebrow}
-        </p>
-        {/* Two weights, as in the orbit reference: a light line, then the bold one. */}
-        <h1 className="font-heading text-[2.6rem] leading-[1.02] tracking-tight text-balance sm:text-6xl lg:text-[4.25rem] xl:text-7xl">
-          {title.map((part, i) =>
-            part.accent ? (
-              <span key={i} className="block font-extrabold">
-                <span className="scribble">{part.text}</span>
-              </span>
-            ) : (
-              <span key={i} className="font-light">
-                {part.text}
-              </span>
-            ),
-          )}
-        </h1>
-        <p className="max-w-xl text-lg text-pretty text-muted-foreground">{c.hero.body}</p>
-        <HomeSearch />
-        <ul className="flex flex-wrap gap-2 text-sm">
-          {c.trust.map((item) => (
-            <li
-              key={item}
-              className="flex items-center gap-1.5 rounded-full bg-card/70 px-3 py-1 shadow-(--shadow-control) backdrop-blur"
-            >
-              <BadgeCheck aria-hidden="true" className="size-4 text-success" />
-              {item}
-            </li>
-          ))}
-        </ul>
-      </HeroOrbit>
+      {/* The hero keeps its approved look (warm paper, its own heading face): ADR 0017. */}
+      <div className="theme-paper">
+        <HeroOrbit
+          pets={pets}
+          label={c.orbit.label}
+          prev={c.orbit.prev}
+          next={c.orbit.next}
+          pause={c.orbit.pause}
+          play={c.orbit.play}
+          badges={c.orbit.badges.map((b) => format(b, replyVars))}
+          footer={
+            <Marquee
+              items={c.marquee}
+              className="bg-foreground py-3 font-heading text-lg font-semibold text-background md:text-xl"
+            />
+          }
+        >
+          <p className="inline-flex items-center gap-2 justify-self-start rounded-full bg-card/80 px-3 py-1.5 text-sm font-semibold text-primary shadow-(--shadow-control) backdrop-blur">
+            <BadgeCheck aria-hidden="true" className="size-4" />
+            {c.hero.eyebrow}
+          </p>
+          {/* Two weights, as in the orbit reference: a light line, then the bold one. */}
+          <h1 className="font-heading text-[2.6rem] leading-[1.02] tracking-tight text-balance sm:text-6xl lg:text-[4.25rem] xl:text-7xl">
+            {title.map((part, i) =>
+              part.accent ? (
+                <span key={i} className="block font-extrabold">
+                  <span className="scribble">{part.text}</span>
+                </span>
+              ) : (
+                <span key={i} className="font-light">
+                  {part.text}
+                </span>
+              ),
+            )}
+          </h1>
+          <p className="max-w-xl text-lg text-pretty text-muted-foreground">{c.hero.body}</p>
+          <HomeSearch />
+          <ul className="flex flex-wrap gap-2 text-sm">
+            {c.trust.map((item) => (
+              <li
+                key={item}
+                className="flex items-center gap-1.5 rounded-full bg-card/70 px-3 py-1 shadow-(--shadow-control) backdrop-blur"
+              >
+                <BadgeCheck aria-hidden="true" className="size-4 text-ink-green" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </HeroOrbit>
+      </div>
 
       {/* How it works */}
       <section className="container-page grid gap-10 py-20 md:py-28">
@@ -316,12 +305,12 @@ export default async function HomePage() {
           {c.steps.map((s, i) => (
             <li
               key={s.title}
-              className="group glow-border relative grid content-start gap-3 rounded-(--radius-2xl) bg-card p-6 shadow-(--shadow-card) transition-shadow duration-(--motion-base) ease-(--ease-ui) hover:shadow-(--shadow-card-hover)"
+              className="group relative grid rv content-start gap-3 rounded-(--radius-3xl) bg-card p-6 shadow-(--shadow-card) transition-shadow duration-(--motion-base) ease-(--ease-ui) hover:shadow-(--shadow-card-hover)"
               style={{ "--i": i } as CSSProperties}
             >
               <span
                 aria-hidden="true"
-                className="absolute top-5 right-6 font-heading text-sm font-bold text-muted-foreground tabular-nums"
+                className="absolute top-5 right-6 grid h-7 min-w-7 place-items-center rounded-full bg-accent px-2 font-heading text-sm font-bold text-accent-foreground tabular-nums"
               >
                 {fmt.number(0)}
                 {fmt.number(i + 1)}
@@ -330,7 +319,7 @@ export default async function HomePage() {
                 name={STEP_ART[s.icon]}
                 className="-ms-3 w-36 transition-transform duration-(--motion-slow) ease-out-expo group-hover:scale-105"
               />
-              <h3 className="font-heading text-2xl font-bold tracking-tight">{s.title}</h3>
+              <h3 className="font-heading text-2xl leading-[1.3] font-bold">{s.title}</h3>
               <p className="text-muted-foreground">{format(s.body, replyVars)}</p>
             </li>
           ))}
@@ -338,7 +327,7 @@ export default async function HomePage() {
       </section>
 
       {/* Live vets */}
-      <section className="relative surface-soft dots">
+      <section className="relative">
         <PeekingPet kind="cat" className="right-[8%]" />
         <RollingBall className="-top-9 left-[6%] [--roll:9rem] sm:[--roll:16rem]" />
         <div className="container-page grid gap-8 py-20 md:py-24 lg:grid-cols-[22rem_1fr]">
@@ -356,7 +345,7 @@ export default async function HomePage() {
             fallback={
               <div className="grid gap-3">
                 {Array.from({ length: 4 }, (_, i) => (
-                  <Skeleton key={i} className="h-36 rounded-(--radius-2xl)" />
+                  <Skeleton key={i} className="h-36 rounded-(--radius-3xl)" />
                 ))}
               </div>
             }
@@ -384,12 +373,10 @@ export default async function HomePage() {
       {/* Shop: only once it sells something */}
       <Suspense fallback={null}>
         <WhenShopOpen>
-          <section className="surface-warm dots">
+          <section>
             <div className="container-page grid items-center gap-10 py-20 md:grid-cols-[1fr_1.1fr] md:py-24">
               <div className="grid gap-4">
-                <h2 className="font-heading text-4xl leading-[0.95] font-bold tracking-tight text-balance md:text-5xl">
-                  {c.shopTeaser.title}
-                </h2>
+                <h2 className="title-display text-[2.25rem] md:text-5xl">{c.shopTeaser.title}</h2>
                 <p className="max-w-md text-pretty text-foreground/75">{c.shopTeaser.body}</p>
                 <p className="flex items-center gap-2 text-sm font-medium">
                   <Truck aria-hidden="true" className="size-4 text-primary" />
@@ -434,7 +421,7 @@ export default async function HomePage() {
       {/* Emergency: a stacked card on phones (icon + title, text, full-width
           actions), one row from md up. */}
       <section className="container-page py-14">
-        <div className="relative grid gap-5 overflow-hidden rounded-(--radius-3xl) bg-destructive/8 p-5 ring-1 ring-destructive/20 sm:p-8 md:grid-cols-[auto_1fr_auto] md:items-center md:gap-x-8 md:gap-y-1">
+        <div className="relative grid gap-5 overflow-hidden rounded-(--radius-3xl) bg-soft-red p-5 sm:p-8 md:grid-cols-[auto_1fr_auto] md:items-center md:gap-x-8 md:gap-y-1">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-destructive/8"
@@ -443,7 +430,7 @@ export default async function HomePage() {
             <span className="sos-breathe grid size-14 shrink-0 place-items-center rounded-full bg-destructive text-white shadow-(--shadow-control) md:row-span-2 md:size-16">
               <Siren aria-hidden="true" className="size-7 md:size-8" />
             </span>
-            <h2 className="relative font-heading text-2xl font-bold tracking-tight md:col-start-2 md:row-start-1 md:self-end">
+            <h2 className="relative title-display text-2xl md:col-start-2 md:row-start-1 md:self-end">
               {c.emergency.title}
             </h2>
           </div>
@@ -500,9 +487,7 @@ export default async function HomePage() {
             className="absolute -top-24 -right-24 size-80 rounded-full bg-primary-foreground/6"
           />
           <div className="relative grid gap-5">
-            <h2 className="font-heading text-4xl leading-[0.95] font-extrabold tracking-tight text-balance md:text-6xl">
-              {c.vetCta.title}
-            </h2>
+            <h2 className="title-display text-[2.25rem] md:text-6xl">{c.vetCta.title}</h2>
             <p className="max-w-lg text-lg text-pretty text-primary-foreground/95">{c.vetCta.body}</p>
             <ButtonLink
               href={localeHref(locale, ROUTES.forVets)}
@@ -518,7 +503,7 @@ export default async function HomePage() {
               <li
                 key={item}
                 data-animate
-                className="flex items-center gap-3 rounded-(--radius-xl) bg-primary-foreground/5 px-4 py-3 font-medium ring-1 ring-primary-foreground/20"
+                className="flex items-center gap-3 rounded-(--radius-2xl) bg-primary-foreground/10 px-4 py-3 font-medium"
                 style={{ "--i": i } as CSSProperties}
               >
                 <CircleCheck aria-hidden="true" className="size-5 shrink-0 text-highlight" />

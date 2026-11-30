@@ -167,7 +167,7 @@ export function InvitePanel({
                 <span
                   className={
                     h.amount >= 0
-                      ? "w-14 text-end font-semibold text-success tabular-nums"
+                      ? "w-14 text-end font-semibold text-ink-green tabular-nums"
                       : "w-14 text-end font-semibold tabular-nums"
                   }
                 >

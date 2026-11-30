@@ -31,15 +31,13 @@ export default async function AboutPage() {
     <PageTransition>
       <JsonLd data={aboutPageLd(locale, t("pubui.seo.aboutTitle"), description)} />
       <JsonLd data={organizationLd(description)} />
-      <section data-no-reveal className="relative overflow-hidden surface-soft dots">
+      <section data-no-reveal className="relative overflow-hidden">
         <div className="container-page grid items-center gap-8 py-12 md:grid-cols-[1.4fr_1fr] md:py-20">
           <div className="grid gap-5">
             <p className="justify-self-start rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-primary shadow-(--shadow-control)">
               {t("pubui.about.eyebrow")}
             </p>
-            <h1 className="font-heading text-[2.4rem] leading-[1.02] font-extrabold tracking-tight text-balance sm:text-6xl lg:text-7xl">
-              {c.title}
-            </h1>
+            <h1 className="title-display text-[2.4rem] sm:text-6xl lg:text-7xl">{c.title}</h1>
             <p className="max-w-xl text-xl text-pretty text-muted-foreground">{c.sub}</p>
           </div>
           <Spot name="welcome" className="mx-auto w-56 max-md:hidden md:w-full md:max-w-sm" />
@@ -68,7 +66,7 @@ export default async function AboutPage() {
             <li key={s.title}>
               <Link
                 href={localeHref(locale, ROUTES[s.route])}
-                className="group grid h-full content-start gap-2 rounded-(--radius-2xl) bg-card p-6 shadow-(--shadow-card) ring-1 ring-foreground/6 transition-shadow duration-(--motion-fast) hover:shadow-(--shadow-card-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="group grid h-full content-start gap-2 rounded-(--radius-2xl) bg-card p-6 shadow-(--shadow-card) transition-shadow duration-(--motion-fast) hover:shadow-(--shadow-card-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <span className="flex items-center justify-between gap-3 font-heading text-lg font-bold tracking-tight">
                   {s.title}
@@ -95,9 +93,9 @@ export default async function AboutPage() {
               return (
                 <li
                   key={v.title}
-                  className="glow-border relative grid content-start gap-3 rounded-(--radius-2xl) bg-card p-6 shadow-(--shadow-card)"
+                  className="relative grid content-start gap-3 rounded-(--radius-2xl) bg-card p-6 shadow-(--shadow-card)"
                 >
-                  <span className="grid size-11 place-items-center rounded-(--radius-lg) bg-primary/10 text-primary">
+                  <span className="grid size-11 place-items-center rounded-(--radius-lg) bg-tile-blue text-white">
                     <Icon aria-hidden="true" className="size-5.5" />
                   </span>
                   <h3 className="font-heading text-xl font-bold tracking-tight">{v.title}</h3>
@@ -116,7 +114,7 @@ export default async function AboutPage() {
         <ol className="grid gap-4">
           {c.verifySteps.map((step, i) => (
             <li key={step} className="flex gap-4">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 font-heading font-bold text-primary">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent font-heading font-bold text-accent-foreground">
                 {fmt.number(i + 1)}
               </span>
               <p className="pt-1 text-lg text-pretty text-foreground/80">{step}</p>
@@ -128,9 +126,7 @@ export default async function AboutPage() {
       <section className="container-page py-16 md:py-24">
         <div className="grid gap-6 rounded-(--radius-3xl) surface-sun p-8 shadow-(--shadow-card) sm:p-12 md:grid-cols-[1.5fr_auto] md:items-center">
           <div className="grid gap-3">
-            <h2 className="font-heading text-3xl leading-[1.05] font-extrabold tracking-tight text-balance md:text-5xl">
-              {t("pubui.about.ctaTitle")}
-            </h2>
+            <h2 className="title-display text-3xl md:text-5xl">{t("pubui.about.ctaTitle")}</h2>
             <p className="text-lg text-pretty text-foreground/80">{t("pubui.about.ctaBody")}</p>
           </div>
           <div className="flex flex-wrap gap-3 md:flex-col md:items-stretch">

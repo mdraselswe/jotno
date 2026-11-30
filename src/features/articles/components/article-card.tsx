@@ -57,7 +57,7 @@ function Meta({ a, t, fmt, locale }: { a: ArticleCardData; t: Translate; fmt: Fo
         </>
       ) : null}
       {a.speciesId ? (
-        <span className="ms-auto rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
+        <span className="ms-auto rounded-full bg-accent px-2 py-0.5 font-medium text-accent-foreground">
           {speciesName(a.speciesId, locale)}
         </span>
       ) : null}
@@ -68,7 +68,7 @@ function Meta({ a, t, fmt, locale }: { a: ArticleCardData; t: Translate; fmt: Fo
 const LINK =
   "after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] group-hover:text-primary focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-ring/50";
 const CARD =
-  "group glow-border relative grid overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card) ring-1 ring-foreground/6 transition-[box-shadow,translate] duration-(--motion-base) ease-(--ease-ui) hover:-translate-y-0.5 hover:shadow-(--shadow-card-hover)";
+  "group relative grid overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card) transition-[box-shadow,translate] duration-(--motion-base) ease-(--ease-ui) hover:shadow-(--shadow-card-hover)";
 
 /** A guide in the grid: cover, title, excerpt, author and date. */
 export function ArticleCard({
@@ -121,7 +121,7 @@ export function ArticleFeature({
         <p className="justify-self-start rounded-full bg-highlight/30 px-3 py-1 text-xs font-semibold text-highlight-foreground dark:text-highlight">
           {t("pubui.art.latest")}
         </p>
-        <h2 className="font-heading text-2xl leading-tight font-bold tracking-tight text-balance md:text-4xl">
+        <h2 className="title-display text-2xl md:text-4xl">
           <Link href={localeHref(locale, articlePath(a.slug))} className={LINK}>
             {a.title}
           </Link>
@@ -145,7 +145,7 @@ export function ArticleFeature({
 /** ArticleCard's loading twin. */
 export function ArticleCardSkeleton() {
   return (
-    <div className="grid h-full grid-rows-[auto_1fr] overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card) ring-1 ring-foreground/6">
+    <div className="grid h-full grid-rows-[auto_1fr] overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card)">
       <Skeleton className="aspect-[16/9] rounded-none" />
       <div className="grid gap-2 p-(--card-pad)">
         <Skeleton className="h-[1lh] w-4/5 font-heading text-lg leading-snug" />

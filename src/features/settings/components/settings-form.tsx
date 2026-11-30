@@ -194,7 +194,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
             }
             bodyClassName="grid gap-5"
           >
-            <div className="flex items-center justify-between gap-4 rounded-(--radius-lg) bg-muted/50 px-3 py-2.5">
+            <div className="flex items-center justify-between gap-4 rounded-(--radius-lg) bg-secondary px-3 py-2.5">
               <Label htmlFor={`${id}-on`} className="grid gap-0.5">
                 <span>{t("settingsAdmin.acceptHere")}</span>
                 <span className="text-xs font-normal text-muted-foreground">
@@ -280,7 +280,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
         }
         bodyClassName="grid gap-5"
       >
-        <div className="flex items-center justify-between gap-4 rounded-(--radius-lg) bg-muted/50 px-3 py-2.5">
+        <div className="flex items-center justify-between gap-4 rounded-(--radius-lg) bg-secondary px-3 py-2.5">
           <Label htmlFor={`${uid}-cod-on`}>{t("settingsAdmin.acceptHere")}</Label>
           <Switch
             id={`${uid}-cod-on`}

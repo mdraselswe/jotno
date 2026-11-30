@@ -156,7 +156,7 @@ export default async function AdoptPage({ searchParams }: PageProps<"/[locale]/a
   const post = localeHref(locale, ROUTES.newAdoption);
   return (
     <PageTransition>
-      <section data-no-reveal className="relative surface-soft dots">
+      <section data-no-reveal className="relative">
         <div className="container-page grid gap-5 py-10 md:py-16">
           <p className="inline-flex items-center gap-2 justify-self-start rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-primary shadow-(--shadow-control)">
             <HeartHandshake aria-hidden="true" className="size-4" />
@@ -164,9 +164,7 @@ export default async function AdoptPage({ searchParams }: PageProps<"/[locale]/a
           </p>
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
             <div className="grid max-w-2xl gap-3">
-              <h1 className="font-heading text-[2.15rem] leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl md:text-6xl">
-                {t("adopt.title")}
-              </h1>
+              <h1 className="title-display text-[2.15rem] sm:text-5xl md:text-6xl">{t("adopt.title")}</h1>
               <p className="text-lg text-pretty text-muted-foreground">{t("adopt.sub")}</p>
             </div>
             <ButtonLink href={post} variant="brand" size="lg" className="max-sm:w-full">
@@ -183,12 +181,12 @@ export default async function AdoptPage({ searchParams }: PageProps<"/[locale]/a
           <Results searchParams={searchParams} />
         </Suspense>
         <aside className="grid gap-4 lg:sticky lg:top-24">
-          <section className="grid gap-4 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) ring-1 ring-foreground/6">
+          <section className="grid gap-4 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card)">
             <h2 className="font-heading text-base font-semibold">{t("adopt.howTitle")}</h2>
             <ol className="grid gap-3">
               {(["adopt.how1", "adopt.how2", "adopt.how3"] as const).map((key, i) => (
                 <li key={key} className="flex gap-3 text-sm text-pretty">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary/10 font-heading text-sm font-bold text-primary tabular-nums">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent font-heading text-sm font-bold text-accent-foreground tabular-nums">
                     {fmt.number(i + 1)}
                   </span>
                   <span className="pt-0.5">{t(key)}</span>

@@ -62,7 +62,7 @@ export function ReviewPayment({ id }: { id: string }) {
       {rejecting ? (
         <form
           id={`rj-form-${id}`}
-          className="grid gap-2 rounded-(--radius-xl) bg-destructive/6 p-3 ring-1 ring-destructive/15"
+          className="grid gap-2 rounded-(--radius-xl) bg-soft-red p-3"
           onSubmit={(e) => {
             e.preventDefault();
             setBusy("reject");

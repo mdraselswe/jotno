@@ -101,7 +101,7 @@ async function Post({ params }: { params: Promise<{ id: string }> }) {
           { name: post.name, route: adoptPath(post.id) },
         ])}
       />
-      <header data-no-reveal className="surface-soft dots">
+      <header data-no-reveal>
         <div className="container-page grid gap-4 pt-6 pb-8 md:pt-8 md:pb-10">
           <nav>
             <Link
@@ -123,9 +123,7 @@ async function Post({ params }: { params: Promise<{ id: string }> }) {
               </StatusBadge>
             ) : null}
           </div>
-          <h1 className="font-heading text-3xl leading-tight font-bold tracking-tight text-balance md:text-5xl">
-            {post.name}
-          </h1>
+          <h1 className="title-display text-3xl md:text-5xl">{post.name}</h1>
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1">
@@ -150,7 +148,7 @@ async function Post({ params }: { params: Promise<{ id: string }> }) {
       <div className="container-page grid grid-cols-1 gap-8 py-8 md:py-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <div className="grid min-w-0 gap-6">
           {post.status === "hidden" ? (
-            <p className="flex items-center gap-2 rounded-(--radius-xl) bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
+            <p className="flex items-center gap-2 rounded-(--radius-xl) bg-soft-red px-4 py-3 text-sm font-medium text-ink-red">
               <EyeOff aria-hidden="true" className="size-4 shrink-0" />
               {t("adopt.hiddenBody")}
             </p>
@@ -203,7 +201,7 @@ async function Post({ params }: { params: Promise<{ id: string }> }) {
 
           <section
             aria-labelledby="about"
-            className="grid gap-3 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-6"
+            className="grid gap-3 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) sm:p-6"
           >
             <h2 id="about" className="font-heading text-xl font-semibold">
               {t("adopt.about", { name: post.name })}
@@ -222,7 +220,7 @@ async function Post({ params }: { params: Promise<{ id: string }> }) {
         <aside className="grid gap-4 lg:sticky lg:top-24">
           <section
             aria-labelledby="contact"
-            className="grid gap-3 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) ring-1 ring-foreground/6"
+            className="grid gap-3 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card)"
           >
             {live ? (
               <>
@@ -247,7 +245,7 @@ async function Post({ params }: { params: Promise<{ id: string }> }) {
               <>
                 <h2 id="contact" className="flex items-center gap-2 font-heading text-lg font-semibold">
                   {post.status === "adopted" ? (
-                    <CircleCheck aria-hidden="true" className="size-5 text-success" />
+                    <CircleCheck aria-hidden="true" className="size-5 text-ink-green" />
                   ) : null}
                   {t(status.label)}
                 </h2>
@@ -286,7 +284,7 @@ async function Post({ params }: { params: Promise<{ id: string }> }) {
           <SafetyChecklist who={mine ? "owner" : "adopter"} t={t} locale={locale} />
 
           {post.status === "adopted" || !mine ? (
-            <section className="grid gap-2 rounded-(--radius-2xl) bg-primary/6 p-5 ring-1 ring-primary/15">
+            <section className="grid gap-2 rounded-(--radius-2xl) bg-soft-blue p-5">
               <h2 className="flex items-center gap-2 font-heading text-base font-semibold">
                 <Stethoscope aria-hidden="true" className="size-4.5 text-primary" />
                 {t("adopt.mine.checkupTitle")}

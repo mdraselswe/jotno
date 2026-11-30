@@ -67,7 +67,7 @@ export function HealthRecordForm({ petId, today }: { petId: string; today: strin
       onSubmit={submit}
       noValidate
       aria-labelledby="hr-form-title"
-      className="grid gap-4 rounded-(--radius-xl) bg-muted/50 p-4 ring-1 ring-foreground/6"
+      className="grid gap-4 rounded-(--radius-xl) bg-secondary p-4"
     >
       <p id="hr-form-title" className="font-heading font-semibold">
         {t("ownerui.health.formTitle")}

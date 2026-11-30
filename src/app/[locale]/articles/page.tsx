@@ -126,15 +126,13 @@ export default async function ArticlesPage({ searchParams }: PageProps<"/[locale
   const t = await getT();
   return (
     <PageTransition>
-      <section data-no-reveal className="relative surface-warm dots">
+      <section data-no-reveal className="relative">
         <div className="container-page grid gap-4 py-10 md:py-16">
           <p className="inline-flex items-center gap-2 justify-self-start rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-primary shadow-(--shadow-control)">
             <PenLine aria-hidden="true" className="size-4" />
             {t("pubui.art.eyebrow")}
           </p>
-          <h1 className="max-w-3xl font-heading text-[2.15rem] leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl md:text-6xl">
-            {t("art.title")}
-          </h1>
+          <h1 className="max-w-3xl title-display text-[2.15rem] sm:text-5xl md:text-6xl">{t("art.title")}</h1>
           <p className="max-w-2xl text-lg text-pretty text-foreground/75">{t("art.sub")}</p>
         </div>
       </section>

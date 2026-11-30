@@ -84,7 +84,7 @@ async function Featured() {
       <PageHeader icon={Sparkles} title={t("featured.title")} sub={t("featured.sub", { district })} />
 
       {active ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-(--radius-2xl) bg-success/10 p-4 ring-1 ring-success/30 sm:px-5">
+        <div className="flex flex-wrap items-center gap-3 rounded-(--radius-2xl) bg-soft-green p-4 sm:px-5">
           <span className="grid size-10 shrink-0 place-items-center rounded-full bg-success text-success-foreground">
             <BadgeCheck aria-hidden="true" className="size-5" />
           </span>
@@ -98,7 +98,7 @@ async function Featured() {
       ) : null}
 
       {!canBuy ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-(--radius-2xl) bg-warning/15 p-4 ring-1 ring-warning/40 sm:px-5">
+        <div className="flex flex-wrap items-center gap-3 rounded-(--radius-2xl) bg-soft-amber p-4 sm:px-5">
           <CircleAlert aria-hidden="true" className="size-5 shrink-0" />
           <p className="min-w-0 flex-1 basis-48 text-sm text-pretty">
             {verified ? t("featured.needDistrict") : t("featured.verifiedOnly")}
