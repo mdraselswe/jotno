@@ -14,6 +14,9 @@ import { Baloo_Da_2, DM_Sans, Geist_Mono, Noto_Sans_Bengali } from "next/font/go
  * - Baloo Da 2 (display only, headings): round and friendly, one family for
  *   Bangla and Latin (ADR 0017). Not preloaded: body text never waits for it,
  *   and the metric fallback keeps headings from jumping when it arrives.
+ *   One static weight (700): 65 KB instead of 120 KB for the variable file,
+ *   which kept mobile LCP behind the old look. Lighter heading weights
+ *   (font-semibold) resolve to the 700 face.
  */
 const sans = DM_Sans({
   subsets: ["latin"],
@@ -34,6 +37,7 @@ const bengali = Noto_Sans_Bengali({
 });
 
 const display = Baloo_Da_2({
+  weight: "700",
   subsets: ["bengali", "latin"],
   variable: "--font-display",
   display: "swap",
