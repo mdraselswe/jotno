@@ -7,14 +7,16 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // Ink: the main action. Near-black with white text (inverts in dark mode).
+        // A+C (ADR 0017): the main action is the blue pill.
         default:
-          "glass bg-foreground text-background shadow-(--shadow-control) hover:bg-foreground/85 hover:shadow-(--shadow-control-hover) active:shadow-(--shadow-control-active)",
+          "glass bg-primary text-primary-foreground shadow-(--shadow-primary) hover:bg-primary/90 hover:shadow-(--shadow-primary-hover) active:shadow-(--shadow-primary-active)",
         // Brand blue: the one coloured action on a page (sign up, find a vet).
         brand:
           "glass bg-primary text-primary-foreground shadow-(--shadow-primary) hover:bg-primary/90 hover:shadow-(--shadow-primary-hover) active:shadow-(--shadow-primary-active)",
         outline:
-          "bg-card text-foreground shadow-(--shadow-control) inset-ring inset-ring-foreground/18 hover:bg-muted hover:inset-ring-foreground/30 aria-expanded:bg-muted dark:bg-card dark:hover:bg-muted",
+          "bg-card text-foreground shadow-(--shadow-control) inset-ring inset-ring-foreground/10 hover:bg-muted hover:inset-ring-foreground/20 aria-expanded:bg-muted dark:bg-card dark:hover:bg-muted",
+        // Soft blue: the second action beside a blue one (A's tinted button).
+        soft: "bg-accent text-accent-foreground hover:bg-[color-mix(in_oklch,var(--accent),var(--primary)_10%)]",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_8%)] aria-expanded:bg-secondary",
         ghost:

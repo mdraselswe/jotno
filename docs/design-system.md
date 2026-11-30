@@ -86,6 +86,21 @@ Adding a component:
 
 Forms: zod schema shared by client and server; Server Action with `useActionState` for submit state; errors under each field with `aria-describedby`; never trust client-side validation alone.
 
+## Jotno's look: A+C (ADR 0017)
+
+Jotno's approved look is "A+C": an iOS-style grouped interface (A) with a living companion (C). Decision and values: [docs/adr/0017-a-plus-c-design-system.md](adr/0017-a-plus-c-design-system.md). Phase plan: [docs/redesign-plan.md](redesign-plan.md).
+
+- **Page and cards:** grey page (`#F3F3F8` / `#0E0E12`), white cards with a soft shadow and no outline (`design.border: "none"`). Wells and inputs inside a card use `bg-secondary`.
+- **Blue:** `#3550D6` (`site.colors.primary`). One blue pill per screen (`<Button>` default); the second action is `variant="soft"` (tinted blue).
+- **Icon tiles:** `IconTile` (`components/layout/grouped-list.tsx`): a coloured square with a white glyph, tones `blue orange green amber red violet pink teal gray` (`bg-tile-*`, all 3:1 against white).
+- **Status pairs:** `bg-soft-{blue,green,amber,red,orange,violet}` + `text-ink-*`, AA in both themes with no `dark:` overrides. `StatusBadge` uses them.
+- **Grouped lists:** `GroupedList` / `GroupedSection` / `GroupedRow` (or the `grouped` utility on any `ul`): rows at least 62px, hairlines that start after the tile (`--inset`).
+- **Segmented control:** `Segmented` (`components/layout/segmented.tsx`), a link group with a sliding thumb. **Health ring:** `HealthRing`.
+- **Titles:** `title-display`: Baloo Da 2 (`--font-display`, also `--font-heading`), line height 1.3 in Bangla so vowel signs never clip. Body text stays DM Sans + Noto Sans Bengali.
+- **Companion:** `Companion` / `CompanionCard` (`components/brand/`): the yellow "যত্ন" blob, CSS only, decorative (`aria-hidden`); what it says is real text in the bubble beside it. Used on the owner home, empty states, the chat's empty thread, the live-vets panel and the 404.
+- **Tab bar:** a floating pill with a sliding indicator; page-bottom bars sit on `--tabbar-space`.
+- **The landing hero keeps its approved look:** it sits inside `theme-paper`, which pins the old warm paper, neutrals and heading face. Don't restyle it.
+
 ## Motion, icons, illustrations
 
 See **[docs/motion.md](motion.md)**: when to use CSS, View Transitions, Motion, GSAP or WebGL; motion tokens; icon rules; the illustration house style; adding animated components from registries such as Magic UI.

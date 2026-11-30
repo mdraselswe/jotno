@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+/* Jotno A+C: utilities, companion, chat motion (ADR 0017). */
+@import "../styles/a-plus-c.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -9,8 +11,31 @@
   --color-foreground: var(--foreground);
   /* Latin family first, the Bangla one for Bengali glyphs (src/config/fonts.ts). */
   --font-sans: var(--font-latin), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-sans);
+  /* Headings: the round display face (ADR 0017), the UI stack as fallback. */
+  --font-heading: var(--font-display), var(--font-sans);
   --font-mono: var(--font-latin-mono), ui-monospace, SFMono-Regular, monospace;
+  /* A+C tiles, tints and their ink (ADR 0017): bg-tile-blue, bg-soft-green text-ink-green… */
+  --color-tile-blue: var(--tile-blue);
+  --color-tile-orange: var(--tile-orange);
+  --color-tile-green: var(--tile-green);
+  --color-tile-amber: var(--tile-amber);
+  --color-tile-red: var(--tile-red);
+  --color-tile-violet: var(--tile-violet);
+  --color-tile-pink: var(--tile-pink);
+  --color-tile-teal: var(--tile-teal);
+  --color-tile-gray: var(--tile-gray);
+  --color-soft-blue: var(--soft-blue);
+  --color-ink-blue: var(--ink-blue);
+  --color-soft-green: var(--soft-green);
+  --color-ink-green: var(--ink-green);
+  --color-soft-amber: var(--soft-amber);
+  --color-ink-amber: var(--ink-amber);
+  --color-soft-red: var(--soft-red);
+  --color-ink-red: var(--ink-red);
+  --color-soft-orange: var(--soft-orange);
+  --color-ink-orange: var(--ink-orange);
+  --color-soft-violet: var(--soft-violet);
+  --color-ink-violet: var(--ink-violet);
   --color-highlight: var(--highlight);
   --color-band-cat: var(--band-cat);
   --color-band-dog: var(--band-dog);
@@ -74,22 +99,27 @@
 /* Brand colours come from src/config/site.ts (set as --brand* on <html>). */
 :root,
 [data-design] {
-  --background: var(--page-bg, oklch(1 var(--nc, 0) var(--nh, 0)));
-  --foreground: oklch(0.2 0.004 70);
+  /* A+C (ADR 0017): a cool grouped grey page, white surfaces, ink text with a
+     slight blue bias, one blue for actions. */
+  --background: var(--page-bg, oklch(0.966 0.006 286));
+  --foreground: oklch(0.2 0.008 286);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.004 70);
+  --card-foreground: oklch(0.2 0.008 286);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.004 70);
+  --popover-foreground: oklch(0.2 0.008 286);
   --primary: var(--brand, oklch(0.205 var(--nc, 0) var(--nh, 0)));
   --primary-foreground: var(--brand-foreground, oklch(0.985 var(--nc, 0) var(--nh, 0)));
   --highlight: var(--brand-highlight, oklch(0.8 0.14 70));
   --highlight-foreground: var(--brand-highlight-foreground, oklch(0.28 0.06 60));
-  --secondary: oklch(0.925 0.01 80);
-  --secondary-foreground: oklch(0.2 0.004 70);
-  --muted: oklch(0.935 0.008 80);
-  --muted-foreground: oklch(0.46 0.012 70);
-  --accent: oklch(0.93 0.03 268);
-  --accent-foreground: oklch(0.2 0.004 70);
+  /* Selected segment / active tab fill (#E8E9F3). */
+  --secondary: oklch(0.935 0.012 280);
+  --secondary-foreground: oklch(0.2 0.008 286);
+  --muted: oklch(0.945 0.007 286);
+  /* 5:1 on white, 4.7:1 on the page grey. */
+  --muted-foreground: oklch(0.5 0.014 286);
+  /* Blue tint (#E8ECFD): soft buttons, the current row. */
+  --accent: oklch(0.94 0.028 272);
+  --accent-foreground: oklch(0.36 0.17 268);
   /* One step darker than the stock red: small red text on a red tint (badges, "Don't") still passes 4.5:1. */
   --destructive: oklch(0.505 0.213 27.518);
   /* Status colours: badges, alerts, toasts. Text on them uses the -foreground token. */
@@ -101,43 +131,45 @@
   /* Dark enough for small blue text on a blue tint (status and level badges) to pass 4.5:1. */
   --info: oklch(0.48 0.14 245);
   --info-foreground: oklch(0.985 var(--nc, 0) var(--nh, 0));
-  --border: oklch(0.885 0.01 80);
-  --input: oklch(0.8 0.012 80);
-  --ring: oklch(0.53 0.2 268);
-  --chart-1: oklch(0.87 var(--nc, 0) var(--nh, 0));
-  --chart-2: oklch(0.556 var(--nc, 0) var(--nh, 0));
-  --chart-3: oklch(0.439 var(--nc, 0) var(--nh, 0));
-  --chart-4: oklch(0.371 var(--nc, 0) var(--nh, 0));
-  --chart-5: oklch(0.269 var(--nc, 0) var(--nh, 0));
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 var(--nc, 0) var(--nh, 0));
-  --sidebar-foreground: oklch(0.145 var(--nc, 0) var(--nh, 0));
+  /* Hairline separators inside grouped lists (#E3E3EA). */
+  --border: oklch(0.915 0.008 286);
+  --input: oklch(0.86 0.01 286);
+  --ring: oklch(0.52 0.19 268);
+  --chart-1: oklch(0.52 0.19 268);
+  --chart-2: oklch(0.63 0.17 150);
+  --chart-3: oklch(0.7 0.17 50);
+  --chart-4: oklch(0.8 0.15 85);
+  --chart-5: oklch(0.6 0.2 25);
+  --radius: 0.75rem;
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.2 0.008 286);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.97 var(--nc, 0) var(--nh, 0));
-  --sidebar-accent-foreground: oklch(0.205 var(--nc, 0) var(--nh, 0));
-  --sidebar-border: oklch(0.922 var(--nc, 0) var(--nh, 0));
-  --sidebar-ring: oklch(0.708 var(--nc, 0) var(--nh, 0));
+  --sidebar-accent: oklch(0.935 0.012 280);
+  --sidebar-accent-foreground: oklch(0.2 0.008 286);
+  --sidebar-border: oklch(0.915 0.008 286);
+  --sidebar-ring: var(--ring);
 }
 
 .dark,
 .dark [data-design] {
-  --background: var(--page-bg-dark, oklch(0.145 var(--nc, 0) var(--nh, 0)));
-  --foreground: oklch(0.95 0.004 80);
-  --card: oklch(0.21 0.004 70);
-  --card-foreground: oklch(0.95 0.004 80);
-  --popover: oklch(0.23 0.004 70);
-  --popover-foreground: oklch(0.95 0.004 80);
+  /* Near-black with the same blue bias; surfaces step up in lightness, not in shadow. */
+  --background: var(--page-bg-dark, oklch(0.165 0.006 286));
+  --foreground: oklch(0.96 0.005 286);
+  --card: oklch(0.215 0.009 286);
+  --card-foreground: oklch(0.96 0.005 286);
+  --popover: oklch(0.25 0.01 286);
+  --popover-foreground: oklch(0.96 0.005 286);
   --primary: var(--brand-dark, oklch(0.922 var(--nc, 0) var(--nh, 0)));
   --primary-foreground: var(--brand-foreground-dark, oklch(0.205 var(--nc, 0) var(--nh, 0)));
   --highlight: var(--brand-highlight-dark, oklch(0.78 0.13 70));
   --highlight-foreground: var(--brand-highlight-foreground-dark, oklch(0.22 0.05 60));
-  --secondary: oklch(0.27 0.004 70);
-  --secondary-foreground: oklch(0.95 0.004 80);
-  --muted: oklch(0.25 0.004 70);
-  --muted-foreground: oklch(0.72 0.008 80);
-  --accent: oklch(0.3 0.04 268);
-  --accent-foreground: oklch(0.95 0.004 80);
+  --secondary: oklch(0.3 0.014 280);
+  --secondary-foreground: oklch(0.96 0.005 286);
+  --muted: oklch(0.26 0.01 286);
+  --muted-foreground: oklch(0.74 0.012 286);
+  --accent: oklch(0.3 0.06 272);
+  --accent-foreground: oklch(0.86 0.08 272);
   --destructive: oklch(0.704 0.191 22.216);
   --success: oklch(0.72 0.15 150);
   --success-foreground: oklch(0.2 0.04 150);
@@ -146,21 +178,76 @@
   --info: oklch(0.72 0.12 245);
   --info-foreground: oklch(0.2 0.04 245);
   --border: oklch(1 0 0 / 9%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.74 0.13 268);
-  --chart-1: oklch(0.87 var(--nc, 0) var(--nh, 0));
-  --chart-2: oklch(0.556 var(--nc, 0) var(--nh, 0));
-  --chart-3: oklch(0.439 var(--nc, 0) var(--nh, 0));
-  --chart-4: oklch(0.371 var(--nc, 0) var(--nh, 0));
-  --chart-5: oklch(0.269 var(--nc, 0) var(--nh, 0));
-  --sidebar: oklch(0.205 var(--nc, 0) var(--nh, 0));
-  --sidebar-foreground: oklch(0.985 var(--nc, 0) var(--nh, 0));
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.74 0.13 272);
+  --chart-1: oklch(0.74 0.13 272);
+  --chart-2: oklch(0.72 0.15 150);
+  --chart-3: oklch(0.76 0.14 55);
+  --chart-4: oklch(0.84 0.13 85);
+  --chart-5: oklch(0.7 0.17 25);
+  --sidebar: oklch(0.215 0.009 286);
+  --sidebar-foreground: oklch(0.96 0.005 286);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.269 var(--nc, 0) var(--nh, 0));
-  --sidebar-accent-foreground: oklch(0.985 var(--nc, 0) var(--nh, 0));
-  --sidebar-border: oklch(1 var(--nc, 0) var(--nh, 0) / 10%);
-  --sidebar-ring: oklch(0.556 var(--nc, 0) var(--nh, 0));
+  --sidebar-accent: oklch(0.3 0.014 280);
+  --sidebar-accent-foreground: oklch(0.96 0.005 286);
+  --sidebar-border: oklch(1 0 0 / 9%);
+  --sidebar-ring: var(--ring);
+}
+
+/* A+C tile and tint colours (icon tiles, pills, soft cards). Each tile colour
+   carries a white glyph (3:1 for graphics); each -soft tint carries its -ink
+   text (4.5:1). Dark: deeper tiles, the tints become low glows. */
+:root {
+  --tile-blue: #3550d6;
+  --tile-orange: #f06a1f;
+  --tile-green: #1e9e57;
+  --tile-amber: #c78300;
+  --tile-red: #e5484d;
+  --tile-violet: #7b5cf0;
+  --tile-pink: #e0457b;
+  --tile-teal: #0f9fa8;
+  --tile-gray: #8e8e99;
+  --soft-blue: #e8ecfd;
+  --ink-blue: #2a3fb0;
+  --soft-green: #ddf3e5;
+  --ink-green: #146c3b;
+  --soft-amber: #fff0d2;
+  --ink-amber: #875600;
+  --soft-red: #fde6e6;
+  --ink-red: #a61b22;
+  --soft-orange: #ffe8da;
+  --ink-orange: #a3420b;
+  --soft-violet: #eee9fe;
+  --ink-violet: #5236c4;
+  /* Companion glows (peach and blue) behind "যত্ন". */
+  --glow-peach: rgb(255 206 110 / 0.55);
+  --glow-blue: rgb(120 145 255 / 0.22);
+}
+.dark {
+  --tile-blue: #4a63e6;
+  --tile-orange: #e8661d;
+  --tile-green: #23a85e;
+  --tile-amber: #d18f00;
+  --tile-red: #e0464b;
+  --tile-violet: #7a5ef0;
+  --tile-pink: #d9447a;
+  --tile-teal: #10a3ad;
+  --tile-gray: #6e6e7a;
+  --soft-blue: oklch(0.3 0.07 272);
+  --ink-blue: oklch(0.86 0.08 272);
+  --soft-green: oklch(0.3 0.06 150);
+  --ink-green: oklch(0.86 0.11 150);
+  --soft-amber: oklch(0.32 0.06 80);
+  --ink-amber: oklch(0.88 0.12 85);
+  --soft-red: oklch(0.31 0.08 25);
+  --ink-red: oklch(0.85 0.1 25);
+  --soft-orange: oklch(0.32 0.07 50);
+  --ink-orange: oklch(0.86 0.1 55);
+  --soft-violet: oklch(0.3 0.07 290);
+  --ink-violet: oklch(0.86 0.08 290);
+  --glow-peach: rgb(255 190 90 / 0.16);
+  --glow-blue: rgb(120 145 255 / 0.14);
 }
 
 /* Species bands: flat pastels from the orbit reference (each animal's colour
@@ -486,6 +573,12 @@
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  /* A+C curves (ADR 0017): snap for presses, tabs and segments (a small
+     overshoot); smooth for panels; play for the companion; sheet for bottom sheets. */
+  --ease-snap: cubic-bezier(0.3, 1.35, 0.5, 1);
+  --ease-smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-play: cubic-bezier(0.34, 1.7, 0.5, 1);
+  --ease-sheet: cubic-bezier(0.22, 1.08, 0.36, 1);
   /* Little reactions: animate-wiggle (icon on hover), animate-pop (like),
      animate-hop (tab icon), animate-shake (invalid input). Key the element to replay. */
   --animate-wiggle: wiggle 0.5s ease-in-out;

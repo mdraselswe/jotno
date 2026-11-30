@@ -24,12 +24,11 @@ const site: SiteConfig = {
   privatePaths: ["/account", "/dashboard", "/admin", "/chat", "/onboarding", "/pay", "/api", "/auth"],
   theme: {
     defaultMode: "light",
-    // Royal blue (from the sticker-footer reference): trust and care, the one
-    // brand colour. Deep enough for white text (5:1). Buttons themselves are ink.
-    primary: { light: "oklch(0.53 0.2 268)", dark: "oklch(0.74 0.13 268)" },
-    primaryForeground: { light: "oklch(0.99 0 0)", dark: "oklch(0.18 0.03 268)" },
-    // Warm paper (light) and soft ink (dark), like the orbit reference.
-    background: { light: "#f5f3ef", dark: "#121212" },
+    // A+C (ADR 0017): one action blue (#3550D6, 6.4:1 with white) on a cool
+    // grouped grey page (#F3F3F8, Apple Health) and near-black in dark mode.
+    primary: { light: "oklch(0.5 0.207 268.6)", dark: "oklch(0.74 0.14 274)" },
+    primaryForeground: { light: "oklch(0.99 0 0)", dark: "oklch(0.2 0.07 272)" },
+    background: { light: "#f3f3f8", dark: "#0e0e12" },
     // Sunny yellow (doodle-footer reference): highlights, the logo's cross, the footer.
     highlight: { light: "oklch(0.89 0.16 92)", dark: "oklch(0.86 0.15 92)" },
     highlightForeground: { light: "oklch(0.2 0.004 70)", dark: "oklch(0.2 0.004 70)" },

@@ -56,6 +56,24 @@ Use them in classes: `transition-transform duration-(--motion-fast) ease-out-qua
 | `SuspenseReveal`            | `components/motion/suspense-reveal.tsx`  | Skeleton fades out, content fades in and rises in place. See [docs/loading.md](loading.md).                                                                                       |
 | `ConnectionBanner`          | `features/connection`                    | Pill at the top when the network drops, turns green "Back online" when it returns, hides after 3 s. `features.offlineBanner`.                                                     |
 
+## A+C motion (ADR 0017)
+
+All in `src/styles/a-plus-c.css`; every animation sits under `prefers-reduced-motion: no-preference`, and only `transform`, `translate`, `scale` and `opacity` move.
+
+| Utility / piece                                               | What it does                                                                                                                                           |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--ease-snap`, `--ease-smooth`, `--ease-play`, `--ease-sheet` | The four curves: presses snap, UI glides, the companion plays, sheets and floating bars settle. `--ease-press` = snap, `--ease-ui` = smooth.           |
+| `rv`                                                          | Entrance: rise 14px and fade, 55ms apart by `--i`. Lists, tiles, steps. Never on the LCP element.                                                      |
+| `press`                                                       | Tappable rows and tiles (not `Button`, which has its own) dip to 0.975 and snap back. Cards whose link covers them use `has-[a:active]:scale-[0.985]`. |
+| `ring-arc`                                                    | The `HealthRing` arc fills on mount (`@starting-style`).                                                                                               |
+| `live-dot`                                                    | Online dots breathe.                                                                                                                                   |
+| `companion`, `CompanionLive`                                  | Floats, breathes, blinks; with `live` the eyes follow a fine pointer and it hops on tap.                                                               |
+| `bubble`                                                      | The companion's speech bubble pops in.                                                                                                                 |
+| `msg-pop`                                                     | A new chat message pops up from its own side; the typing bubble too.                                                                                   |
+| `typing-dot`                                                  | Three dots bounce in turn (`--i`).                                                                                                                     |
+| `arrive-flash`                                                | A card that just arrived (the prescription) glows once.                                                                                                |
+| Tab bar / side nav / segmented                                | The active indicator slides (`translate`, `ease-snap`).                                                                                                |
+
 ## Components: how each one moves
 
 All shadcn primitives in `components/ui` are tuned to the tokens. Open them on `/dev` → Components. When you add a new one with `npx shadcn@latest add <name>`, change its `duration-*` / `ease-*` classes to match this table.
@@ -88,7 +106,7 @@ Rules: exit faster than enter; open from the trigger (`origin-(--transform-origi
 
 Both are alive, not apologetic: something to look at, then a clear way out.
 
-- **404** (`components/layout/not-found-view.tsx`, used by `app/[locale]/not-found.tsx` and `app/global-not-found.tsx`): "4 🪐 4" where the 0 is the `Planet`, digits and planet bob out of step, stars twinkle, everything drifts with the pointer. Actions: Home, Back (history, or home when opened directly), and the main `NAV_LINKS`.
+- **404** (`components/layout/not-found-view.tsx`, used by `app/[locale]/not-found.tsx` and `app/global-not-found.tsx`): "4 (companion) 4" where the 0 is Jotno's companion (ADR 0017), digits and planet bob out of step, stars twinkle, everything drifts with the pointer. Actions: Home, Back (history, or home when opened directly), and the main `NAV_LINKS`.
 - **Error** (`components/layout/error-view.tsx`, used by `app/[locale]/error.tsx` and `app/global-error.tsx`): the `Unplugged` scene. "Try again" slides the plug into the socket, then calls Next's `retry()` (fetches and renders the segment again). Offline: says so, disables the button, and retries by itself when the connection returns. Shows the error digest with a copy button (for support); the message only in development. "Go home" is a full page load.
 - `global-error.tsx` replaces the whole document when the root layout fails, so it brings its own `<html>`, styles and theme, and reads the language from the URL.
 - Try them on `/dev` → "404 and error pages".

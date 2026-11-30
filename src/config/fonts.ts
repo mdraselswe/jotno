@@ -1,16 +1,19 @@
-import { DM_Sans, Geist_Mono, Noto_Sans_Bengali } from "next/font/google";
+import { Baloo_Da_2, DM_Sans, Geist_Mono, Noto_Sans_Bengali } from "next/font/google";
 
 /**
  * ✏️ Fonts. next/font needs literal options, so fonts live in code.
  *
- * Chosen for reading first: one Latin and one Bangla family, used for body
- * and headings alike (headings differ by weight, not by a display face).
+ * Chosen for reading first: one Latin and one Bangla family for the UI and
+ * body text, and one round display face for headings (font-heading).
  * globals.css puts both in each stack; the Bangla file only covers Bengali
  * code points, so an English page never downloads it.
  * - DM Sans: clean geometric sans with an optical-size axis (crisp small text,
  *   tight big titles).
  * - Noto Sans Bengali: Google's reference Bangla sans; clear conjuncts and
  *   unambiguous digits (১ ২ ৩) at every size.
+ * - Baloo Da 2 (display only, headings): round and friendly, one family for
+ *   Bangla and Latin (ADR 0017). Not preloaded: body text never waits for it,
+ *   and the metric fallback keeps headings from jumping when it arrives.
  */
 const sans = DM_Sans({
   subsets: ["latin"],
@@ -30,4 +33,11 @@ const bengali = Noto_Sans_Bengali({
   display: "swap",
 });
 
-export const fontVariables = [sans, mono, bengali].map((f) => f.variable).join(" ");
+const display = Baloo_Da_2({
+  subsets: ["bengali", "latin"],
+  variable: "--font-display",
+  display: "swap",
+  preload: false,
+});
+
+export const fontVariables = [sans, mono, bengali, display].map((f) => f.variable).join(" ");

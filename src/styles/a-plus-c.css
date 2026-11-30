@@ -1,0 +1,464 @@
+/* ─── Jotno A+C (ADR 0017, docs/redesign-plan.md) ──────────────────────────
+   Apple-Health clarity (grouped lists, icon tiles, big round titles) with a
+   Bevel-style companion. Tokens and small CSS utilities only; components
+   compose them. Every animation is transform/opacity and stops under
+   reduced motion (the global rule in globals.css). Imported by globals.css. */
+
+/* Controls a little taller than the airy knob: 44px fields and buttons, a
+   54px big button (the prototype's 46/54), touch targets everywhere. */
+:root[data-density="airy"] {
+  --control-h: 2.75rem;
+  --control-h-sm: 2.25rem;
+  --control-h-lg: 3.375rem;
+  --control-px: 1.125rem;
+  --card-pad: 1.25rem;
+}
+/* Room above the floating tab bar (components/layout/tab-bar.tsx) for sticky
+   bottom bars and the footer: bottom-(--tabbar-space). No tab bar from md up. */
+:root {
+  --tabbar-space: calc(4.75rem + env(safe-area-inset-bottom));
+}
+@media (width >= 48rem) {
+  :root {
+    --tabbar-space: 0px;
+  }
+}
+body:has([data-app-fullscreen]) {
+  --tabbar-space: 0px;
+}
+
+/* Presses and toggles snap (a small overshoot); panels glide. */
+:root:root {
+  --ease-press: var(--ease-snap);
+  --ease-ui: var(--ease-smooth);
+}
+
+/* The landing hero keeps the look it was approved with: warm paper, the old
+   neutrals and the UI face for its heading (ADR 0017). Tokens re-set inside. */
+@utility theme-paper {
+  --background: #f5f3ef;
+  --foreground: oklch(0.2 0.004 70);
+  --card-foreground: oklch(0.2 0.004 70);
+  --secondary: oklch(0.925 0.01 80);
+  --muted: oklch(0.935 0.008 80);
+  --muted-foreground: oklch(0.46 0.012 70);
+  --border: oklch(0.885 0.01 80);
+  --font-heading: var(--font-sans);
+  background-color: var(--background);
+  color: var(--foreground);
+  :where(.dark) & {
+    --background: #121212;
+    --foreground: oklch(0.95 0.004 80);
+    --card: oklch(0.21 0.004 70);
+    --card-foreground: oklch(0.95 0.004 80);
+    --secondary: oklch(0.27 0.004 70);
+    --muted: oklch(0.25 0.004 70);
+    --muted-foreground: oklch(0.72 0.008 80);
+    --border: oklch(1 0 0 / 9%);
+  }
+}
+
+/* Display titles: the round face, tight but safe for Bangla vowel signs. */
+@utility title-display {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  html:lang(bn) & {
+    line-height: 1.3;
+  }
+}
+
+/* Entrance: siblings rise 14px and fade in, 55ms apart (style={{ "--i": n }}).
+   Never on the LCP element. */
+@utility rv {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: rv 650ms var(--ease-smooth) both;
+    animation-delay: calc(var(--i, 0) * 55ms);
+  }
+}
+@keyframes rv {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+/* Press: anything tappable that isn't a Button (rows, tiles) dips and snaps back. */
+@utility press {
+  transition:
+    scale var(--motion-fast) var(--ease-snap),
+    background-color var(--motion-fast) var(--ease-smooth);
+  &:active {
+    scale: 0.975;
+  }
+}
+
+/* Inset grouped list (components/layout/grouped-list.tsx): hairlines start
+   after the icon tile (--inset), the first row has none. */
+@utility grouped {
+  border-radius: var(--radius-2xl);
+  background-color: var(--card);
+  overflow: clip;
+  & > :where(li, [data-row]) {
+    position: relative;
+  }
+  & > :where(li, [data-row]) + :where(li, [data-row])::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline-start: var(--inset, 3.75rem);
+    inset-inline-end: 0;
+    border-top: 1px solid var(--border);
+    pointer-events: none;
+    z-index: 1;
+  }
+}
+
+/* Health ring (components/layout/health-ring.tsx): the arc fills on mount. */
+@utility ring-arc {
+  transition: stroke-dashoffset 1s var(--ease-smooth);
+  @starting-style {
+    stroke-dashoffset: 100;
+  }
+}
+
+/* Live dot: a soft ring pulses out of it (online vets, live chat). */
+@utility live-dot {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &::after {
+      animation: live-pulse 2.2s var(--ease-smooth) infinite;
+    }
+  }
+}
+@keyframes live-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+/* ─── The companion "যত্ন" (components/brand/companion.tsx) ──────────────
+   A glossy yellow blob with glowing eyes and a blue plus, drawn in CSS and
+   sized by --cs. Floats, breathes and blinks; eyes follow --lx / --ly
+   (-1…1). data-mood="happy" hops once, "nod" nods. Decorative only. */
+.companion {
+  --cs: 6rem;
+  position: relative;
+  width: var(--cs);
+  height: calc(var(--cs) * 1.36);
+  font-size: var(--cs);
+  flex: none;
+}
+.companion .c-flt {
+  position: absolute;
+  inset: 0;
+}
+.companion .c-body {
+  position: absolute;
+  left: 0;
+  bottom: 0.12em;
+  width: 1em;
+  height: 0.96em;
+  border-radius: 52% 48% 46% 50% / 56% 56% 44% 44%;
+  background: radial-gradient(circle at 34% 26%, #fff7d1 0 7%, #ffe27a 28%, #f7c531 62%, #e19b12 100%);
+  box-shadow:
+    inset -0.09em -0.12em 0.2em rgb(170 95 0 / 0.35),
+    inset 0.08em 0.09em 0.17em rgb(255 255 255 / 0.55);
+  transform-origin: 50% 100%;
+}
+.companion .c-eyes {
+  position: absolute;
+  inset-inline: 0;
+  top: 0.36em;
+  display: flex;
+  justify-content: center;
+  gap: 0.2em;
+  transform: translate(calc(var(--lx, 0) * 0.05em), calc(var(--ly, 0) * 0.035em));
+  transition: transform 0.3s ease-out;
+}
+.companion .c-eye {
+  width: 0.19em;
+  height: 0.13em;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0.08em rgb(255 255 255 / 0.95);
+}
+.companion .c-eye:first-child {
+  rotate: 8deg;
+}
+.companion .c-eye:last-child {
+  rotate: -8deg;
+}
+.companion .c-plus {
+  position: absolute;
+  left: 50%;
+  top: -0.02em;
+  width: 0.28em;
+  height: 0.28em;
+  margin-left: -0.14em;
+}
+.companion .c-plus i {
+  position: absolute;
+  border-radius: 0.045em;
+  background: linear-gradient(145deg, #7d93ff, #3550d6 70%);
+  box-shadow:
+    inset -0.015em -0.02em 0.03em rgb(0 0 40 / 0.3),
+    inset 0.012em 0.012em 0.025em rgb(255 255 255 / 0.45);
+}
+.companion .c-plus i:first-child {
+  left: 0.095em;
+  top: 0;
+  width: 0.09em;
+  height: 0.28em;
+}
+.companion .c-plus i:last-child {
+  left: 0;
+  top: 0.095em;
+  width: 0.28em;
+  height: 0.09em;
+}
+.companion .c-shd {
+  position: absolute;
+  left: 0.15em;
+  bottom: 0;
+  width: 0.7em;
+  height: 0.08em;
+  border-radius: 50%;
+  background: rgb(120 80 0 / 0.22);
+}
+.dark .companion .c-shd {
+  background: rgb(0 0 0 / 0.45);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .companion .c-flt {
+    animation: c-flt 3.8s ease-in-out infinite;
+  }
+  .companion .c-body {
+    animation: c-breath 3.8s ease-in-out infinite;
+  }
+  .companion .c-eye {
+    animation: c-blink 4.6s infinite;
+  }
+  .companion .c-plus {
+    animation: c-plus 3.8s ease-in-out infinite;
+  }
+  .companion .c-shd {
+    animation: c-shd 3.8s ease-in-out infinite;
+  }
+  .companion[data-mood="happy"] .c-flt {
+    animation: c-hop 0.75s var(--ease-smooth);
+  }
+  .companion[data-mood="happy"] .c-body {
+    animation: c-squash 0.75s var(--ease-smooth);
+  }
+  .companion[data-mood="happy"] .c-eye {
+    animation: none;
+    transform: scaleY(0.35) translateY(-0.03em);
+  }
+  .companion[data-mood="nod"] .c-flt {
+    animation: c-nod 0.6s var(--ease-smooth);
+  }
+}
+@keyframes c-flt {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-0.05em);
+  }
+}
+@keyframes c-breath {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.025, 0.975);
+  }
+}
+@keyframes c-shd {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.86);
+    opacity: 0.65;
+  }
+}
+@keyframes c-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.12);
+  }
+}
+@keyframes c-plus {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-12deg);
+  }
+  50% {
+    transform: translateY(-0.03em) rotate(4deg);
+  }
+}
+@keyframes c-hop {
+  0% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-0.22em);
+  }
+  55% {
+    transform: translateY(0);
+  }
+  72% {
+    transform: translateY(-0.06em);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes c-squash {
+  0% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.08, 0.9);
+  }
+  30% {
+    transform: scale(0.94, 1.07);
+  }
+  55% {
+    transform: scale(1.07, 0.93);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes c-nod {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  35% {
+    transform: rotate(-7deg);
+  }
+  70% {
+    transform: rotate(5deg);
+  }
+}
+
+/* Companion card: pastel glows behind "যত্ন". */
+@utility companion-glow {
+  background:
+    radial-gradient(14rem 12rem at 14% 42%, var(--glow-peach), transparent 70%),
+    radial-gradient(14rem 10rem at 100% 0%, var(--glow-blue), transparent 70%), var(--card);
+}
+/* What the companion says: a bubble with a tail on its start side. */
+@utility bubble {
+  position: relative;
+  border-radius: 0.375rem 1.125rem 1.125rem 1.125rem;
+  background-color: var(--background);
+  padding: 0.6875rem 0.875rem;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline-start: -0.45rem;
+    width: 0.5rem;
+    height: 0.6rem;
+    background: inherit;
+    clip-path: polygon(100% 0, 0 0, 100% 100%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transform-origin: 0 0;
+    animation: bubble-in 520ms var(--ease-snap) 200ms both;
+  }
+}
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+/* ─── Chat (features/consults) ─────────────────────────────────────────── */
+/* A new message pops in from below. */
+@utility msg-pop {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: msg-pop 380ms var(--ease-snap) both;
+  }
+}
+@keyframes msg-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.94);
+  }
+}
+/* Typing: three dots bounce in turn (children get --i 0, 1, 2). */
+@utility typing-dot {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: typing-dot 1.2s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 150ms);
+  }
+}
+@keyframes typing-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-5px);
+    opacity: 1;
+  }
+}
+/* A card that just arrived (a prescription) glows once. */
+@utility arrive-flash {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 45%, transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &::after {
+      animation: arrive-flash 1.6s var(--ease-smooth) 300ms;
+    }
+  }
+}
+@keyframes arrive-flash {
+  0%,
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
