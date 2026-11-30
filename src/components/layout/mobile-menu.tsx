@@ -182,7 +182,7 @@ export function MobileMenu() {
                 ) : null}
               </div>
             ) : user === null ? (
-              <div className="grid gap-2.5 rounded-(--radius-xl) bg-primary/8 p-3">
+              <div className="grid gap-2.5 rounded-(--radius-xl) bg-accent p-3">
                 <p className="flex items-center gap-2 text-sm font-semibold">
                   <UserRound aria-hidden="true" className="size-4.5 text-primary" />
                   {t("menu.account")}
@@ -209,7 +209,7 @@ export function MobileMenu() {
                         className={(active) =>
                           cn(
                             "flex h-11 items-center gap-3 rounded-(--radius-lg) px-2 text-[0.9375rem] font-semibold transition-[background-color,color] duration-(--motion-fast)",
-                            active ? "bg-primary/10 text-primary" : "hover:bg-muted",
+                            active ? "bg-accent text-accent-foreground" : "hover:bg-muted",
                           )
                         }
                       >

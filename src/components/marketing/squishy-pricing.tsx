@@ -51,7 +51,7 @@ function Card({ plan, index }: { plan: PricingCard; index: number }) {
           : ({ rotateX: rx, rotateY: ry, transformPerspective: 900, "--i": index } as CSSProperties)
       }
       className={cn(
-        "glow-border relative grid content-start gap-5 rounded-(--radius-2xl) p-6 shadow-(--shadow-card) transition-shadow duration-(--motion-base) hover:shadow-(--shadow-card-hover) sm:p-8",
+        "relative grid content-start gap-5 rounded-(--radius-2xl) p-6 shadow-(--shadow-card) transition-shadow duration-(--motion-base) hover:shadow-(--shadow-card-hover) sm:p-8",
         plan.featured
           ? "bg-primary text-primary-foreground lg:-my-4 lg:py-12"
           : "bg-card text-card-foreground",
@@ -94,7 +94,7 @@ function Card({ plan, index }: { plan: PricingCard; index: number }) {
             <span
               className={cn(
                 "grid size-5 shrink-0 place-items-center rounded-full",
-                plan.featured ? "bg-primary-foreground/20" : "bg-primary/12 text-primary",
+                plan.featured ? "bg-primary-foreground/20" : "bg-accent text-accent-foreground",
               )}
             >
               <Check aria-hidden="true" className="size-3.5" />

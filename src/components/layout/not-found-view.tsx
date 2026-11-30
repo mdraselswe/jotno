@@ -1,6 +1,6 @@
 import { House } from "lucide-react";
 import type { CSSProperties } from "react";
-import { Planet } from "@/components/illustrations/planet";
+import { Companion } from "@/components/brand/companion";
 import { BackButton } from "@/components/layout/back-button";
 import { StatusScene } from "@/components/layout/status-scene";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -41,7 +41,7 @@ function Stars({ className }: { className?: string }) {
 
 /**
  * The 404 page body, shared by app/[locale]/not-found.tsx and
- * app/global-not-found.tsx: "4 🪐 4" floating with the pointer, stars, and a
+ * app/global-not-found.tsx: "4 (companion) 4" floating with the pointer, stars, and a
  * way out (home, back, the main links).
  */
 export function NotFoundView({ t, locale, className }: { t: Translate; locale: string; className?: string }) {
@@ -53,7 +53,7 @@ export function NotFoundView({ t, locale, className }: { t: Translate; locale: s
       art={
         <div className="relative px-6">
           <Stars className="absolute -top-10 -left-16 -z-10 h-[calc(100%+5rem)] w-[calc(100%+8rem)] parallax [--depth:-10]" />
-          <p
+          <div
             aria-hidden="true"
             className="flex items-center font-heading text-[clamp(5.5rem,26vw,10rem)] leading-none font-semibold tracking-tight text-primary select-none"
           >
@@ -63,14 +63,15 @@ export function NotFoundView({ t, locale, className }: { t: Translate; locale: s
               </span>
             </span>
             <span className="-mx-[0.04em] parallax [--depth:20]">
-              <Planet className="size-[1.05em] float text-primary" style={i(1)} />
+              {/* The companion stands in for the 0 (A+C, ADR 0017). */}
+              <Companion size="0.92em" live className="mx-[0.04em] translate-y-[0.04em]" />
             </span>
             <span className="parallax [--depth:10]">
               <span className="inline-block float" style={i(2)}>
                 4
               </span>
             </span>
-          </p>
+          </div>
         </div>
       }
       title={t("notFound.title")}

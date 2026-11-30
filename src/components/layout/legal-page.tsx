@@ -65,9 +65,7 @@ export async function LegalPage({ doc }: { doc: LegalDoc }) {
             }))}
           />
           <div className="grid max-w-3xl gap-3">
-            <h1 className="font-heading text-4xl leading-[1.05] font-extrabold tracking-tight text-balance md:text-6xl">
-              {page.title}
-            </h1>
+            <h1 className="title-display text-4xl md:text-6xl">{page.title}</h1>
             <p className="text-lg text-pretty text-muted-foreground">{page.sub}</p>
             <p className="justify-self-start rounded-full bg-card px-3 py-1 text-sm text-muted-foreground shadow-(--shadow-control)">
               <time dateTime={LEGAL_UPDATED}>{t("legal.updated", { date: fmt.date(updated) })}</time>
@@ -79,7 +77,7 @@ export async function LegalPage({ doc }: { doc: LegalDoc }) {
       <div className="container-page grid grid-cols-1 gap-8 py-10 md:py-14 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
         <nav aria-labelledby="toc-h" className="lg:sticky lg:top-24 lg:self-start">
           {/* Phones: folded so the text starts right away */}
-          <details className="group rounded-(--radius-xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 lg:hidden">
+          <details className="group rounded-(--radius-xl) bg-card p-4 shadow-(--shadow-card) lg:hidden">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">
               <span id="toc-h">{t("pubui.legal.toc")}</span>
               <ChevronDown
@@ -111,8 +109,8 @@ export async function LegalPage({ doc }: { doc: LegalDoc }) {
               ))}
             </section>
           ))}
-          <aside className="flex gap-4 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) ring-1 ring-foreground/6">
-            <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-primary/10 text-primary">
+          <aside className="flex gap-4 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card)">
+            <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-tile-blue text-white">
               <Mail aria-hidden="true" className="size-5" />
             </span>
             <div className="grid min-w-0 gap-1">

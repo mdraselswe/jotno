@@ -42,7 +42,7 @@ export function SiteHeader({ cart }: { cart?: ReactNode }) {
 
   return (
     <header className="sticky top-0 z-40 px-2 pt-2 [view-transition-name:site-header] sm:px-4 sm:pt-3 print:hidden">
-      <div className="mx-auto flex h-14 max-w-6xl header-settle items-center gap-2 rounded-(--radius-2xl) bg-card/70 ps-3 pe-2 ring-1 ring-foreground/6 backdrop-blur-xl supports-[backdrop-filter]:bg-card/55 sm:gap-3 sm:ps-4">
+      <div className="mx-auto flex h-14 max-w-6xl header-settle items-center gap-2 rounded-(--radius-2xl) bg-card/70 ps-3 pe-2 backdrop-blur-xl supports-[backdrop-filter]:bg-card/55 sm:gap-3 sm:ps-4">
         <Link href={localeHref(locale, ROUTES.home)} className="group">
           <Logo locale={locale} animated />
         </Link>
@@ -51,7 +51,7 @@ export function SiteHeader({ cart }: { cart?: ReactNode }) {
           className="ms-4 hidden items-center gap-1 text-sm font-medium whitespace-nowrap lg:flex"
         >
           {links(
-            "rounded-(--control-radius) px-3 py-1.5 transition-[color,background-color] duration-(--motion-fast) hover:bg-foreground/5 aria-[current=page]:bg-foreground aria-[current=page]:text-background",
+            "rounded-(--control-radius) px-3 py-1.5 transition-[color,background-color] duration-(--motion-fast) hover:bg-foreground/5 aria-[current=page]:bg-secondary aria-[current=page]:text-foreground",
           )}
         </nav>
         <div className="ms-auto flex min-w-0 items-center gap-1 sm:gap-1.5">

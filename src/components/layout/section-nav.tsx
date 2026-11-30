@@ -32,7 +32,8 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { Suspense, useEffect, useRef, type ReactNode, type RefObject } from "react";
 import type { AppRoute } from "@/config/routes";
 import { useLocale, useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
@@ -105,7 +106,7 @@ function ChipNav({ links, label }: { links: readonly SectionLink[]; label: Messa
   return (
     <nav
       aria-label={t(label)}
-      className="sticky top-[4.25rem] z-30 -mx-4 min-w-0 bg-background/85 px-4 py-2 backdrop-blur-md lg:hidden"
+      className="sticky top-[4.25rem] z-30 -mx-4 min-w-0 bg-background/88 px-4 py-2 backdrop-blur-xl lg:hidden"
     >
       <ul
         ref={row}
@@ -120,10 +121,10 @@ function ChipNav({ links, label }: { links: readonly SectionLink[]; label: Messa
                 match={link.exact ? "exact" : "prefix"}
                 className={(active) =>
                   cn(
-                    "flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-semibold whitespace-nowrap ring-1 transition-[background-color,color,box-shadow] duration-(--motion-fast)",
+                    "flex h-10 press items-center gap-2 rounded-full px-3.5 text-sm font-semibold whitespace-nowrap transition-[background-color,color,box-shadow,scale] duration-(--motion-fast)",
                     active
-                      ? "bg-foreground text-background ring-foreground"
-                      : "bg-card text-foreground/80 ring-foreground/10 hover:text-foreground",
+                      ? "bg-primary text-primary-foreground shadow-(--shadow-primary)"
+                      : "bg-card text-foreground/80 shadow-(--shadow-control) hover:text-foreground",
                   )
                 }
               >
@@ -138,7 +139,35 @@ function ChipNav({ links, label }: { links: readonly SectionLink[]; label: Messa
   );
 }
 
-/** Desktop: a sticky sidebar with grouped rows. */
+/**
+ * The sidebar's highlight follows the current row: after each navigation it
+ * measures the row marked aria-current and slides there (snap curve), the
+ * way the prototype's 236px sidebar does. Reads the path, so it streams in
+ * under Suspense; until then (and with no current row) it is hidden.
+ */
+function HighlightSync({ list }: { list: RefObject<HTMLDivElement | null> }) {
+  const pathname = usePathname();
+  useEffect(() => {
+    const ul = list.current;
+    if (!ul) return;
+    const place = () => {
+      const current = ul.querySelector<HTMLElement>("[aria-current=page]");
+      if (!current) {
+        ul.style.setProperty("--hl-o", "0");
+        return;
+      }
+      ul.style.setProperty("--hl-y", `${current.offsetTop}px`);
+      ul.style.setProperty("--hl-h", `${current.offsetHeight}px`);
+      ul.style.setProperty("--hl-o", "1");
+    };
+    // ActiveLink marks the row in the same commit; wait one frame for layout.
+    const frame = requestAnimationFrame(place);
+    return () => cancelAnimationFrame(frame);
+  }, [pathname, list]);
+  return null;
+}
+
+/** Desktop: a sticky sidebar with grouped rows and a sliding highlight. */
 function SideNav({
   links,
   label,
@@ -153,55 +182,68 @@ function SideNav({
   const locale = useLocale();
   const t = useT();
   const TitleIcon = titleIcon ? SECTION_ICONS[titleIcon] : null;
+  const list = useRef<HTMLDivElement>(null);
   return (
     <nav aria-label={t(label)} className="sticky top-24 hidden self-start lg:block">
-      <div className="grid gap-1 rounded-(--radius-2xl) bg-card p-2 shadow-(--shadow-card) ring-1 ring-foreground/6">
+      <div className="grid gap-1 rounded-(--radius-3xl) bg-card p-2 shadow-(--shadow-card)">
         {title ? (
-          <p className="flex items-center gap-2 px-2.5 pt-2 pb-3 font-heading text-base font-bold">
+          <p className="flex items-center gap-2.5 px-2.5 pt-2 pb-3 font-heading text-lg font-bold">
             {TitleIcon ? (
-              <span className="grid size-8 place-items-center rounded-(--radius-md) bg-primary text-primary-foreground">
-                <TitleIcon aria-hidden="true" className="size-4" />
+              <span className="grid size-[2.125rem] place-items-center rounded-[0.625rem] bg-tile-blue text-white">
+                <TitleIcon aria-hidden="true" className="size-[1.125rem]" />
               </span>
             ) : null}
             {t(title)}
           </p>
         ) : null}
-        <ul className="grid gap-0.5">
-          {links.map((link) => {
-            const Icon = SECTION_ICONS[link.icon ?? "list"];
-            return (
-              <li key={link.href}>
-                {link.group ? (
-                  <p className="px-2.5 pt-4 pb-1.5 text-[0.6875rem] font-bold tracking-wide text-muted-foreground uppercase">
-                    {t(link.group)}
-                  </p>
-                ) : null}
-                <ActiveLink
-                  href={localeHref(locale, link.href)}
-                  match={link.exact ? "exact" : "prefix"}
-                  className={(active) =>
-                    cn(
-                      "group flex h-10 items-center gap-3 rounded-(--radius-lg) px-2.5 text-sm font-medium transition-[background-color,color] duration-(--motion-fast)",
-                      active
-                        ? "bg-primary/10 font-semibold text-primary"
-                        : "text-foreground/75 hover:bg-muted hover:text-foreground",
-                    )
-                  }
-                >
-                  {(active) => (
-                    <>
-                      <Icon
-                        aria-hidden="true"
-                        className={cn("size-4.5 shrink-0", active ? "text-primary" : "text-muted-foreground")}
-                      />
-                      <span className="truncate">{t(link.label)}</span>
-                    </>
-                  )}
-                </ActiveLink>
-              </li>
-            );
-          })}
-        </ul>
+        <div ref={list} className="relative">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-(--hl-h,2.75rem) translate-y-(--hl-y,0) rounded-(--radius-lg) bg-secondary opacity-(--hl-o,0) transition-[translate,height,opacity] duration-(--motion-slow) ease-snap"
+          />
+          <Suspense fallback={null}>
+            <HighlightSync list={list} />
+          </Suspense>
+          <ul className="grid gap-0.5">
+            {links.map((link) => {
+              const Icon = SECTION_ICONS[link.icon ?? "list"];
+              return (
+                <li key={link.href}>
+                  {link.group ? (
+                    <p className="px-2.5 pt-4 pb-1.5 text-xs font-semibold text-muted-foreground">
+                      {t(link.group)}
+                    </p>
+                  ) : null}
+                  <ActiveLink
+                    href={localeHref(locale, link.href)}
+                    match={link.exact ? "exact" : "prefix"}
+                    className={(active) =>
+                      cn(
+                        "group relative flex h-11 items-center gap-3 rounded-(--radius-lg) px-2.5 text-[0.9375rem] font-medium transition-[background-color,color] duration-(--motion-fast)",
+                        active
+                          ? "font-semibold text-foreground"
+                          : "text-foreground/75 hover:bg-muted/70 hover:text-foreground",
+                      )
+                    }
+                  >
+                    {(active) => (
+                      <>
+                        <Icon
+                          aria-hidden="true"
+                          className={cn(
+                            "size-[1.1875rem] shrink-0 transition-colors duration-(--motion-fast)",
+                            active ? "text-primary" : "text-muted-foreground",
+                          )}
+                        />
+                        <span className="truncate">{t(link.label)}</span>
+                      </>
+                    )}
+                  </ActiveLink>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
     </nav>
   );
@@ -230,7 +272,7 @@ export function SectionLayout({
   children: ReactNode;
 }) {
   return (
-    <div className="container-page grid grid-cols-[minmax(0,1fr)] gap-4 pt-3 pb-10 lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:gap-8 lg:py-10 print:block print:p-0">
+    <div className="container-page grid grid-cols-[minmax(0,1fr)] gap-4 pt-3 pb-10 lg:grid-cols-[14.75rem_minmax(0,1fr)] lg:gap-8 lg:py-10 print:block print:p-0">
       <div className="contents print:hidden">
         <ChipNav links={links} label={label} />
         <SideNav links={links} label={label} title={title} titleIcon={titleIcon} />

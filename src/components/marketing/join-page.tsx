@@ -91,13 +91,13 @@ export function JoinPage({
   return (
     <div className="grid">
       {/* Hero */}
-      <section data-no-reveal className="relative overflow-hidden surface-soft dots">
+      <section data-no-reveal className="relative overflow-hidden">
         <div className="container-page grid items-center gap-10 py-10 md:grid-cols-[1.1fr_1fr] md:py-16">
           <div className="grid gap-5">
             <p className="justify-self-start rounded-full bg-card px-3 py-1 text-sm font-semibold shadow-(--shadow-control)">
               {c.eyebrow}
             </p>
-            <h1 className="font-heading text-[2.5rem] leading-[1.04] tracking-tight text-balance sm:text-6xl lg:text-[4rem]">
+            <h1 className="title-display text-[2.5rem] sm:text-6xl lg:text-[4rem]">
               <Title text={c.title} />
             </h1>
             <p className="max-w-xl text-lg text-pretty text-muted-foreground">{f(c.body)}</p>
@@ -138,14 +138,14 @@ export function JoinPage({
                 data-animate
                 className="flex gap-3.5 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) sm:p-5"
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-primary/10 text-primary">
+                <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-tile-blue text-white">
                   <Icon aria-hidden="true" className="size-5" />
                 </span>
                 <div className="grid min-w-0 flex-1 content-start gap-1">
                   <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                     <h3 className="font-heading font-bold tracking-tight">{item.title}</h3>
                     {item.tag ? (
-                      <span className="rounded-full bg-success/12 px-2 py-0.5 text-xs font-semibold text-success tabular-nums dark:text-[color-mix(in_oklch,var(--success),white_35%)]">
+                      <span className="rounded-full bg-soft-green px-2 py-0.5 text-xs font-semibold text-ink-green tabular-nums dark:text-[color-mix(in_oklch,var(--success),white_35%)]">
                         {f(item.tag)}
                       </span>
                     ) : null}
@@ -165,9 +165,7 @@ export function JoinPage({
         <div className="relative grid gap-8 rounded-(--radius-3xl) surface-sun p-6 shadow-(--shadow-card) sm:p-10 md:grid-cols-[1.4fr_1fr] md:items-center">
           <PeekingPet kind={pets[1]} delay={2} className="left-[10%]" />
           <div className="grid gap-5">
-            <h2 className="font-heading text-3xl leading-tight font-extrabold tracking-tight text-balance md:text-4xl">
-              {c.stepsTitle}
-            </h2>
+            <h2 className="title-display text-3xl md:text-4xl">{c.stepsTitle}</h2>
             <ol className="grid gap-3">
               {c.steps.map((s, n) => (
                 <li key={s} className="flex items-center gap-3">

@@ -25,6 +25,7 @@ import { adopt } from "./adopt";
 import { followup } from "./followup";
 import { couponText } from "./coupon";
 import { switchText } from "./switch";
+import { ac } from "./ac";
 
 /**
  * Jotno's UI text, one pack per area (both languages side by side).
@@ -58,6 +59,7 @@ const PACKS = [
   followup,
   switchText,
   couponText,
+  ac,
 ] as const;
 
 type Merge<T extends readonly { en: object }[]> = T extends readonly [infer H, ...infer R]

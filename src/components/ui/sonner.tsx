@@ -31,7 +31,7 @@ export function Toaster(props: ToasterProps) {
       containerAriaLabel={t("toast.region")}
       className="toaster group"
       icons={{
-        success: <CircleCheck className="size-4 text-success" aria-hidden="true" />,
+        success: <CircleCheck className="size-4 text-ink-green" aria-hidden="true" />,
         info: <Info className="size-4 text-info" aria-hidden="true" />,
         warning: <TriangleAlert className="size-4 text-warning" aria-hidden="true" />,
         error: <OctagonX className="size-4 text-destructive" aria-hidden="true" />,

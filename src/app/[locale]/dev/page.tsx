@@ -14,6 +14,7 @@ import { isProduction } from "@/config";
 import { localePath } from "@/config/locale";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { cn } from "@/lib/utils";
+import { AcKit } from "./ac-kit";
 import { ComponentGallery } from "./component-gallery";
 import { CrashButton } from "./crash-button";
 
@@ -32,13 +33,13 @@ const COLORS = [
   ["secondary", "bg-secondary text-secondary-foreground"],
   ["muted", "bg-muted text-muted-foreground"],
   ["accent", "bg-accent text-accent-foreground"],
-  ["destructive", "bg-destructive/10 text-destructive"],
+  ["destructive", "bg-soft-red text-ink-red"],
   ["success", "bg-success text-success-foreground"],
   ["warning", "bg-warning text-warning-foreground"],
   ["info", "bg-info text-info-foreground"],
 ] as const;
 
-const VARIANTS = ["default", "secondary", "outline", "ghost", "destructive", "link"] as const;
+const VARIANTS = ["default", "soft", "secondary", "outline", "ghost", "destructive", "link"] as const;
 
 const EASINGS = ["ease-out-quart", "ease-out-expo", "ease-in-out-quart", "ease-spring"] as const;
 
@@ -122,6 +123,11 @@ export default async function DevPage() {
             ))}
             <Button disabled>disabled</Button>
           </div>
+        </section>
+
+        <section className="grid gap-4">
+          <h2 className="text-xl font-semibold">A+C kit (ADR 0017)</h2>
+          <AcKit base={localePath(locale, "/dev/")} />
         </section>
 
         <section className="grid gap-4">

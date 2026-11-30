@@ -111,12 +111,16 @@ export function ErrorView({
                 aria-label={copied ? t("error.copied") : t("error.copy")}
                 title={copied ? t("error.copied") : t("error.copy")}
               >
-                {copied ? <Check aria-hidden="true" className="text-success" /> : <Copy aria-hidden="true" />}
+                {copied ? (
+                  <Check aria-hidden="true" className="text-ink-green" />
+                ) : (
+                  <Copy aria-hidden="true" />
+                )}
               </Button>
             </p>
           ) : null}
           {!isProduction && error instanceof Error ? (
-            <details className="mt-4 max-w-md rounded-lg border bg-muted/50 p-3 text-start text-xs">
+            <details className="mt-4 max-w-md rounded-lg border bg-secondary p-3 text-start text-xs">
               <summary className="cursor-pointer font-medium">{t("error.details")}</summary>
               <pre className="mt-2 overflow-x-auto whitespace-pre-wrap">{error.message}</pre>
             </details>

@@ -2,13 +2,16 @@ import type { LucideIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Companion } from "@/components/brand/companion";
 import { cn } from "@/lib/utils";
+import { IconTile, type TileTone } from "./grouped-list";
 
 /**
  * Shared building blocks for app screens (account, vet dashboard, admin,
  * shop, checkout). Server-safe (no hooks), tokens only, so every page reads
- * the same: a clear header, stat tiles, cards with a title row, tables that
- * become stacked cards on phones, honest empty states and status badges.
+ * the same: a big round title, stat tiles, white cards on the grey page,
+ * tables that become one grouped list on phones, honest empty states (with
+ * the companion) and soft status pills. The A+C look: ADR 0017.
  */
 
 /** Page title row: optional icon tile, title, one line of help, actions on the right (below on phones). */
@@ -30,16 +33,10 @@ export function PageHeader({
   return (
     <header className={cn("flex flex-wrap items-end justify-between gap-x-6 gap-y-4", className)}>
       <div className="flex min-w-0 items-start gap-3.5">
-        {Icon ? (
-          <span className="mt-0.5 grid size-11 shrink-0 place-items-center rounded-(--radius-xl) bg-primary/10 text-primary max-sm:hidden">
-            <Icon aria-hidden="true" className="size-5.5" />
-          </span>
-        ) : null}
+        {Icon ? <IconTile icon={Icon} size="lg" className="mt-1 max-sm:hidden" /> : null}
         <div className="grid min-w-0 gap-1">
-          {eyebrow ? <p className="text-xs font-semibold text-primary">{eyebrow}</p> : null}
-          <h1 className="font-heading text-2xl leading-tight font-bold tracking-tight text-balance md:text-3xl">
-            {title}
-          </h1>
+          {eyebrow ? <p className="text-[0.8125rem] font-semibold text-primary">{eyebrow}</p> : null}
+          <h1 className="title-display text-[1.875rem] md:text-[2.375rem]">{title}</h1>
           {sub ? (
             <p className="max-w-2xl text-sm text-pretty text-muted-foreground md:text-base">{sub}</p>
           ) : null}
@@ -50,20 +47,21 @@ export function PageHeader({
   );
 }
 
+/** White tiles; only "needs attention" tints the whole tile. */
 const TONES = {
   default: "bg-card",
-  primary: "bg-primary/8 ring-primary/20",
-  success: "bg-success/10 ring-success/25",
-  warning: "bg-warning/15 ring-warning/40",
-  danger: "bg-destructive/8 ring-destructive/25",
+  primary: "bg-card",
+  success: "bg-card",
+  warning: "bg-soft-amber",
+  danger: "bg-soft-red",
 } as const;
-const ICON_TONES = {
-  default: "bg-muted text-foreground/75",
-  primary: "bg-primary text-primary-foreground",
-  success: "bg-success text-success-foreground",
-  warning: "bg-warning text-warning-foreground",
-  danger: "bg-destructive text-white",
-} as const;
+const ICON_TONES: Record<keyof typeof TONES, TileTone> = {
+  default: "gray",
+  primary: "blue",
+  success: "green",
+  warning: "amber",
+  danger: "red",
+};
 export type Tone = keyof typeof TONES;
 
 /** One number with a label (and an optional link, hint and tone for "needs attention"). */
@@ -86,20 +84,16 @@ export function StatCard({
     <>
       <div className="flex items-start justify-between gap-2">
         <p className="text-xs font-medium text-muted-foreground sm:text-sm">{label}</p>
-        {Icon ? (
-          <span
-            className={cn("grid size-8 shrink-0 place-items-center rounded-(--radius-md)", ICON_TONES[tone])}
-          >
-            <Icon aria-hidden="true" className="size-4" />
-          </span>
-        ) : null}
+        {Icon ? <IconTile icon={Icon} tone={ICON_TONES[tone]} size="sm" /> : null}
       </div>
-      <p className="font-heading text-2xl leading-none font-bold tabular-nums sm:text-3xl">{value}</p>
+      <p className="font-heading text-[1.75rem] leading-none font-bold tabular-nums sm:text-[2rem]">
+        {value}
+      </p>
       {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
     </>
   );
   const cls = cn(
-    "grid content-between gap-3 rounded-(--radius-2xl) p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-5",
+    "grid content-between gap-3 rounded-(--radius-2xl) p-4 shadow-(--shadow-card) sm:p-5",
     TONES[tone],
   );
   return href ? (
@@ -107,7 +101,7 @@ export function StatCard({
       href={href}
       className={cn(
         cls,
-        "transition-[box-shadow,translate] duration-(--motion-base) ease-(--ease-ui) hover:-translate-y-0.5 hover:shadow-(--shadow-card-hover) focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+        "press transition-[box-shadow,scale] duration-(--motion-base) ease-(--ease-ui) hover:shadow-(--shadow-card-hover) focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
       )}
     >
       {body}
@@ -145,16 +139,16 @@ export function SectionCard({
   return (
     <section
       className={cn(
-        "grid content-start overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card) ring-1 ring-foreground/6",
+        "grid content-start overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card)",
         className,
       )}
     >
       {title ? (
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3.5 sm:px-5">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-4 py-3.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
-            {Icon ? <Icon aria-hidden="true" className="size-4.5 shrink-0 text-primary" /> : null}
+            {Icon ? <IconTile icon={Icon} size="sm" /> : null}
             <div className="grid min-w-0">
-              <h2 className="truncate font-heading text-base font-semibold">{title}</h2>
+              <h2 className="truncate font-heading text-[1.0625rem] leading-snug font-bold">{title}</h2>
               {description ? <p className="text-xs text-muted-foreground">{description}</p> : null}
             </div>
           </div>
@@ -166,7 +160,10 @@ export function SectionCard({
   );
 }
 
-/** Nothing to show yet: an icon, one sentence, and the next step. */
+/**
+ * Nothing to show yet: the companion (or a quieter icon), one sentence, and
+ * the next step.
+ */
 export function EmptyState({
   icon: Icon,
   title,
@@ -183,15 +180,17 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "grid justify-items-center gap-3 rounded-(--radius-2xl) border border-dashed border-foreground/15 bg-card/50 px-6 py-12 text-center",
+        "grid justify-items-center gap-3 rounded-(--radius-3xl) px-6 py-10 text-center shadow-(--shadow-card) companion-glow",
         className,
       )}
     >
       {Icon ? (
-        <span className="grid size-14 place-items-center rounded-full bg-primary/10 text-primary">
+        <span className="grid size-14 place-items-center rounded-full bg-soft-blue text-ink-blue">
           <Icon aria-hidden="true" className="size-6" />
         </span>
-      ) : null}
+      ) : (
+        <Companion size="4.5rem" live />
+      )}
       <p className="font-heading text-lg font-semibold text-balance">{title}</p>
       {body ? <p className="max-w-sm text-sm text-pretty text-muted-foreground">{body}</p> : null}
       {action ? <div className="mt-1 flex flex-wrap justify-center gap-2">{action}</div> : null}
@@ -200,16 +199,16 @@ export function EmptyState({
 }
 
 const BADGE_TONES = {
-  neutral: "bg-muted text-foreground/80",
-  primary: "bg-primary/12 text-primary",
-  success: "bg-success/15 text-success dark:text-[color-mix(in_oklch,var(--success),white_35%)]",
-  warning: "bg-warning/25 text-warning-foreground dark:text-warning",
-  danger: "bg-destructive/12 text-destructive",
-  info: "bg-info/12 text-info dark:text-[color-mix(in_oklch,var(--info),white_35%)]",
+  neutral: "bg-muted text-foreground/75",
+  primary: "bg-soft-blue text-ink-blue",
+  success: "bg-soft-green text-ink-green",
+  warning: "bg-soft-amber text-ink-amber",
+  danger: "bg-soft-red text-ink-red",
+  info: "bg-soft-violet text-ink-violet",
 } as const;
 export type BadgeTone = keyof typeof BADGE_TONES;
 
-/** A small status pill with a dot (paid, pending, cancelled…). */
+/** A soft status pill (paid, pending, cancelled…), like A's "শিগগির" / "ঠিক আছে" / "আজ" tags. */
 export function StatusBadge({
   tone = "neutral",
   children,
@@ -222,12 +221,11 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex h-6 w-fit shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold whitespace-nowrap",
+        "inline-flex h-6 w-fit shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs leading-none font-bold whitespace-nowrap",
         BADGE_TONES[tone],
         className,
       )}
     >
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
       {children}
     </span>
   );
@@ -267,8 +265,8 @@ export function DataTable<T>({
   const lineCols = columns.filter((c) => c !== titleCol && c.mobile !== "hide");
   return (
     <>
-      {/* Phones and tablets: cards */}
-      <ul className="grid gap-2.5 md:hidden" aria-label={caption}>
+      {/* Phones and tablets: one grouped list, full-width hairlines between rows */}
+      <ul className="grouped shadow-(--shadow-card) [--inset:0px] md:hidden" aria-label={caption}>
         {rows.map((row) => {
           const href = rowHref?.(row);
           const inner = (
@@ -287,33 +285,28 @@ export function DataTable<T>({
           return (
             <li key={rowKey(row)}>
               {href ? (
-                <Link
-                  href={href}
-                  className="grid gap-2.5 rounded-(--radius-xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 transition-shadow duration-(--motion-fast) hover:shadow-(--shadow-card-hover)"
-                >
+                <Link href={href} className="grid press gap-2.5 p-4 hover:bg-muted/50">
                   {inner}
                 </Link>
               ) : (
-                <div className="grid gap-2.5 rounded-(--radius-xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6">
-                  {inner}
-                </div>
+                <div className="grid gap-2.5 p-4">{inner}</div>
               )}
             </li>
           );
         })}
       </ul>
       {/* Desktop: table */}
-      <div className="overflow-x-auto rounded-(--radius-2xl) bg-card shadow-(--shadow-card) ring-1 ring-foreground/6 max-md:hidden">
+      <div className="overflow-x-auto rounded-(--radius-2xl) bg-card shadow-(--shadow-card) max-md:hidden">
         <table className="w-full text-sm">
           {caption ? <caption className="sr-only">{caption}</caption> : null}
           <thead>
-            <tr className="border-b bg-muted/50 text-start">
+            <tr className="border-b border-border/70 text-start">
               {columns.map((c) => (
                 <th
                   key={c.key}
                   scope="col"
                   className={cn(
-                    "px-4 py-3 text-start text-xs font-semibold whitespace-nowrap text-muted-foreground",
+                    "px-4 py-3.5 text-start text-[0.8125rem] font-semibold whitespace-nowrap text-muted-foreground",
                     c.className,
                   )}
                 >
@@ -334,7 +327,7 @@ export function DataTable<T>({
                   )}
                 >
                   {columns.map((c, i) => (
-                    <td key={c.key} className={cn("px-4 py-3 align-middle", c.className)}>
+                    <td key={c.key} className={cn("px-4 py-3.5 align-middle", c.className)}>
                       {href && i === 0 ? (
                         <Link
                           href={href}
@@ -374,10 +367,10 @@ export function FilterPills({
               href={item.href}
               aria-current={item.active ? "true" : undefined}
               className={cn(
-                "inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap ring-1 transition-colors duration-(--motion-fast)",
+                "inline-flex h-9 press items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold whitespace-nowrap transition-[background-color,color,scale] duration-(--motion-fast)",
                 item.active
-                  ? "bg-foreground text-background ring-foreground"
-                  : "bg-card text-foreground/75 ring-foreground/10 hover:text-foreground",
+                  ? "bg-foreground text-background"
+                  : "bg-card text-foreground/75 shadow-(--shadow-control) hover:text-foreground",
               )}
             >
               {item.label}

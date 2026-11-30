@@ -49,13 +49,13 @@ export function AppointmentList({
         return (
           <li
             key={r.id}
-            className="flex gap-3 rounded-(--radius-2xl) bg-card p-3 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:gap-4 sm:p-4"
+            className="flex gap-3 rounded-(--radius-2xl) bg-card p-3 shadow-(--shadow-card) sm:gap-4 sm:p-4"
           >
             <time
               dateTime={r.startsAt.toISOString()}
               className={cn(
                 "grid h-fit w-15 shrink-0 justify-items-center gap-0.5 rounded-(--radius-xl) py-2.5 text-center sm:w-17",
-                live ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
+                live ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground",
               )}
             >
               <span className="text-[0.6875rem] font-semibold">
@@ -119,7 +119,7 @@ export function AppointmentListSkeleton({ rows = 3 }: { rows?: number }) {
       {Array.from({ length: rows }, (_, i) => (
         <li
           key={i}
-          className="flex gap-3 rounded-(--radius-2xl) bg-card p-3 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:gap-4 sm:p-4"
+          className="flex gap-3 rounded-(--radius-2xl) bg-card p-3 shadow-(--shadow-card) sm:gap-4 sm:p-4"
         >
           <Skeleton className="h-19 w-15 shrink-0 rounded-(--radius-xl) sm:w-17" />
           <div className="grid flex-1 content-start gap-2">

@@ -43,7 +43,7 @@ export function StatusScene({
         className="absolute inset-x-0 top-[12%] -z-10 mx-auto size-[min(28rem,90vw)] parallax rounded-full bg-primary/12 blur-3xl [--depth:-24]"
       />
       <div className="mb-2">{art}</div>
-      <h1 className="max-w-xl text-2xl font-semibold text-balance sm:text-3xl">{title}</h1>
+      <h1 className="max-w-xl title-display text-[1.75rem] sm:text-4xl">{title}</h1>
       <div className="max-w-md text-pretty text-muted-foreground">{body}</div>
       {actions ? (
         <div className="mt-2 flex animate-in flex-wrap justify-center gap-3 delay-300 duration-(--motion-slow) ease-out-expo fill-mode-both fade-in slide-in-from-bottom-2">

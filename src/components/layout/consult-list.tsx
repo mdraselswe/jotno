@@ -71,7 +71,7 @@ export function ConsultList({
 }) {
   const now = new Date();
   return (
-    <ul className="grid gap-0.5 rounded-(--radius-2xl) bg-card p-1.5 shadow-(--shadow-card) ring-1 ring-foreground/6">
+    <ul className="grid gap-0.5 rounded-(--radius-2xl) bg-card p-1.5 shadow-(--shadow-card)">
       {items.map((c) => {
         const name = c.otherName ?? "—";
         const unread = c.unread > 0;
@@ -85,7 +85,7 @@ export function ConsultList({
               <span className="relative shrink-0">
                 <Avatar className="size-12 bg-muted">
                   {c.otherPhoto ? <AvatarImage src={c.otherPhoto} alt="" className="object-cover" /> : null}
-                  <AvatarFallback className="bg-primary/12 text-base font-semibold text-primary">
+                  <AvatarFallback className="bg-accent text-base font-semibold text-accent-foreground">
                     {name.trim().charAt(0).toUpperCase() || "?"}
                   </AvatarFallback>
                 </Avatar>
