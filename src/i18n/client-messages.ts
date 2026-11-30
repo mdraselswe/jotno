@@ -4,6 +4,8 @@ import type { Messages } from "./messages/en";
 /** Per language, the UI text client components can use; LocaleProvider ships only this (docs/adr/0012). */
 export const CLIENT_MESSAGES: Record<string, Partial<Messages>> = {
   "bn": {
+    "ac.home.due": "{pet}-এর {item}-এর তারিখ ({date}) পেরিয়ে গেছে। একজন ভেট আপনাকে সাহায্য করতে পারবেন।",
+    "ac.home.soon": "{pet}-এর {item} {date} তারিখে। আগের দিন আমি মনে করিয়ে দেব।",
     "account.appointments": "বুকিং",
     "account.consults": "আমার চ্যাট",
     "account.home": "সারসংক্ষেপ",
@@ -1670,6 +1672,8 @@ export const CLIENT_MESSAGES: Record<string, Partial<Messages>> = {
     "vetui.status.verified": "যাচাইকৃত",
   },
   "en": {
+    "ac.home.due": "{pet}'s {item} was due on {date}. A vet can help you catch up.",
+    "ac.home.soon": "{pet}'s {item} is due on {date}. I'll remind you the day before.",
     "account.appointments": "Bookings",
     "account.consults": "My chats",
     "account.home": "Overview",
