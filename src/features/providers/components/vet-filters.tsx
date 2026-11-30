@@ -192,7 +192,7 @@ export function VetFilterPanel({ idPrefix = "vf" }: { idPrefix?: string }) {
       aria-busy={pending}
     >
       <Group title={t("pubui.vets.when")}>
-        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-(--radius-lg) bg-success/8 px-3.5 py-3 ring-1 ring-success/20">
+        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-(--radius-lg) bg-soft-green px-3.5 py-3">
           <span id={onlineId} className="flex items-center gap-2 text-sm font-medium">
             <span aria-hidden="true" className="size-2 rounded-full bg-success" />
             {t("vets.onlyOnline")}

@@ -71,9 +71,7 @@ export function FeaturedPlans({
                 key={p.days}
                 className={cn(
                   "relative grid cursor-pointer gap-3 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 transition-[box-shadow,translate] duration-(--motion-base) ease-(--ease-ui) has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-disabled:cursor-not-allowed has-disabled:opacity-60 sm:p-5",
-                  on
-                    ? "ring-2 ring-primary"
-                    : "ring-foreground/8 hover:-translate-y-0.5 hover:shadow-(--shadow-card-hover)",
+                  on ? "ring-2 ring-primary" : "ring-foreground/8 hover:shadow-(--shadow-card-hover)",
                 )}
               >
                 <input

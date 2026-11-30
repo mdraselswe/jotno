@@ -53,18 +53,18 @@ async function Book({ params }: { params: Promise<{ slug: string }> }) {
       </Link>
 
       {/* Vet summary */}
-      <header className="grid gap-4 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-5">
+      <header className="grid gap-4 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) sm:p-5">
         <div className="flex items-center gap-4">
           <VetPhoto vet={vet} className="size-16 sm:size-18" />
           <div className="grid min-w-0 flex-1 gap-1">
-            <h1 className="font-heading text-xl leading-tight font-bold tracking-tight text-balance sm:text-2xl">
+            <h1 className="title-display text-xl sm:text-2xl">
               {t("appt.bookTitle", { name: vet.displayName })}
             </h1>
             {vet.title ? <p className="truncate text-sm text-muted-foreground">{vet.title}</p> : null}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
               {vet.rating != null && vet.ratingCount > 0 ? (
                 <span className="inline-flex items-center gap-1 font-medium">
-                  <Star aria-hidden="true" className="size-4 fill-highlight text-highlight" />
+                  <Star aria-hidden="true" className="size-4 fill-tile-amber text-tile-amber" />
                   {t("ownerui.book.rating", {
                     r: fmt.number(vet.rating, { maximumFractionDigits: 1 }),
                     n: fmt.number(vet.ratingCount),
@@ -87,7 +87,7 @@ async function Book({ params }: { params: Promise<{ slug: string }> }) {
           </p>
         ) : null}
         <dl className="grid grid-cols-2 gap-2">
-          <div className="grid gap-0.5 rounded-(--radius-lg) bg-primary/8 px-3 py-2.5">
+          <div className="grid gap-0.5 rounded-(--radius-lg) bg-accent px-3 py-2.5">
             <dt className="text-xs text-muted-foreground">{t("appt.bookingFee")}</dt>
             <dd className="font-heading text-lg font-bold tabular-nums">{bookingFee}</dd>
           </div>
@@ -120,7 +120,7 @@ async function Book({ params }: { params: Promise<{ slug: string }> }) {
           place={place || undefined}
         />
       ) : (
-        <div className="grid justify-items-center gap-3 rounded-(--radius-2xl) bg-card px-6 py-8 text-center shadow-(--shadow-card) ring-1 ring-foreground/6">
+        <div className="grid justify-items-center gap-3 rounded-(--radius-2xl) bg-card px-6 py-8 text-center shadow-(--shadow-card)">
           <Spot name="welcome" className="w-28" />
           <p className="font-heading text-lg font-semibold">{t("ownerui.book.signInTitle")}</p>
           <p className="max-w-sm text-sm text-muted-foreground">{t("ownerui.book.signInBody")}</p>
@@ -142,7 +142,7 @@ function BookSkeleton() {
   return (
     <div role="status" className="grid gap-5">
       <Skeleton className="h-5 w-32" />
-      <div className="grid gap-4 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-5">
+      <div className="grid gap-4 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) sm:p-5">
         <div className="flex items-center gap-4">
           <Skeleton className="size-16 rounded-full sm:size-18" />
           <div className="grid flex-1 gap-2">
@@ -157,12 +157,12 @@ function BookSkeleton() {
       </div>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="grid gap-5">
-          <div className="flex gap-2 overflow-hidden rounded-(--radius-2xl) bg-card p-4 ring-1 ring-foreground/6">
+          <div className="flex gap-2 overflow-hidden rounded-(--radius-2xl) bg-card p-4">
             {Array.from({ length: 6 }, (_, i) => (
               <Skeleton key={i} className="h-24 w-18 shrink-0 rounded-(--radius-xl)" />
             ))}
           </div>
-          <div className="grid grid-cols-3 gap-2 rounded-(--radius-2xl) bg-card p-4 ring-1 ring-foreground/6 sm:grid-cols-4">
+          <div className="grid grid-cols-3 gap-2 rounded-(--radius-2xl) bg-card p-4 sm:grid-cols-4">
             {Array.from({ length: 8 }, (_, i) => (
               <Skeleton key={i} className="h-11 rounded-(--control-radius)" />
             ))}

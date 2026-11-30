@@ -102,7 +102,7 @@ async function PetDetail({ params }: { params: Promise<{ id: string }> }) {
       </Link>
 
       {/* Profile header */}
-      <section className="overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card) ring-1 ring-foreground/6">
+      <section className="overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card)">
         <div
           aria-hidden="true"
           className="h-20 bg-linear-to-r from-primary/18 via-highlight/25 to-primary/8 sm:h-24"
@@ -110,9 +110,7 @@ async function PetDetail({ params }: { params: Promise<{ id: string }> }) {
         <div className="-mt-12 flex flex-wrap items-end gap-x-5 gap-y-4 px-4 pb-5 sm:px-6">
           <PetAvatar pet={pet} className="size-24 ring-4 ring-card sm:size-28" />
           <div className="grid min-w-0 flex-1 gap-1 pb-1">
-            <h1 className="truncate font-heading text-2xl leading-tight font-bold tracking-tight sm:text-3xl">
-              {pet.name}
-            </h1>
+            <h1 className="truncate title-display text-2xl sm:text-3xl">{pet.name}</h1>
             <p className="text-sm text-muted-foreground sm:text-base">{petKind(pet, locale)}</p>
             {badge ? <StatusBadge tone={badge.tone}>{t(badge.label)}</StatusBadge> : null}
           </div>
@@ -184,7 +182,7 @@ async function PetDetail({ params }: { params: Promise<{ id: string }> }) {
                         <div
                           className={cn(
                             "flex min-w-0 flex-1 flex-wrap items-start gap-x-3 gap-y-1.5 rounded-(--radius-xl) p-3",
-                            isCurrent ? "bg-muted/50" : "opacity-80",
+                            isCurrent ? "bg-secondary" : "opacity-80",
                           )}
                         >
                           <div className="grid min-w-0 flex-1 gap-0.5">
@@ -261,7 +259,7 @@ function PetDetailSkeleton() {
   return (
     <div role="status" className="grid gap-6">
       <Skeleton className="h-5 w-28" />
-      <div className="overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card) ring-1 ring-foreground/6">
+      <div className="overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card)">
         <div className="h-20 bg-muted/60 sm:h-24" />
         <div className="-mt-12 flex items-end gap-5 px-4 pb-5 sm:px-6">
           <Skeleton className="size-24 rounded-full ring-4 ring-card sm:size-28" />

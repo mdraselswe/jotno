@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/vet/[slu
   };
 }
 
-const CARD = "rounded-(--radius-2xl) bg-card shadow-(--shadow-card) ring-1 ring-foreground/6";
+const CARD = "rounded-(--radius-2xl) bg-card shadow-(--shadow-card)";
 
 async function Start({
   params,
@@ -68,11 +68,11 @@ async function Start({
   const rules = [
     {
       icon: ShieldCheck,
-      tone: "bg-success/12 text-success",
+      tone: "bg-soft-green text-ink-green",
       text: t("consult.rule1", { n: fmt.number(business.consult.replyWindowMinutes) }),
     },
-    { icon: Clock, tone: "bg-primary/10 text-primary", text: t("consult.rule2") },
-    { icon: CircleAlert, tone: "bg-destructive/10 text-destructive", text: t("consult.rule3") },
+    { icon: Clock, tone: "bg-accent text-accent-foreground", text: t("consult.rule2") },
+    { icon: CircleAlert, tone: "bg-soft-red text-ink-red", text: t("consult.rule3") },
   ];
 
   return (
@@ -80,7 +80,7 @@ async function Start({
       <header className={cn(CARD, "flex items-center gap-4 p-4 sm:p-5")}>
         <VetPhoto vet={vet} className="size-16 ring-2 ring-primary/15" />
         <div className="grid min-w-0 gap-1">
-          <h1 className="font-heading text-xl leading-tight font-bold tracking-tight text-balance sm:text-2xl">
+          <h1 className="title-display text-xl sm:text-2xl">
             {t("consult.startTitle", { name: vet.displayName })}
           </h1>
           <p className="text-sm text-pretty text-muted-foreground">{t("consult.startSub")}</p>
@@ -117,7 +117,7 @@ async function Start({
       {followUp ? (
         <section aria-labelledby="sc-fu" className={cn(CARD, "grid gap-2 p-4 ring-info/20 sm:p-5")}>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="grid size-8 shrink-0 place-items-center rounded-(--radius-md) bg-info/12 text-info">
+            <span className="grid size-8 shrink-0 place-items-center rounded-(--radius-md) bg-soft-blue text-ink-blue">
               <Repeat aria-hidden="true" className="size-4" />
             </span>
             <h2 id="sc-fu" className="min-w-0 flex-1 font-heading text-base font-bold">
@@ -134,13 +134,13 @@ async function Start({
             </p>
           ) : null}
           {quote?.discounted && quote.until ? (
-            <p className="text-sm font-medium text-success">
+            <p className="text-sm font-medium text-ink-green">
               {t("followup.discountNote", { date: fmt.date(quote.until) })}
             </p>
           ) : null}
         </section>
       ) : wantedFollowUp && viewer ? (
-        <p className="rounded-(--radius-xl) bg-warning/15 px-4 py-3 text-sm text-warning-foreground dark:text-warning">
+        <p className="rounded-(--radius-xl) bg-soft-amber px-4 py-3 text-sm text-ink-amber">
           {t("followup.notAvailable")}
         </p>
       ) : null}
@@ -166,7 +166,7 @@ async function Start({
       {viewer ? (
         <>
           {pets.length === 0 ? (
-            <p className="rounded-(--radius-xl) bg-info/10 px-4 py-3 text-sm text-info">
+            <p className="rounded-(--radius-xl) bg-soft-blue px-4 py-3 text-sm text-ink-blue">
               {t("consult.addPetHint")}
             </p>
           ) : null}

@@ -17,8 +17,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
-import { Suspense } from "react";
+import { Suspense, type CSSProperties } from "react";
 import { EmptyState, SectionCard, StatusBadge } from "@/components/layout/app-ui";
+import { IconTile } from "@/components/layout/grouped-list";
 import { ButtonLink } from "@/components/ui/button-link";
 import { JsonLd } from "@/components/ui/json-ld";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -67,6 +68,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/vet/[slu
 }
 
 const WEEK_ORDER = [6, 0, 1, 2, 3, 4, 5]; // Saturday first, as Bangladesh weeks go
+const SERVICE_TONES = ["blue", "orange", "green", "red"] as const;
 const DAY_KEYS = [
   "appt.sun",
   "appt.mon",
@@ -93,7 +95,7 @@ function Stars({ value, className }: { value: number; className?: string }) {
           key={i}
           className={cn(
             "size-4",
-            i < Math.round(value) ? "fill-highlight text-highlight" : "text-muted-foreground/35",
+            i < Math.round(value) ? "fill-tile-amber text-tile-amber" : "text-muted-foreground/35",
           )}
         />
       ))}
@@ -109,15 +111,15 @@ async function OpeningHours({ vet, t, fmt }: { vet: ProviderPublic; t: Translate
       <div className="grid gap-4">
         <p
           className={cn(
-            "flex items-center gap-2 rounded-(--radius-lg) px-3 py-2.5 text-sm font-medium",
-            vet.availableNow ? "bg-success/10 text-foreground" : "bg-muted text-muted-foreground",
+            "flex items-center gap-2 rounded-full px-3.5 py-2.5 text-sm font-semibold",
+            vet.availableNow ? "bg-soft-green text-ink-green" : "bg-secondary text-muted-foreground",
           )}
         >
           <span
             aria-hidden="true"
             className={cn(
               "size-2.5 shrink-0 rounded-full",
-              vet.availableNow ? "live-ping bg-success" : "bg-muted-foreground/50",
+              vet.availableNow ? "live-dot bg-tile-green" : "bg-muted-foreground/50",
             )}
           />
           {vet.availableNow ? t("pubui.vet.onlineNow") : t("pubui.vet.offlineNow")}
@@ -125,7 +127,7 @@ async function OpeningHours({ vet, t, fmt }: { vet: ProviderPublic; t: Translate
         {hours.length === 0 ? (
           <p className="text-sm text-pretty text-muted-foreground">{t("pubui.vet.noSchedule")}</p>
         ) : (
-          <dl className="grid gap-1 text-sm">
+          <dl className="grouped grid text-sm [--inset:0.75rem]">
             {WEEK_ORDER.map((day) => {
               const blocks = hours.filter((h) => h.weekday === day);
               const isToday = day === today;
@@ -133,8 +135,8 @@ async function OpeningHours({ vet, t, fmt }: { vet: ProviderPublic; t: Translate
                 <div
                   key={day}
                   className={cn(
-                    "flex items-baseline justify-between gap-3 rounded-(--radius-md) px-2 py-1.5",
-                    isToday && "bg-primary/8 font-semibold",
+                    "flex items-baseline justify-between gap-3 rounded-(--radius-lg) px-3 py-2",
+                    isToday && "bg-accent font-semibold text-accent-foreground",
                   )}
                 >
                   <dt className="shrink-0">
@@ -163,7 +165,7 @@ async function OpeningHours({ vet, t, fmt }: { vet: ProviderPublic; t: Translate
 }
 
 function OpeningHoursSkeleton() {
-  return <Skeleton className="h-80 rounded-(--radius-2xl)" />;
+  return <Skeleton className="h-80 rounded-(--radius-3xl)" />;
 }
 
 async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
@@ -269,12 +271,12 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
       <JsonLd data={crumbs} />
 
       {/* Profile hero */}
-      <header data-no-reveal className="surface-soft dots">
+      <header data-no-reveal>
         <div className="container-page grid gap-6 pt-6 pb-10 md:pt-8 md:pb-14">
           <nav>
             <Link
               href={localeHref(locale, ROUTES.vets)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-card/80 px-3 py-1.5 text-sm font-medium text-muted-foreground shadow-(--shadow-control) transition-colors hover:text-foreground"
+              className="inline-flex h-9 press items-center gap-1.5 rounded-full bg-card px-3.5 text-sm font-semibold text-muted-foreground shadow-(--shadow-control) transition-colors duration-(--motion-fast) hover:text-foreground"
             >
               <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
               {t("pubui.vet.back")}
@@ -289,17 +291,14 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
                 className="size-22 shadow-(--shadow-card) ring-4 ring-card sm:size-28 md:size-36"
               />
               {vet.availableNow ? (
-                <span className="absolute end-0.5 bottom-0.5 size-4.5 rounded-full border-3 border-card bg-success sm:end-1.5 sm:bottom-1.5 md:end-2.5 md:bottom-2.5 md:size-5">
-                  <span className="absolute inset-0 live-ping rounded-full bg-success" />
+                <span className="live-dot absolute end-0.5 bottom-0.5 size-4.5 rounded-full border-3 border-card bg-tile-green sm:end-1.5 sm:bottom-1.5 md:end-2.5 md:bottom-2.5 md:size-5">
                   <span className="sr-only">{t("vets.onlineNow")}</span>
                 </span>
               ) : null}
             </div>
             <div className="grid min-w-0 gap-1.5 md:gap-3 md:self-end">
               <div className="flex flex-wrap gap-2 max-md:hidden">{badges}</div>
-              <h1 className="font-heading text-2xl leading-tight font-bold tracking-tight text-balance sm:text-3xl md:text-5xl">
-                {vet.displayName}
-              </h1>
+              <h1 className="title-display text-[1.75rem] sm:text-4xl md:text-5xl">{vet.displayName}</h1>
               {vet.title ? (
                 <p className="text-sm text-pretty text-foreground/80 sm:text-base md:text-lg">{vet.title}</p>
               ) : null}
@@ -313,12 +312,12 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
                 </p>
               ) : null}
               <div className="mt-1 flex flex-wrap gap-2 max-md:hidden">
-                <ButtonLink href={chatHref} variant="brand" size="lg">
+                <ButtonLink href={chatHref} size="lg">
                   <MessageCircle aria-hidden="true" />
                   {chatLabel}
                 </ButtonLink>
                 {vet.hasSchedule ? (
-                  <ButtonLink href={bookHref} size="lg" variant="outline">
+                  <ButtonLink href={bookHref} size="lg" variant="soft">
                     <CalendarDays aria-hidden="true" />
                     {t("vets.book")}
                   </ButtonLink>
@@ -338,7 +337,7 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
               {stats.map((s) => (
                 <div
                   key={s.key}
-                  className="grid gap-0.5 rounded-(--radius-xl) bg-card px-3 py-3 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:px-4"
+                  className="grid rv gap-0.5 rounded-(--radius-2xl) bg-card px-3 py-3 shadow-(--shadow-card) sm:px-4"
                 >
                   <dt className="order-2 text-xs leading-snug text-pretty text-muted-foreground">
                     {s.label}
@@ -348,7 +347,7 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
                       aria-hidden="true"
                       className={cn(
                         "size-4 shrink-0",
-                        s.key === "rating" ? "fill-highlight text-highlight" : "text-primary",
+                        s.key === "rating" ? "fill-tile-amber text-tile-amber" : "text-primary",
                       )}
                     />
                     {s.value}
@@ -365,12 +364,10 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
         <aside className="grid gap-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1">
           <h2 className="sr-only">{t("pubui.vet.actions")}</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-            <section className="grid content-start gap-3 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) ring-2 ring-primary/25">
+            <section className="grid content-start gap-3 rounded-(--radius-3xl) bg-card p-5 shadow-(--shadow-card) companion-glow">
               <div className="flex items-start justify-between gap-3">
-                <h3 className="flex items-center gap-2 font-heading font-semibold">
-                  <span className="grid size-9 place-items-center rounded-(--radius-lg) bg-primary/10 text-primary">
-                    <MessageCircle aria-hidden="true" className="size-4.5" />
-                  </span>
+                <h3 className="flex items-center gap-2.5 font-heading text-[1.0625rem] font-bold">
+                  <IconTile icon={MessageCircle} size="sm" />
                   {t("pubui.vet.chatCard")}
                 </h3>
                 <p className="grid text-end leading-tight">
@@ -384,7 +381,7 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
                 {t("pubui.vet.chatCardSub", { window: fmt.number(business.consult.replyWindowMinutes) })}
               </p>
               {followUpOffer ? (
-                <p className="flex items-center gap-2 text-sm font-medium text-success">
+                <p className="flex items-center gap-2 rounded-full bg-soft-green px-3 py-1.5 text-sm font-semibold text-ink-green">
                   <Repeat aria-hidden="true" className="size-4 shrink-0" />
                   {t("followup.offer", {
                     n: fmt.number(followUpOffer.days),
@@ -393,16 +390,14 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
                 </p>
               ) : null}
               {vet.availableNow ? null : <VetOfflineNotice t={t} fmt={fmt} />}
-              <ButtonLink href={chatHref} variant="brand" className="w-full">
+              <ButtonLink href={chatHref} className="w-full">
                 {t("vets.chatNow")}
               </ButtonLink>
             </section>
-            <section className="grid content-start gap-3 rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) ring-1 ring-foreground/6">
+            <section className="grid content-start gap-3 rounded-(--radius-3xl) bg-card p-5 shadow-(--shadow-card)">
               <div className="flex items-start justify-between gap-3">
-                <h3 className="flex items-center gap-2 font-heading font-semibold">
-                  <span className="grid size-9 place-items-center rounded-(--radius-lg) bg-highlight/25 text-highlight-foreground dark:text-highlight">
-                    <CalendarDays aria-hidden="true" className="size-4.5" />
-                  </span>
+                <h3 className="flex items-center gap-2.5 font-heading text-[1.0625rem] font-bold">
+                  <IconTile icon={CalendarDays} tone="orange" size="sm" />
                   {t("pubui.vet.visitCard")}
                 </h3>
                 <p className="grid text-end leading-tight">
@@ -417,7 +412,7 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
                   <p className="text-sm text-pretty text-muted-foreground">
                     {t("pubui.vet.visitCardSub", { booking: taka(fmt, business.appointment.bookingFee) })}
                   </p>
-                  <ButtonLink href={bookHref} variant="outline" className="w-full">
+                  <ButtonLink href={bookHref} variant="soft" className="w-full">
                     {t("vets.book")}
                   </ButtonLink>
                 </>
@@ -446,7 +441,7 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
                     {animals.map((name) => (
                       <li
                         key={name}
-                        className="rounded-full bg-muted px-3 py-1 text-sm font-medium text-foreground/85"
+                        className="rounded-full bg-accent px-3 py-1 text-sm leading-[1.4] font-semibold text-accent-foreground"
                       >
                         {name}
                       </li>
@@ -457,11 +452,17 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
               <div className="grid gap-2">
                 <h3 className="text-sm font-semibold">{t("pubui.vet.services")}</h3>
                 <ul className="grid gap-2 sm:grid-cols-2">
-                  {services.map(({ icon: Icon, label }) => (
-                    <li key={label} className="flex items-center gap-2.5 text-sm">
-                      <span className="grid size-8 shrink-0 place-items-center rounded-(--radius-md) bg-primary/10 text-primary">
-                        <Icon aria-hidden="true" className="size-4" />
-                      </span>
+                  {services.map(({ icon, label }, i) => (
+                    <li
+                      key={label}
+                      className="flex rv items-center gap-2.5 text-sm font-medium"
+                      style={{ "--i": i } as CSSProperties}
+                    >
+                      <IconTile
+                        icon={icon}
+                        size="sm"
+                        tone={SERVICE_TONES[i % SERVICE_TONES.length] ?? "blue"}
+                      />
                       {label}
                     </li>
                   ))}
@@ -475,8 +476,8 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
               {vet.qualifications ? (
                 <p className="leading-relaxed text-pretty whitespace-pre-wrap">{vet.qualifications}</p>
               ) : null}
-              <div className="flex gap-3 rounded-(--radius-xl) bg-success/8 p-4 ring-1 ring-success/20">
-                <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-success" />
+              <div className="flex gap-3 rounded-(--radius-2xl) bg-soft-green p-4">
+                <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-ink-green" />
                 <div className="grid gap-1 text-sm">
                   <p className="font-semibold">{t("pubui.vet.checkedTitle")}</p>
                   <p className="text-pretty text-muted-foreground">{t("pubui.vet.checkedBody")}</p>
@@ -529,7 +530,7 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
             ) : (
               <ul className="grid gap-3 md:grid-cols-2">
                 {vet.reviews.map((r) => (
-                  <li key={r.id} className="grid content-start gap-2 rounded-(--radius-xl) bg-muted/50 p-4">
+                  <li key={r.id} className="grid content-start gap-2 rounded-(--radius-2xl) bg-secondary p-4">
                     <span className="flex items-center justify-between gap-2">
                       <Stars value={r.rating} />
                       <span className="sr-only">{t("consult.stars", { n: r.rating })}</span>
@@ -551,14 +552,14 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
       </div>
 
       {/* Phones: the main actions stay in reach above the tab bar while the profile is on screen */}
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 border-t bg-background/92 px-4 py-3 backdrop-blur md:hidden print:hidden">
-        <div className="mx-auto flex max-w-xl gap-2">
-          <ButtonLink href={chatHref} variant="brand" size="lg" className="min-w-0 flex-1">
+      <div className="sticky bottom-(--tabbar-space) z-30 px-3 pb-2 md:hidden print:hidden">
+        <div className="mx-auto flex max-w-xl gap-2 rounded-full bg-card/90 p-1.5 shadow-(--shadow-overlay) backdrop-blur-xl">
+          <ButtonLink href={chatHref} size="lg" className="min-w-0 flex-1">
             <MessageCircle aria-hidden="true" />
             <span className="truncate">{chatLabel}</span>
           </ButtonLink>
           {vet.hasSchedule ? (
-            <ButtonLink href={bookHref} variant="outline" size="lg" aria-label={t("vets.book")}>
+            <ButtonLink href={bookHref} variant="soft" size="lg" aria-label={t("vets.book")}>
               <CalendarDays aria-hidden="true" />
               <span className="max-[380px]:sr-only">{t("pubui.card.book")}</span>
             </ButtonLink>
@@ -572,7 +573,7 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
 function VetProfileSkeleton() {
   return (
     <div role="status">
-      <div className="surface-soft">
+      <div>
         <div className="container-page grid gap-6 pt-6 pb-10 md:pt-8 md:pb-14">
           <Skeleton className="h-8 w-24 rounded-full" />
           <div className="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:gap-8">

@@ -50,7 +50,7 @@ async function Chips({
           <li key={c.key}>
             <Link
               href={c.href}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-card px-3.5 text-sm font-medium shadow-(--shadow-control) ring-1 ring-foreground/6 transition-colors duration-(--motion-fast) hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-card px-3.5 text-sm font-medium shadow-(--shadow-control) transition-colors duration-(--motion-fast) hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
             >
               <Icon aria-hidden="true" className="size-3.5 text-primary" />
               {c.label}

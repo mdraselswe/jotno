@@ -142,13 +142,13 @@ async function DistrictPage({ params }: { params: Promise<{ district: string }> 
           { name, route: districtPath(slug) },
         ])}
       />
-      <section data-no-reveal className="relative surface-soft dots">
+      <section data-no-reveal className="relative">
         <div className="container-page grid max-w-4xl gap-5 py-10 md:py-16">
           <p className="inline-flex items-center gap-2 justify-self-start rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-primary shadow-(--shadow-control)">
             <BadgeCheck aria-hidden="true" className="size-4" />
             {t("pubui.vets.eyebrow")}
           </p>
-          <h1 className="font-heading text-[2.15rem] leading-[1.05] tracking-tight text-balance sm:text-5xl md:text-6xl">
+          <h1 className="title-display text-[2.15rem] sm:text-5xl md:text-6xl">
             {title.map((part, i) =>
               part.accent ? (
                 <span key={i} className="font-extrabold text-primary">

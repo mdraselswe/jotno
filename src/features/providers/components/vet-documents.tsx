@@ -114,7 +114,7 @@ export function VetDocuments({
               className="mt-0.5 size-5 shrink-0 text-warning-foreground dark:text-warning"
             />
           ) : (
-            <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-success" />
+            <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-ink-green" />
           )}
           <div className="grid gap-1">
             <h3 id="doc-required" className="font-heading font-semibold">
@@ -131,10 +131,10 @@ export function VetDocuments({
             return (
               <li
                 key={k}
-                className="flex items-center gap-2.5 rounded-(--radius-lg) bg-card px-3 py-2 text-sm ring-1 ring-foreground/6"
+                className="flex items-center gap-2.5 rounded-(--radius-lg) bg-card px-3 py-2 text-sm"
               >
                 {has ? (
-                  <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-success" />
+                  <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-ink-green" />
                 ) : (
                   <CircleAlert
                     aria-hidden="true"
@@ -145,7 +145,7 @@ export function VetDocuments({
                 <span
                   className={cn(
                     "text-xs font-medium",
-                    has ? "text-success" : "text-warning-foreground dark:text-warning",
+                    has ? "text-ink-green" : "text-warning-foreground dark:text-warning",
                   )}
                 >
                   {t(has ? "vetui.doc.uploaded" : "vetui.doc.mustUpload")}
@@ -157,7 +157,7 @@ export function VetDocuments({
       </section>
       {documents.length === 0 ? (
         <div className="grid justify-items-center gap-2 rounded-(--radius-xl) border border-dashed border-foreground/15 px-4 py-8 text-center">
-          <span className="grid size-12 place-items-center rounded-full bg-primary/10 text-primary">
+          <span className="grid size-12 place-items-center rounded-full bg-tile-blue text-white">
             <FileText aria-hidden="true" className="size-5" />
           </span>
           <p className="font-heading font-semibold">{t("vetui.doc.empty")}</p>
@@ -168,7 +168,7 @@ export function VetDocuments({
           {documents.map((d) => (
             <li
               key={d.id}
-              className="flex flex-wrap items-center gap-3 rounded-(--radius-xl) bg-muted/40 p-3 ring-1 ring-foreground/6"
+              className="flex flex-wrap items-center gap-3 rounded-(--radius-xl) bg-muted/40 p-3"
             >
               <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-card text-primary shadow-(--shadow-control)">
                 <FileText aria-hidden="true" className="size-5" />
@@ -215,7 +215,7 @@ export function VetDocuments({
           {t("vetui.doc.locked")}
         </p>
       ) : (
-        <div className="grid gap-3 rounded-(--radius-xl) bg-primary/5 p-3 ring-1 ring-primary/15 sm:flex sm:flex-wrap sm:items-end">
+        <div className="grid gap-3 rounded-(--radius-xl) bg-soft-blue p-3 sm:flex sm:flex-wrap sm:items-end">
           <div className="grid min-w-0 gap-1.5 sm:flex-1">
             <label htmlFor="doc-kind" className="text-sm font-medium">
               {t("vet.docKind")}

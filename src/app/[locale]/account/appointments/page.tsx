@@ -79,12 +79,12 @@ async function Appointments() {
           <section aria-labelledby="up-h" className="grid gap-3">
             <h2 id="up-h" className="flex items-center gap-2 font-heading text-lg font-semibold">
               {t("ownerui.appt.upcoming")}
-              <span className="rounded-full bg-primary/10 px-2 text-sm text-primary tabular-nums">
+              <span className="rounded-full bg-accent px-2 text-sm text-accent-foreground tabular-nums">
                 {fmt.number(upcoming.length)}
               </span>
             </h2>
             {upcoming.length === 0 ? (
-              <p className="rounded-(--radius-2xl) bg-card px-4 py-5 text-sm text-muted-foreground shadow-(--shadow-card) ring-1 ring-foreground/6">
+              <p className="rounded-(--radius-2xl) bg-card px-4 py-5 text-sm text-muted-foreground shadow-(--shadow-card)">
                 {t("ownerui.appt.noUpcoming")}
               </p>
             ) : (

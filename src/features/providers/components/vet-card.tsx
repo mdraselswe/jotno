@@ -31,7 +31,7 @@ export function VetPhoto({
     <ViewTransition name={`vet-photo-${vet.id}`}>
       <span
         className={cn(
-          "relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-primary",
+          "relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-tile-blue text-white",
           className,
         )}
       >
@@ -90,7 +90,7 @@ export function VetCard({
   return (
     <article
       className={cn(
-        "group glow-border relative grid h-full content-between gap-4 rounded-(--radius-2xl) bg-card p-(--card-pad) shadow-(--shadow-card) ring-1 ring-foreground/6 transition-[box-shadow,translate] duration-(--motion-base) ease-(--ease-ui) hover:-translate-y-0.5 hover:shadow-(--shadow-card-hover)",
+        "group relative grid h-full content-between gap-4 rounded-(--radius-3xl) bg-card p-(--card-pad) shadow-(--shadow-card) transition-[box-shadow,scale] duration-(--motion-base) ease-(--ease-ui) hover:shadow-(--shadow-card-hover) has-[a:active]:scale-[0.985]",
         vet.featured && "bg-[color-mix(in_oklch,var(--highlight)_8%,var(--card))]",
       )}
     >
@@ -100,13 +100,13 @@ export function VetCard({
           {vet.availableNow ? (
             <span
               aria-hidden="true"
-              className="absolute end-0.5 bottom-0.5 size-4 rounded-full border-2 border-card bg-success"
+              className="live-dot absolute end-0.5 bottom-0.5 size-4 rounded-full border-2 border-card bg-tile-green"
             />
           ) : null}
         </span>
         <div className="grid min-w-0 flex-1 content-start gap-1">
           <div className="flex min-w-0 items-start gap-2">
-            <h3 className="flex min-w-0 items-center gap-1.5 font-heading text-lg leading-tight font-semibold">
+            <h3 className="flex min-w-0 items-center gap-1.5 font-heading text-lg leading-tight font-bold">
               <Link
                 href={localeHref(locale, vetPath(vet.slug))}
                 className="line-clamp-2 rounded-sm break-words after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] hover:text-primary focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
@@ -116,7 +116,7 @@ export function VetCard({
               <BadgeCheck aria-label={t("common.verified")} className="size-4.5 shrink-0 text-primary" />
             </h3>
             {vet.featured ? (
-              <span className="ms-auto shrink-0 rounded-full bg-highlight/25 px-2 py-0.5 text-[0.6875rem] font-semibold text-highlight-foreground dark:text-highlight">
+              <span className="ms-auto shrink-0 rounded-full bg-soft-amber px-2 py-0.5 text-[0.6875rem] font-bold text-ink-amber">
                 {t("common.sponsored")}
               </span>
             ) : null}
@@ -137,7 +137,7 @@ export function VetCard({
                 <span className="sr-only">
                   {t("pubui.card.rating", { rating: fmt.number(vet.rating), n: fmt.number(vet.ratingCount) })}
                 </span>
-                <Star aria-hidden="true" className="size-3.5 fill-highlight text-highlight" />
+                <Star aria-hidden="true" className="size-3.5 fill-tile-amber text-tile-amber" />
                 <span aria-hidden="true">
                   {fmt.number(vet.rating)}{" "}
                   <span className="font-normal text-muted-foreground">({fmt.number(vet.ratingCount)})</span>
@@ -155,19 +155,19 @@ export function VetCard({
 
       <ul className="flex flex-wrap items-center gap-1.5 text-xs empty:hidden">
         {vet.availableNow ? (
-          <li className="inline-flex h-6 items-center gap-1.5 rounded-full bg-success/15 px-2.5 font-semibold text-success dark:text-[color-mix(in_oklch,var(--success),white_35%)]">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-current motion-safe:animate-pulse" />
+          <li className="inline-flex h-6 items-center gap-1.5 rounded-full bg-soft-green px-2.5 font-bold text-ink-green">
+            <span aria-hidden="true" className="live-dot size-1.5 rounded-full bg-current" />
             {t("vets.onlineNow")}
           </li>
         ) : null}
         {vet.emergency24x7 ? (
-          <li className="inline-flex h-6 items-center gap-1 rounded-full bg-destructive/10 px-2.5 font-medium text-destructive">
+          <li className="inline-flex h-6 items-center gap-1 rounded-full bg-soft-red px-2.5 font-medium text-ink-red">
             <Siren aria-hidden="true" className="size-3" />
             {t("vets.emergency")}
           </li>
         ) : null}
         {vet.homeVisit ? (
-          <li className="inline-flex h-6 items-center gap-1 rounded-full bg-info/12 px-2.5 font-medium text-info dark:text-[color-mix(in_oklch,var(--info),white_35%)]">
+          <li className="inline-flex h-6 items-center gap-1 rounded-full bg-soft-blue px-2.5 font-medium text-ink-blue">
             <Home aria-hidden="true" className="size-3" />
             {t("vets.homeVisit")}
           </li>
@@ -192,7 +192,7 @@ export function VetCard({
         ) : null}
       </ul>
 
-      <div className="flex items-center justify-between gap-3 border-t border-foreground/8 pt-3.5">
+      <div className="flex items-center justify-between gap-3 border-t border-border pt-3.5">
         <p className="grid leading-tight">
           <span className="text-xs text-muted-foreground">{t("pubui.card.chatFee")}</span>
           <span className="font-heading text-lg font-bold tabular-nums">{taka(fmt, vet.consultFee)}</span>
@@ -227,7 +227,7 @@ export function VetCard({
 /** VetCard's loading twin: same box, same rows. */
 export function VetCardSkeleton() {
   return (
-    <div className="grid h-full content-between gap-4 rounded-(--radius-2xl) bg-card p-(--card-pad) shadow-(--shadow-card) ring-1 ring-foreground/6">
+    <div className="grid h-full content-between gap-4 rounded-(--radius-3xl) bg-card p-(--card-pad) shadow-(--shadow-card)">
       <div className="flex gap-3.5 sm:gap-4">
         <Skeleton className="size-16 shrink-0 rounded-full sm:size-18" />
         <div className="grid flex-1 content-start gap-1">
@@ -241,7 +241,7 @@ export function VetCardSkeleton() {
         <Skeleton className="h-6 w-12 rounded-full" />
         <Skeleton className="h-6 w-14 rounded-full" />
       </div>
-      <div className="flex items-center justify-between gap-3 border-t border-foreground/8 pt-3.5">
+      <div className="flex items-center justify-between gap-3 border-t border-border pt-3.5">
         <div className="grid gap-1">
           <Skeleton className="h-3 w-14" />
           <Skeleton className="h-[1lh] w-16 font-heading text-lg leading-tight" />

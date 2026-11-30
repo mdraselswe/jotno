@@ -18,12 +18,7 @@ export function VetOfflineNotice({
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "flex gap-3 rounded-(--radius-xl) bg-warning/12 p-4 text-sm ring-1 ring-warning/30",
-        className,
-      )}
-    >
+    <div className={cn("flex gap-3 rounded-(--radius-xl) bg-soft-amber p-4 text-sm", className)}>
       <Clock
         aria-hidden="true"
         className="mt-0.5 size-4.5 shrink-0 text-warning-foreground dark:text-warning"

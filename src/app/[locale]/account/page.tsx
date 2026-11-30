@@ -1,6 +1,5 @@
 import {
   ArrowRight,
-  BellRing,
   CalendarDays,
   Gift,
   MessageCircle,
@@ -15,25 +14,34 @@ import {
 } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
-import { Suspense, type ReactNode } from "react";
-import { Spot } from "@/components/illustrations/spots";
-import { EmptyState, SectionCard, StatusBadge, type BadgeTone } from "@/components/layout/app-ui";
+import { Suspense, type CSSProperties } from "react";
+import { CompanionCard } from "@/components/brand/companion";
+import { StatusBadge, type BadgeTone } from "@/components/layout/app-ui";
+import {
+  GroupCaption,
+  GroupedList,
+  GroupedRow,
+  GroupedSection,
+  IconTile,
+  type TileTone,
+} from "@/components/layout/grouped-list";
+import { HealthRing } from "@/components/layout/health-ring";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { business } from "@/config";
 import { chatPath, orderPath, petPath, ROUTES } from "@/config/routes";
 import { listOwnerAppointments } from "@/features/appointments/server";
 import { UserAvatar } from "@/features/auth";
-import { headerProfile, requireViewer } from "@/features/auth/server";
+import { requireViewer } from "@/features/auth/server";
 import { listOwnerConsults } from "@/features/consults/server";
-import { dueState } from "@/features/health";
+import { dueState, type DueState } from "@/features/health";
 import { PushPrompt } from "@/features/notifications";
 import {
   AddPetTile,
   ageLabel,
   currentCare,
   DUE_BADGE,
-  HEALTH_KINDS,
+  PetAvatar,
   PetTile,
   worstState,
 } from "@/features/pets";
@@ -41,7 +49,6 @@ import { listPets, upcomingCare } from "@/features/pets/server";
 import { ORDER_STATUS, type OrderStatus } from "@/features/shop";
 import { myOrders } from "@/features/shop/server";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
-import { mediaUrl } from "@/infrastructure/storage";
 import { dhakaDay, dhakaMinute } from "@/lib/dhaka";
 import { localeHref } from "@/lib/locale-href";
 import { taka } from "@/lib/money";
@@ -61,90 +68,61 @@ const ORDER_TONE: Partial<Record<OrderStatus, BadgeTone>> = {
   returned: "neutral",
 };
 
+/** How a pet's care reads at a glance: the ring's fill and colour per due state. */
+const RING: Record<DueState, { value: number; tone: "green" | "amber" | "red" | "blue" }> = {
+  ok: { value: 100, tone: "green" },
+  soon: { value: 62, tone: "amber" },
+  due: { value: 22, tone: "red" },
+  none: { value: 0, tone: "blue" },
+};
+
+/** "কী করতে চান?": a white tile with a coloured icon, a label and one line of help. */
 function QuickTile({
   href,
-  icon: Icon,
+  icon,
+  tone,
   label,
   hint,
-  tone = "default",
+  i,
   className,
 }: {
   href: Route;
   icon: LucideIcon;
+  tone: TileTone;
   label: string;
   hint: string;
-  tone?: "default" | "brand" | "danger";
+  i: number;
   className?: string;
 }) {
   return (
     <Link
       href={href}
+      style={{ "--i": i } as CSSProperties}
       className={cn(
-        "group relative grid min-h-30 content-between gap-4 rounded-(--radius-2xl) p-4 shadow-(--shadow-card) ring-1 transition-[box-shadow,translate] duration-(--motion-base) ease-(--ease-ui) hover:-translate-y-0.5 hover:shadow-(--shadow-card-hover) focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:hover:translate-y-0 sm:p-5",
-        tone === "brand" && "bg-primary text-primary-foreground ring-primary",
-        tone === "danger" && "bg-destructive/8 ring-destructive/25",
-        tone === "default" && "bg-card ring-foreground/6",
+        "group grid min-h-28 press rv content-between gap-3 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) transition-shadow duration-(--motion-base) hover:shadow-(--shadow-card-hover) focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
         className,
       )}
     >
-      <span
-        className={cn(
-          "grid size-11 place-items-center rounded-(--radius-xl)",
-          tone === "brand" && "bg-primary-foreground/15",
-          tone === "danger" && "bg-destructive text-white",
-          tone === "default" && "bg-primary/10 text-primary",
-        )}
-      >
-        <Icon aria-hidden="true" className="size-5.5" />
+      <span className="flex items-start justify-between gap-2">
+        <IconTile icon={icon} tone={tone} />
+        <ArrowRight
+          aria-hidden="true"
+          className="size-4 text-muted-foreground/70 transition-transform duration-(--motion-fast) ease-snap group-hover:translate-x-0.5 rtl:rotate-180"
+        />
       </span>
-      <span className="grid gap-0.5 pe-5">
-        <span className="font-heading leading-snug font-bold text-balance">{label}</span>
-        <span
-          className={cn(
-            "text-xs text-pretty",
-            tone === "brand" ? "text-primary-foreground/80" : "text-muted-foreground",
-          )}
-        >
-          {hint}
-        </span>
+      <span className="grid gap-0.5">
+        <span className="leading-snug font-bold text-balance">{label}</span>
+        <span className="text-[0.8125rem] leading-snug text-pretty text-muted-foreground">{hint}</span>
       </span>
-      <ArrowRight
-        aria-hidden="true"
-        className="absolute end-4 top-4 size-4 opacity-60 transition-transform duration-(--motion-fast) group-hover:translate-x-0.5 sm:end-5 sm:top-5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
-      />
     </Link>
   );
 }
 
 function SeeAll({ href, label }: { href: Route; label: string }) {
   return (
-    <ButtonLink href={href} variant="ghost" size="sm" className="text-primary">
+    <Link href={href} className="text-primary hover:underline">
       {label}
-      <ArrowRight aria-hidden="true" className="rtl:rotate-180" />
-    </ButtonLink>
-  );
-}
-
-/** A compact empty state for the summary cards. */
-function MiniEmpty({
-  icon,
-  title,
-  body,
-  action,
-}: {
-  icon: LucideIcon;
-  title: string;
-  body: string;
-  action: ReactNode;
-}) {
-  return (
-    <EmptyState
-      icon={icon}
-      title={title}
-      body={body}
-      action={action}
-      className="gap-2 border-0 bg-transparent px-2 py-4 [&_p:first-of-type]:text-base"
-    />
+    </Link>
   );
 }
 
@@ -153,8 +131,6 @@ async function Overview() {
   const t = await getT();
   const fmt = await getFormatter();
   const viewer = await requireViewer(locale, localeHref(locale, ROUTES.account));
-  // Same photo as the header: uploaded here, else the Google one.
-  const me = await headerProfile();
   const [pets, care, appts, consults, orders] = await Promise.all([
     listPets(viewer.id),
     upcomingCare(viewer.id),
@@ -177,143 +153,173 @@ async function Overview() {
       )
     : t("ownerui.greet.hello");
 
-  // Newest record of each vaccine/medicine only, so a replaced one isn't "due".
-  const reminders = currentCare(care)
-    .filter((c) => c.dueOn && dueState(c.dueOn, today, 30) !== "ok")
-    .slice(0, 5);
+  const day = (d: string) => fmt.date(new Date(`${d}T00:00:00+06:00`));
+  const href = (r: string) => localeHref(locale, r);
+
+  // Newest record of each vaccine/medicine only, so a replaced one isn't "due"; soonest first.
+  const current = currentCare(care)
+    .filter((c) => c.dueOn)
+    .sort((a, b) => (a.dueOn ?? "").localeCompare(b.dueOn ?? ""));
+  const first = current[0];
+  const firstState = first ? dueState(first.dueOn, today) : "none";
+  const urgent = first && (firstState === "due" || firstState === "soon") ? first : null;
+
+  // What the companion says: the most urgent thing, or that all is well.
+  const say =
+    pets.length === 0
+      ? t("ac.home.noPets")
+      : urgent
+        ? t(firstState === "due" ? "ac.home.due" : "ac.home.soon", {
+            pet: urgent.petName,
+            item: urgent.title,
+            date: day(urgent.dueOn ?? today),
+          })
+        : current.length === 0 && pets[0]
+          ? t("ac.home.noRecords", { pet: pets[0].name })
+          : t("ac.home.allGood");
+
   const upcoming = appts
     .filter((a) => a.status === "confirmed" && !isPast(a.startsAt))
     .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
   const activeChats = consults.filter((c) => c.status === "active");
-  const unread = consults.reduce((n, c) => n + c.unread, 0);
-  const day = (d: string) => fmt.date(new Date(`${d}T00:00:00+06:00`));
-  const href = (r: string) => localeHref(locale, r);
-
-  const chips = [
-    { label: t("ownerui.chip.pets"), value: pets.length, href: href(ROUTES.pets) },
-    { label: t("ownerui.chip.visits"), value: upcoming.length, href: href(ROUTES.appointments) },
-    { label: t("ownerui.chip.unread"), value: unread, href: href(ROUTES.consults) },
-  ];
+  const next = upcoming[0];
 
   return (
-    <div className="grid gap-8">
-      {/* Greeting */}
-      <section className="relative overflow-hidden rounded-(--radius-3xl) bg-card p-5 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-7">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-linear-to-br from-primary/12 via-transparent to-highlight/25"
-        />
-        <div className="relative flex items-center gap-4 sm:gap-5">
-          <UserAvatar
-            user={{
-              name: viewer.fullName,
-              email: viewer.email,
-              avatarUrl: me?.avatarUrl ?? mediaUrl(viewer.avatarPath),
-            }}
-            className="size-14 text-xl ring-4 ring-card sm:size-18 sm:text-2xl"
-          />
-          <div className="grid min-w-0 flex-1 gap-1">
-            <h1 className="font-heading text-2xl leading-tight font-bold tracking-tight text-balance sm:text-3xl">
-              {greeting}
-            </h1>
-            <p className="text-sm text-pretty text-muted-foreground sm:text-base">{t("ownerui.greet.sub")}</p>
-          </div>
-        </div>
-        <ul className="relative mt-5 grid grid-cols-3 gap-2 sm:max-w-lg sm:gap-3">
-          {chips.map((c) => (
-            <li key={c.label} className="grid">
-              <Link
-                href={c.href}
-                className="grid content-start gap-0.5 rounded-(--radius-xl) bg-card/80 p-3 ring-1 ring-foreground/8 backdrop-blur transition-colors duration-(--motion-fast) hover:bg-card focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-              >
-                <span className="font-heading text-2xl leading-none font-bold tabular-nums">
-                  {fmt.number(c.value)}
-                </span>
-                <span className="text-xs text-muted-foreground">{c.label}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* Quick actions */}
-      <section aria-labelledby="quick-h" className="grid gap-3">
-        <h2 id="quick-h" className="font-heading text-lg font-semibold">
-          {t("ownerui.quick.title")}
-        </h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <QuickTile
-            href={href(ROUTES.vets)}
-            icon={Stethoscope}
-            label={t("ownerui.quick.find")}
-            hint={t("ownerui.quick.findHint")}
-            tone="brand"
-            className="col-span-2"
-          />
-          <QuickTile
-            href={href(ROUTES.ask)}
-            icon={MessageCircleQuestion}
-            label={t("ownerui.quick.ask")}
-            hint={t("ownerui.quick.askHint")}
-          />
-          <QuickTile
-            href={href(ROUTES.newPet)}
-            icon={PawPrint}
-            label={t("ownerui.quick.addPet")}
-            hint={t("ownerui.quick.addPetHint")}
-          />
-          <QuickTile
-            href={href(ROUTES.shop)}
-            icon={ShoppingBag}
-            label={t("ownerui.quick.shop")}
-            hint={t("ownerui.quick.shopHint")}
-          />
-          <QuickTile
-            href={href(ROUTES.emergency)}
-            icon={Siren}
-            label={t("ownerui.quick.emergency")}
-            hint={t("ownerui.quick.emergencyHint")}
-            tone="danger"
-          />
-          {business.quick.enabled ? (
-            <QuickTile
-              href={href(ROUTES.quick)}
-              icon={Zap}
-              label={t("quick.ctaTitle", { fee: taka(fmt, business.quick.fee) })}
-              hint={t("quick.ctaSub", { n: business.quick.answerMinutes })}
-              className="col-span-2 sm:col-span-3"
-            />
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_18.75rem] xl:items-start">
+      {/* Main column */}
+      <div className="grid min-w-0 gap-6">
+        <CompanionCard labelledBy="home-h" title={<h1 id="home-h">{greeting}</h1>} say={say}>
+          {pets.length === 0 ? (
+            <ButtonLink href={href(ROUTES.newPet)} size="sm">
+              <PawPrint aria-hidden="true" />
+              {t("pets.add")}
+            </ButtonLink>
+          ) : urgent ? (
+            <ButtonLink href={href(petPath(urgent.petId))} size="sm">
+              <PawPrint aria-hidden="true" />
+              {urgent.petName}
+            </ButtonLink>
           ) : null}
-          <QuickTile
-            href={href(ROUTES.invite)}
-            icon={Gift}
-            label={t("grow.inviteTitle")}
-            hint={t("grow.inviteTile", { n: business.referral.welcomePoints })}
-            className="col-span-2 sm:col-span-3"
-          />
-        </div>
-      </section>
+          <ButtonLink
+            href={href(ROUTES.vets)}
+            size="sm"
+            variant={pets.length === 0 || urgent ? "soft" : "default"}
+          >
+            <Stethoscope aria-hidden="true" />
+            {t("ownerui.quick.find")}
+          </ButtonLink>
+        </CompanionCard>
 
-      {/* My pets */}
-      <section aria-labelledby="pets-h" className="grid gap-3">
-        <div className="flex items-center justify-between gap-3">
-          <h2 id="pets-h" className="font-heading text-lg font-semibold">
-            {t("account.pets")}
-          </h2>
-          {pets.length > 0 ? <SeeAll href={href(ROUTES.pets)} label={t("common.seeAll")} /> : null}
-        </div>
-        {pets.length === 0 ? (
-          <div className="flex flex-wrap items-center gap-5 rounded-(--radius-2xl) border-2 border-dashed border-foreground/15 bg-card/50 p-5 max-sm:justify-items-center max-sm:text-center">
-            <Spot name="care" className="w-28 shrink-0 max-sm:mx-auto" />
-            <div className="grid flex-1 gap-3 max-sm:justify-items-center">
-              <p className="text-pretty text-muted-foreground">{t("ownerui.pets.emptyRow")}</p>
-              <ButtonLink href={href(ROUTES.newPet)} variant="brand" className="w-fit">
-                <PawPrint aria-hidden="true" />
-                {t("pets.add")}
-              </ButtonLink>
-            </div>
+        {/* Health: one row per pet, a ring for how its care stands */}
+        {pets.length > 0 ? (
+          <GroupedSection
+            id="health-h"
+            title={t("ac.home.health")}
+            action={<SeeAll href={href(ROUTES.pets)} label={t("ac.home.morePets")} />}
+          >
+            {pets.slice(0, 4).map((pet, i) => {
+              const state = worstState(
+                care.filter((c) => c.petId === pet.id),
+                today,
+              );
+              const nextFor = current.find((c) => c.petId === pet.id);
+              const badge = state === "none" ? null : DUE_BADGE[state];
+              const ring = RING[state];
+              return (
+                <GroupedRow
+                  key={pet.id}
+                  className="rv"
+                  style={{ "--i": i } as CSSProperties}
+                  href={href(petPath(pet.id))}
+                  lead={<PetAvatar pet={pet} className="size-[2.125rem] rounded-[0.625rem]" />}
+                  title={pet.name}
+                  sub={
+                    nextFor?.dueOn
+                      ? t("ac.home.nextItem", { item: nextFor.title, date: day(nextFor.dueOn) })
+                      : (ageLabel(t, fmt, pet.birthDate, today) ?? t("ac.home.nothingDue"))
+                  }
+                  trail={
+                    <>
+                      <StatusBadge tone={badge?.tone ?? "neutral"} className="max-[22rem]:hidden">
+                        {badge ? t(badge.label) : t("ac.home.noRecordsTag")}
+                      </StatusBadge>
+                      <HealthRing value={ring.value} tone={ring.tone} />
+                    </>
+                  }
+                />
+              );
+            })}
+          </GroupedSection>
+        ) : null}
+
+        {/* Reminders only reach a device with notifications on */}
+        {pets.length > 0 ? <PushPrompt topic="reminders" /> : null}
+
+        {/* Quick actions */}
+        <section aria-labelledby="quick-h" className="grid">
+          <GroupCaption id="quick-h">{t("ownerui.quick.title")}</GroupCaption>
+          <div className="grid grid-cols-2 gap-3">
+            <QuickTile
+              i={0}
+              href={href(ROUTES.vets)}
+              icon={Stethoscope}
+              tone="blue"
+              label={t("ownerui.quick.find")}
+              hint={t("ownerui.quick.findHint")}
+            />
+            <QuickTile
+              i={1}
+              href={href(ROUTES.ask)}
+              icon={MessageCircleQuestion}
+              tone="violet"
+              label={t("ownerui.quick.ask")}
+              hint={t("ownerui.quick.askHint")}
+            />
+            <QuickTile
+              i={2}
+              href={href(ROUTES.newPet)}
+              icon={PawPrint}
+              tone="green"
+              label={t("ownerui.quick.addPet")}
+              hint={t("ownerui.quick.addPetHint")}
+            />
+            <QuickTile
+              i={3}
+              href={href(ROUTES.shop)}
+              icon={ShoppingBag}
+              tone="orange"
+              label={t("ownerui.quick.shop")}
+              hint={t("ownerui.quick.shopHint")}
+            />
           </div>
-        ) : (
+          <GroupedList className="mt-3">
+            <GroupedRow
+              href={href(ROUTES.emergency)}
+              lead={<IconTile icon={Siren} tone="red" />}
+              title={t("ownerui.quick.emergency")}
+              sub={t("ownerui.quick.emergencyHint")}
+            />
+            {business.quick.enabled ? (
+              <GroupedRow
+                href={href(ROUTES.quick)}
+                lead={<IconTile icon={Zap} tone="amber" />}
+                title={t("quick.ctaTitle", { fee: taka(fmt, business.quick.fee) })}
+                sub={t("quick.ctaSub", { n: business.quick.answerMinutes })}
+              />
+            ) : null}
+          </GroupedList>
+        </section>
+
+        {/* My pets */}
+        <section aria-labelledby="pets-h" className="grid">
+          <GroupCaption
+            id="pets-h"
+            action={
+              pets.length > 0 ? <SeeAll href={href(ROUTES.pets)} label={t("common.seeAll")} /> : undefined
+            }
+          >
+            {t("account.pets")}
+          </GroupCaption>
           <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:thin] gap-3 overflow-x-auto px-4 pt-1 pb-3 lg:mx-0 lg:px-0">
             {pets.map((pet) => {
               const state = worstState(
@@ -337,263 +343,173 @@ async function Overview() {
               <AddPetTile href={href(ROUTES.newPet)} label={t("pets.add")} />
             </li>
           </ul>
-        )}
-      </section>
+        </section>
+      </div>
 
-      {/* Reminders only reach a device with notifications on */}
-      {pets.length > 0 ? <PushPrompt topic="reminders" /> : null}
-
-      {/* Health reminders */}
-      {reminders.length > 0 ? (
-        <SectionCard
-          title={t("ownerui.reminders.title")}
-          description={t("ownerui.reminders.sub")}
-          icon={BellRing}
-          className="ring-warning/40"
-          bodyClassName="p-2 sm:p-3"
-        >
-          <ul className="grid">
-            {reminders.map((c) => {
-              const state = dueState(c.dueOn, today);
-              const overdue = state === "due";
-              const Icon = HEALTH_KINDS[c.kind].icon;
-              const pill = state === "none" ? null : DUE_BADGE[state];
-              return (
-                <li key={c.id}>
-                  <Link
-                    href={href(petPath(c.petId))}
-                    className="flex items-center gap-3 rounded-(--radius-xl) px-2 py-2.5 transition-colors duration-(--motion-fast) hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:px-3"
-                  >
-                    <span
-                      className={cn(
-                        "grid size-10 shrink-0 place-items-center rounded-(--radius-lg)",
-                        overdue
-                          ? "bg-destructive/10 text-destructive"
-                          : "bg-warning/20 text-warning-foreground dark:text-warning",
-                      )}
-                    >
-                      <Icon aria-hidden="true" className="size-5" />
-                    </span>
-                    <span className="grid min-w-0 flex-1">
-                      <span className="truncate font-medium">
-                        {c.petName} · {c.title}
-                      </span>
-                      <span className="text-sm text-muted-foreground">
-                        {c.dueOn
-                          ? overdue
-                            ? t("ownerui.reminders.overdue", { date: day(c.dueOn) })
-                            : t("health.dueDate", { date: day(c.dueOn) })
-                          : null}
-                      </span>
-                    </span>
-                    {pill ? (
-                      <StatusBadge tone={pill.tone} className="max-sm:hidden">
-                        {t(pill.label)}
-                      </StatusBadge>
-                    ) : null}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </SectionCard>
-      ) : null}
-
-      {/* Summaries */}
-      <div className="grid gap-5 xl:grid-cols-3">
-        <SectionCard
-          title={t("ownerui.visits.title")}
-          icon={CalendarDays}
-          actions={<SeeAll href={href(ROUTES.appointments)} label={t("common.seeAll")} />}
-          bodyClassName="p-2 sm:p-3"
-        >
-          {upcoming.length === 0 ? (
-            <MiniEmpty
-              icon={CalendarDays}
-              title={t("ownerui.visits.empty")}
-              body={t("ownerui.visits.emptyBody")}
-              action={
-                <ButtonLink href={href(ROUTES.vets)} variant="outline" size="sm">
-                  {t("ownerui.quick.find")}
-                </ButtonLink>
-              }
-            />
+      {/* Rail: next visit, chats, orders, invite (below the main column on phones) */}
+      <aside className="grid min-w-0 content-start gap-6 xl:sticky xl:top-24">
+        <section aria-labelledby="visit-h" className="grid">
+          <GroupCaption
+            id="visit-h"
+            action={<SeeAll href={href(ROUTES.appointments)} label={t("common.seeAll")} />}
+          >
+            {t("ac.home.nextVisit")}
+          </GroupCaption>
+          {next ? (
+            <Link
+              href={href(ROUTES.appointments)}
+              className="flex press items-center gap-3.5 rounded-(--radius-2xl) bg-card p-3.5 shadow-(--shadow-card) hover:shadow-(--shadow-card-hover)"
+            >
+              <time
+                dateTime={next.startsAt.toISOString()}
+                className="grid w-13 shrink-0 justify-items-center rounded-(--radius-lg) bg-soft-blue py-2 text-ink-blue"
+              >
+                <span className="font-heading text-xl leading-none font-bold tabular-nums">
+                  {fmt.date(next.startsAt, { day: "numeric" })}
+                </span>
+                <span className="text-[0.6875rem] font-semibold">
+                  {fmt.date(next.startsAt, { month: "short" })}
+                </span>
+              </time>
+              <span className="grid min-w-0 flex-1 gap-0.5">
+                <span className="truncate font-semibold">{next.vetName}</span>
+                <span className="truncate text-[0.8125rem] text-muted-foreground">
+                  {fmt.date(next.startsAt, { weekday: "short", hour: "numeric", minute: "2-digit" })}
+                  {next.clinic ? ` · ${next.clinic}` : ""}
+                </span>
+              </span>
+            </Link>
           ) : (
-            <ul className="grid">
-              {upcoming.slice(0, 3).map((a) => (
-                <li key={a.id}>
-                  <Link
-                    href={href(ROUTES.appointments)}
-                    className="flex items-center gap-3 rounded-(--radius-xl) px-2 py-2.5 transition-colors duration-(--motion-fast) hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-                  >
-                    <time
-                      dateTime={a.startsAt.toISOString()}
-                      className="grid w-12 shrink-0 justify-items-center rounded-(--radius-lg) bg-primary/10 py-1.5 text-primary"
-                    >
-                      <span className="font-heading text-lg leading-none font-bold tabular-nums">
-                        {fmt.date(a.startsAt, { day: "numeric" })}
-                      </span>
-                      <span className="text-[0.6875rem] font-medium">
-                        {fmt.date(a.startsAt, { month: "short" })}
-                      </span>
-                    </time>
-                    <span className="grid min-w-0 flex-1">
-                      <span className="truncate font-medium">{a.vetName}</span>
-                      <span className="truncate text-sm text-muted-foreground">
-                        {fmt.date(a.startsAt, { weekday: "short", hour: "numeric", minute: "2-digit" })}
-                        {a.clinic ? ` · ${a.clinic}` : ""}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <GroupedList>
+              <GroupedRow
+                href={href(ROUTES.vets)}
+                lead={<IconTile icon={CalendarDays} tone="gray" />}
+                title={t("ownerui.visits.empty")}
+                sub={t("ownerui.visits.emptyBody")}
+              />
+            </GroupedList>
           )}
-        </SectionCard>
+        </section>
 
-        <SectionCard
+        <GroupedSection
+          id="chats-h"
           title={t("ownerui.chats.title")}
-          icon={MessageCircle}
-          actions={<SeeAll href={href(ROUTES.consults)} label={t("common.seeAll")} />}
-          bodyClassName="p-2 sm:p-3"
+          action={<SeeAll href={href(ROUTES.consults)} label={t("common.seeAll")} />}
         >
           {activeChats.length === 0 ? (
-            <MiniEmpty
-              icon={MessageCircle}
+            <GroupedRow
+              href={href(ROUTES.ask)}
+              lead={<IconTile icon={MessageCircle} tone="gray" />}
               title={t("ownerui.chats.empty")}
-              body={t("ownerui.chats.emptyBody")}
-              action={
-                <ButtonLink href={href(ROUTES.ask)} variant="outline" size="sm">
-                  {t("ownerui.quick.ask")}
-                </ButtonLink>
-              }
+              sub={t("ownerui.chats.emptyBody")}
             />
           ) : (
-            <ul className="grid">
-              {activeChats.slice(0, 3).map((c) => (
-                <li key={c.id}>
-                  <Link
-                    href={href(chatPath(c.id))}
-                    className="flex items-center gap-3 rounded-(--radius-xl) px-2 py-2.5 transition-colors duration-(--motion-fast) hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-                  >
+            activeChats
+              .slice(0, 3)
+              .map((c) => (
+                <GroupedRow
+                  key={c.id}
+                  href={href(chatPath(c.id))}
+                  chevron={false}
+                  lead={
                     <UserAvatar
                       user={{ name: c.otherName, email: null, avatarUrl: c.otherPhoto }}
-                      className="size-10"
+                      className="size-[2.125rem]"
                     />
-                    <span className="grid min-w-0 flex-1">
-                      <span className="truncate font-medium">{c.otherName ?? "—"}</span>
-                      <span className="truncate text-sm text-muted-foreground">{c.summary}</span>
-                    </span>
-                    {c.unread > 0 ? (
+                  }
+                  title={c.otherName ?? "—"}
+                  sub={c.summary}
+                  trail={
+                    c.unread > 0 ? (
                       <StatusBadge tone="primary">
                         {t("ownerui.chats.new", { n: fmt.number(c.unread) })}
                       </StatusBadge>
-                    ) : null}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+                    ) : undefined
+                  }
+                />
+              ))
           )}
-        </SectionCard>
+        </GroupedSection>
 
-        <SectionCard
+        <GroupedSection
+          id="orders-h"
           title={t("ownerui.orders.title")}
-          icon={Package}
-          actions={<SeeAll href={href(ROUTES.orders)} label={t("common.seeAll")} />}
-          bodyClassName="p-2 sm:p-3"
+          action={<SeeAll href={href(ROUTES.orders)} label={t("common.seeAll")} />}
         >
           {orders.length === 0 ? (
-            <MiniEmpty
-              icon={ShoppingBag}
+            <GroupedRow
+              href={href(ROUTES.shop)}
+              lead={<IconTile icon={ShoppingBag} tone="gray" />}
               title={t("ownerui.orders.empty")}
-              body={t("ownerui.orders.emptyBody")}
-              action={
-                <ButtonLink href={href(ROUTES.shop)} variant="outline" size="sm">
-                  {t("shop.browse")}
-                </ButtonLink>
-              }
+              sub={t("ownerui.orders.emptyBody")}
             />
           ) : (
-            <ul className="grid">
-              {orders.slice(0, 3).map((o) => (
-                <li key={o.id}>
-                  <Link
-                    href={href(orderPath(o.id))}
-                    className="flex items-center gap-3 rounded-(--radius-xl) px-2 py-2.5 transition-colors duration-(--motion-fast) hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-                  >
-                    <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-highlight/25 text-primary">
-                      <Package aria-hidden="true" className="size-5" />
-                    </span>
-                    <span className="grid min-w-0 flex-1">
-                      <span className="truncate font-medium">{t("shop.orderNo", { n: o.number })}</span>
-                      <span className="truncate text-sm text-muted-foreground">
-                        {fmt.date(o.createdAt)} · {taka(fmt, o.total)}
-                      </span>
-                    </span>
+            orders
+              .slice(0, 3)
+              .map((o) => (
+                <GroupedRow
+                  key={o.id}
+                  href={href(orderPath(o.id))}
+                  chevron={false}
+                  lead={<IconTile icon={Package} tone="orange" />}
+                  title={t("shop.orderNo", { n: o.number })}
+                  sub={`${fmt.date(o.createdAt)} · ${taka(fmt, o.total)}`}
+                  trail={
                     <StatusBadge tone={ORDER_TONE[o.status] ?? "primary"}>
                       {t(ORDER_STATUS[o.status])}
                     </StatusBadge>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+                  }
+                />
+              ))
           )}
-        </SectionCard>
-      </div>
+        </GroupedSection>
 
-      {viewer.role === "owner" ? (
-        <p className="text-sm">
-          <Link
-            href={href(ROUTES.forVets)}
-            className="inline-flex items-center gap-1.5 text-primary underline underline-offset-4"
-          >
-            <Stethoscope aria-hidden="true" className="size-4" />
-            {t("account.becomeVet")}
-          </Link>
-        </p>
-      ) : null}
+        <Link
+          href={href(ROUTES.invite)}
+          className="grid press gap-2 rounded-(--radius-2xl) p-4 shadow-(--shadow-card) companion-glow hover:shadow-(--shadow-card-hover)"
+        >
+          <IconTile icon={Gift} tone="pink" />
+          <span className="font-bold text-balance">{t("grow.inviteTitle")}</span>
+          <span className="text-[0.8125rem] text-pretty text-muted-foreground">
+            {t("grow.inviteTile", { n: business.referral.welcomePoints })}
+          </span>
+        </Link>
+
+        {viewer.role === "owner" ? (
+          <p className="px-1 text-sm">
+            <Link
+              href={href(ROUTES.forVets)}
+              className="inline-flex items-center gap-1.5 text-primary underline underline-offset-4"
+            >
+              <Stethoscope aria-hidden="true" className="size-4" />
+              {t("account.becomeVet")}
+            </Link>
+          </p>
+        ) : null}
+      </aside>
     </div>
   );
 }
 
+/** Same boxes as the overview: companion card, health rows, tiles, rail. */
 function OverviewSkeleton() {
   return (
-    <div role="status" className="grid gap-8">
-      <div className="grid gap-5 rounded-(--radius-3xl) bg-card p-5 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-7">
-        <div className="flex items-center gap-4">
-          <Skeleton className="size-14 rounded-full sm:size-18" />
-          <div className="grid flex-1 gap-2">
-            <Skeleton className="h-8 w-56 max-w-full" />
-            <Skeleton className="h-4 w-72 max-w-full" />
-          </div>
+    <div role="status" className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_18.75rem]">
+      <div className="grid gap-6">
+        <Skeleton className="h-44 rounded-(--radius-4xl)" />
+        <div className="grid gap-2">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-48 rounded-(--radius-2xl)" />
         </div>
-        <div className="grid grid-cols-3 gap-2 sm:max-w-lg sm:gap-3">
-          {Array.from({ length: 3 }, (_, i) => (
-            <Skeleton key={i} className="h-16 rounded-(--radius-xl)" />
-          ))}
-        </div>
-      </div>
-      <div className="grid gap-3">
-        <Skeleton className="h-6 w-48" />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <Skeleton className="col-span-2 h-30 rounded-(--radius-2xl)" />
-          {Array.from({ length: 3 }, (_, i) => (
-            <Skeleton key={i} className="h-30 rounded-(--radius-2xl)" />
-          ))}
-          <Skeleton className="h-30 rounded-(--radius-2xl)" />
-        </div>
-      </div>
-      <div className="grid gap-3">
-        <Skeleton className="h-6 w-32" />
-        <div className="flex gap-3 overflow-hidden">
+        <div className="grid grid-cols-2 gap-3">
           {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} className="h-44 w-38 shrink-0 rounded-(--radius-2xl)" />
+            <Skeleton key={i} className="h-28 rounded-(--radius-2xl)" />
           ))}
         </div>
       </div>
-      <div className="grid gap-5 xl:grid-cols-3">
+      <div className="grid content-start gap-6">
         {Array.from({ length: 3 }, (_, i) => (
-          <Skeleton key={i} className="h-52 rounded-(--radius-2xl)" />
+          <Skeleton key={i} className="h-36 rounded-(--radius-2xl)" />
         ))}
       </div>
     </div>

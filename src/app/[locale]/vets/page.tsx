@@ -1,8 +1,18 @@
-import { BadgeCheck, CalendarDays, MessageCircle, SearchX, SlidersHorizontal, X } from "lucide-react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  CalendarDays,
+  MessageCircle,
+  SearchX,
+  SlidersHorizontal,
+  X,
+  Zap,
+} from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/layout/app-ui";
+import { IconTile } from "@/components/layout/grouped-list";
 import { FaqList } from "@/components/marketing/faq-list";
 import { PageTransition } from "@/components/motion/page-transition";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -148,7 +158,7 @@ async function Results({ searchParams }: { searchParams: Promise<Search> }) {
                 href={c.href}
                 scroll={false}
                 aria-label={t("pubui.vets.removeFilter", { name: c.label })}
-                className="inline-flex h-8 max-w-[16rem] items-center gap-1.5 rounded-full bg-primary/10 ps-3 pe-2 text-sm font-medium text-primary ring-1 ring-primary/20 transition-colors duration-(--motion-fast) hover:bg-primary/15 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="inline-flex h-8 max-w-[16rem] items-center gap-1.5 rounded-full bg-soft-blue ps-3 pe-2 text-sm font-medium text-primary transition-colors duration-(--motion-fast) hover:bg-primary/15 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
                 <span className="truncate">{c.label}</span>
                 <X aria-hidden="true" className="size-3.5 shrink-0" />
@@ -224,7 +234,7 @@ async function Results({ searchParams }: { searchParams: Promise<Search> }) {
       ) : null}
       {total === 0 ? (
         // Only sponsored vets match: say so instead of an empty "showing 0 of 0" list.
-        <p className="rounded-(--radius-xl) bg-muted/50 px-4 py-3 text-sm text-pretty text-muted-foreground">
+        <p className="rounded-(--radius-xl) bg-secondary px-4 py-3 text-sm text-pretty text-muted-foreground">
           {t("pubui.vets.onlySponsored")}
         </p>
       ) : (
@@ -304,6 +314,7 @@ async function VetsQuestions() {
 export default async function VetsPage({ searchParams }: PageProps<"/[locale]/vets">) {
   const t = await getT();
   const fmt = await getFormatter();
+  const locale = await getLocale();
   const title = splitAccent(t("pubui.vets.heroTitle"));
   const trust = [
     { icon: BadgeCheck, text: t("pubui.vets.trustChecked") },
@@ -312,20 +323,20 @@ export default async function VetsPage({ searchParams }: PageProps<"/[locale]/ve
   ];
   return (
     <PageTransition>
-      <section data-no-reveal className="relative surface-soft dots">
+      <section data-no-reveal className="relative">
         <div className="container-page grid max-w-4xl gap-5 py-10 md:py-16">
           <p className="inline-flex items-center gap-2 justify-self-start rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-primary shadow-(--shadow-control)">
             <BadgeCheck aria-hidden="true" className="size-4" />
             {t("pubui.vets.eyebrow")}
           </p>
-          <h1 className="font-heading text-[2.15rem] leading-[1.05] tracking-tight text-balance sm:text-5xl md:text-6xl">
+          <h1 className="title-display text-[2.25rem] sm:text-5xl md:text-6xl">
             {title.map((part, i) =>
               part.accent ? (
-                <span key={i} className="font-extrabold text-primary sm:scribble sm:text-foreground">
+                <span key={i} className="text-primary">
                   {part.text}
                 </span>
               ) : (
-                <span key={i} className="font-light">
+                <span key={i} className="font-semibold">
                   {part.text}
                 </span>
               ),
@@ -350,14 +361,35 @@ export default async function VetsPage({ searchParams }: PageProps<"/[locale]/ve
               </li>
             ))}
           </ul>
+          {business.quick.enabled ? (
+            // The prototype's quick card: a vet on duty for a small fixed fee, one tap from the list.
+            <Link
+              href={localeHref(locale, ROUTES.quick)}
+              className="group flex press items-center gap-3.5 rounded-(--radius-2xl) bg-card p-3.5 shadow-(--shadow-card) transition-shadow duration-(--motion-base) hover:shadow-(--shadow-card-hover) sm:max-w-xl"
+            >
+              <IconTile icon={Zap} tone="amber" size="lg" />
+              <span className="grid min-w-0 flex-1 gap-0.5">
+                <span className="font-bold">
+                  {t("quick.ctaTitle", { fee: taka(fmt, business.quick.fee) })}
+                </span>
+                <span className="text-[0.8125rem] text-pretty text-muted-foreground">
+                  {t("quick.ctaSub", { n: business.quick.answerMinutes })}
+                </span>
+              </span>
+              <ArrowRight
+                aria-hidden="true"
+                className="size-5 shrink-0 text-primary transition-transform duration-(--motion-fast) ease-snap group-hover:translate-x-0.5 rtl:rotate-180"
+              />
+            </Link>
+          ) : null}
         </div>
       </section>
 
       <div className="container-page grid grid-cols-1 gap-8 py-8 md:py-10 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
         <aside className="max-lg:hidden lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain">
-          <div className="rounded-(--radius-2xl) bg-card p-5 shadow-(--shadow-card) ring-1 ring-foreground/6">
-            <p className="mb-5 flex items-center gap-2 font-heading text-base font-semibold">
-              <SlidersHorizontal aria-hidden="true" className="size-4.5 text-primary" />
+          <div className="rounded-(--radius-3xl) bg-card p-5 shadow-(--shadow-card)">
+            <p className="mb-5 flex items-center gap-2.5 font-heading text-lg font-bold">
+              <IconTile icon={SlidersHorizontal} size="sm" />
               {t("vets.filters")}
             </p>
             <Suspense fallback={<FilterPanelSkeleton />}>

@@ -373,12 +373,12 @@ export function VetProfileForm({ initial, providerId }: { initial: VetProfileVal
               areaId={v.areaId}
               onChange={(place) => setV((s) => ({ ...s, ...place }))}
             />
-            <div className="flex flex-wrap items-center gap-3 rounded-(--radius-xl) bg-muted/50 p-3">
+            <div className="flex flex-wrap items-center gap-3 rounded-(--radius-xl) bg-secondary p-3">
               <span
                 aria-hidden="true"
                 className={cn(
                   "grid size-9 shrink-0 place-items-center rounded-full",
-                  v.lat != null ? "bg-success/15 text-success" : "bg-card text-muted-foreground",
+                  v.lat != null ? "bg-soft-green text-ink-green" : "bg-card text-muted-foreground",
                 )}
               >
                 {v.lat != null ? <Check className="size-4" /> : <MapPin className="size-4" />}
@@ -560,7 +560,7 @@ export function VetProfileForm({ initial, providerId }: { initial: VetProfileVal
         </SectionCard>
       </div>
 
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 md:bottom-4">
+      <div className="sticky bottom-(--tabbar-space) z-10 md:bottom-4">
         <div className="flex flex-wrap items-center gap-3 rounded-(--radius-2xl) bg-card/95 p-3 shadow-(--shadow-card-hover) ring-1 ring-foreground/8 backdrop-blur supports-[backdrop-filter]:bg-card/85 sm:px-4">
           <p className="flex min-w-0 flex-1 items-center gap-2 text-sm" aria-live="polite">
             <span
@@ -598,7 +598,7 @@ function ToggleRow({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-(--radius-xl) bg-muted/50 px-3 py-2 text-sm">
+    <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-(--radius-xl) bg-secondary px-3 py-2 text-sm">
       <Icon aria-hidden="true" className="size-4.5 shrink-0 text-primary" />
       <span className="min-w-0 flex-1">{label}</span>
       <Switch checked={checked} onCheckedChange={onChange} />

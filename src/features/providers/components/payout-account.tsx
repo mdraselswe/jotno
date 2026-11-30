@@ -228,7 +228,7 @@ export function PayoutAccountView({ account, name }: { account: PayoutAccount | 
             .catch(() => toast.error(t("payui.copyFailed")));
         }}
       >
-        {copied ? <Check aria-hidden="true" className="text-success" /> : <Copy aria-hidden="true" />}
+        {copied ? <Check aria-hidden="true" className="text-ink-green" /> : <Copy aria-hidden="true" />}
         {copied ? t("vetui.payout.copied") : t("pay.copy")}
       </Button>
     </div>

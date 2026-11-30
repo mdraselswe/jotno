@@ -83,7 +83,7 @@ export function VetChecklist({
         </div>
       </div>
       {shown.length === 0 ? (
-        <p className="flex items-center gap-2 text-sm font-medium text-success">
+        <p className="flex items-center gap-2 text-sm font-medium text-ink-green">
           <Check aria-hidden="true" className="size-4" />
           {t("vetui.check.allDone")}
         </p>
@@ -111,7 +111,7 @@ export function VetChecklist({
                     {t(LABEL[item.key])}
                   </span>
                   {item.required && !item.done ? (
-                    <span className="rounded-full bg-warning/25 px-2 py-0.5 text-xs font-medium text-warning-foreground dark:text-warning">
+                    <span className="rounded-full bg-soft-amber px-2 py-0.5 text-xs font-medium text-ink-amber">
                       {t("vetui.check.required")}
                     </span>
                   ) : null}

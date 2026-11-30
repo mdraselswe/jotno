@@ -103,7 +103,7 @@ export function VetResultsList({
   return (
     <div className="grid gap-6">
       {areaMode && areaTotal === 0 && total > 0 ? (
-        <p className="flex items-start gap-2.5 rounded-(--radius-xl) bg-info/10 px-4 py-3 text-sm text-pretty ring-1 ring-info/20">
+        <p className="flex items-start gap-2.5 rounded-(--radius-xl) bg-soft-blue px-4 py-3 text-sm text-pretty">
           <MapPinOff aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-info" />
           {t("pubui.vets.noneInArea", { area: areaName, district: districtName })}
         </p>

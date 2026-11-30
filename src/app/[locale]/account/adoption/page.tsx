@@ -78,7 +78,7 @@ async function MyPosts() {
             return (
               <li
                 key={p.id}
-                className="grid gap-4 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-5"
+                className="grid gap-4 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) sm:p-5"
               >
                 <div className="flex gap-4">
                   <Link
@@ -149,7 +149,7 @@ async function MyPosts() {
       )}
 
       {anyAdopted ? (
-        <section className="flex gap-3 rounded-(--radius-2xl) bg-primary/6 p-5 ring-1 ring-primary/15">
+        <section className="flex gap-3 rounded-(--radius-2xl) bg-soft-blue p-5">
           <Stethoscope aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
           <div className="grid gap-2">
             <h2 className="font-heading text-base font-semibold">{t("adopt.mine.checkupTitle")}</h2>
@@ -180,10 +180,7 @@ function MyPostsSkeleton() {
       </div>
       <div className="grid gap-3">
         {[0, 1].map((i) => (
-          <div
-            key={i}
-            className="flex gap-4 rounded-(--radius-2xl) bg-card p-4 ring-1 ring-foreground/6 sm:p-5"
-          >
+          <div key={i} className="flex gap-4 rounded-(--radius-2xl) bg-card p-4 sm:p-5">
             <Skeleton className="size-20 shrink-0 rounded-(--radius-xl) sm:size-24" />
             <div className="grid flex-1 content-start gap-2">
               <Skeleton className="h-[1lh] w-40 font-heading text-lg" />
