@@ -156,13 +156,17 @@ body:has([data-app-fullscreen]) {
    A glossy yellow blob with glowing eyes and a blue plus, drawn in CSS and
    sized by --cs. Floats, breathes and blinks; eyes follow --lx / --ly
    (-1…1). data-mood="happy" hops once, "nod" nods. Decorative only. */
-.companion {
-  --cs: 6rem;
-  position: relative;
-  width: var(--cs);
-  height: calc(var(--cs) * 1.36);
-  font-size: var(--cs);
-  flex: none;
+/* In the components layer, so utilities on <Companion className> (absolute,
+   margins, translate) win over its own position. */
+@layer components {
+  .companion {
+    --cs: 6rem;
+    position: relative;
+    width: var(--cs);
+    height: calc(var(--cs) * 1.36);
+    font-size: var(--cs);
+    flex: none;
+  }
 }
 .companion .c-flt {
   position: absolute;

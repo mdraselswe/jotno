@@ -1,4 +1,4 @@
-import { ShoppingCart } from "lucide-react";
+import { ShoppingCart, Store } from "lucide-react";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/layout/app-ui";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -56,7 +56,8 @@ export default async function CartPage() {
         sub={t("shopui.cartSub")}
         icon={ShoppingCart}
         actions={
-          <ButtonLink href={localeHref(locale, ROUTES.shop)} variant="ghost" size="sm">
+          <ButtonLink href={localeHref(locale, ROUTES.shop)} variant="soft" size="sm">
+            <Store aria-hidden="true" />
             {t("shopui.keepShopping")}
           </ButtonLink>
         }

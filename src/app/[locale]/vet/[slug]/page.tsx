@@ -272,7 +272,7 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
 
       {/* Profile hero */}
       <header data-no-reveal>
-        <div className="container-page grid gap-6 pt-6 pb-10 md:pt-8 md:pb-14">
+        <div className="container-page grid gap-6 pt-6 pb-0 md:pt-8 md:pb-2">
           <nav>
             <Link
               href={localeHref(locale, ROUTES.vets)}

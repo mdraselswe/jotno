@@ -191,7 +191,7 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/[local
   return (
     <PageTransition>
       <section data-no-reveal className="relative">
-        <div className="container-page grid gap-5 py-10 md:py-16">
+        <div className="container-page grid gap-5 pt-10 pb-2 md:pt-16 md:pb-4">
           <p className="inline-flex items-center gap-2 justify-self-start rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-primary shadow-(--shadow-control)">
             <MessagesSquare aria-hidden="true" className="size-4" />
             {t("pubui.qa.eyebrow")}
