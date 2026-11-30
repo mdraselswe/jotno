@@ -128,6 +128,10 @@ export interface PoolItem {
 
 /** Open quick-help questions for a vet to answer (oldest first, top inviters first). */
 export async function openPool(vetProfileId: string): Promise<PoolItem[]> {
+  // Only verified vets see the pool: it holds paid questions and private chat photos, and a
+  // self-declared vet (a draft profile) must not read them.
+  const [me] = await db().select({ status: V.status }).from(V).where(eq(V.profileId, vetProfileId)).limit(1);
+  if (me?.status !== "verified") return [];
   const rows = await db()
     .select({
       id: Q.id,

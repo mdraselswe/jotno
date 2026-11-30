@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { site } from "@/config";
 import { clientIssueLine, createRateLimit, parseClientIssue } from "@/lib/client-issue";
+import { ipFromHeaders } from "@/lib/client-ip";
 
 /** Per browser address: a few reports a minute is plenty to see a problem. */
 const perVisitor = createRateLimit(20, 60_000);
@@ -16,7 +17,8 @@ export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(site.url).origin && origin !== request.nextUrl.origin)
     return new NextResponse(null, { status: 403 });
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  // The proxy-appended address, not the first X-Forwarded-For entry, which the browser can set.
+  const ip = ipFromHeaders(request.headers);
   if (!perVisitor(ip) || !overall("all")) return new NextResponse(null, { status: 429 });
   const text = await request.text().catch(() => "");
   if (text.length > 4000) return new NextResponse(null, { status: 413 });

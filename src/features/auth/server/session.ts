@@ -3,7 +3,7 @@ import { eq, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import type { Route } from "next";
 import { cache } from "react";
-import { serverEnv } from "@/config/env";
+import { publicEnv, serverEnv } from "@/config/env";
 import { ROUTES } from "@/config/routes";
 import { db, schema } from "@/infrastructure/db";
 import { supabaseAdmin, supabaseServer } from "@/infrastructure/supabase/server";
@@ -46,6 +46,9 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     .limit(1);
   if (!row || row.blocked) return null;
   const profile = row.profile;
+  // Seeded demo accounts share a public password: outside the demo site they never sign in,
+  // even if the demo seed reached this database.
+  if (profile.isDemo && !publicEnv.NEXT_PUBLIC_DEMO) return null;
 
   // First admins come from ADMIN_EMAILS (no admin exists to promote them).
   const email =
