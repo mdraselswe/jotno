@@ -46,7 +46,16 @@ SEO is 66/69 on both sides because the demo site is `noindex` on purpose (`is-cr
 ## Still open
 
 - Mobile performance medians are within 1–2 points of the old look on four pages: inside the run-to-run spread, but not above it. `/` is +2 and the vet profile is level.
-- The remaining gap is about 18 KB more JS on every page. Turbopack now ships the Toaster in a chunk that carries a second copy of the `cn` tables, the site config and lucide. Finding which import changed that chunking is the next step.
+- The remaining gap is about 18 KB more JS on every page. Turbopack's chunk merging gives the root layout its own copy of modules that global-error already ships: the `cn` tables, the site config and the formatter.
+  - `experimental.turbopackChunking.minChunkSize: 35000` removes the copy. Gzip JS dropped to about +6 KB over the old look, for 2 more requests.
+  - It was tested and not kept. In a 3-way desktop A/B (old look / default / 35000, median of 5), the product and vet pages were level: 87/83/85 and 90/90/91. The landing page's TBT went up, though: 386 / 455 / 565 ms, perf 74 / 71 / 68.
+  - Fewer bytes did not buy a better score, so the default stays.
+
+### Section bands (full-width colour bands on public pages)
+
+- CSS only. The same measurement put the landing on desktop at 71 against 74 for the old look. The runs overlap (66–77 against 69–76), so this is re-measured with more runs after the next round of changes.
+- Mobile was level on every page (`/` 46 → 45, `/vets/` 50 → 51, `/shop/` 52 → 50, product 46 → 45, vet 53 → 51, `/about/` 55 → 57); every pair is within its run spread.
+- Best practices showed 96 on servers run from a bare worktree: `manifest.webmanifest` and `/icons/*` are generated into `public/` at build time and were missing there. A full build serves them, and it scores 100.
 
 ## Screenshots
 
