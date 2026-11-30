@@ -36,10 +36,7 @@ export async function WhileYouWait({
   const emergency = localeHref(locale, ROUTES.emergency);
 
   return (
-    <section
-      aria-labelledby="wait-h"
-      className="grid gap-3 rounded-(--radius-2xl) bg-muted/50 p-4 text-sm ring-1 ring-foreground/6"
-    >
+    <section aria-labelledby="wait-h" className="grid gap-3 rounded-(--radius-2xl) bg-secondary p-4 text-sm">
       <h2 id="wait-h" className="flex items-center gap-2 font-heading text-base font-bold">
         <LifeBuoy aria-hidden="true" className="size-4 text-primary" />
         {t("followup.waitTitle")}
@@ -65,7 +62,7 @@ export async function WhileYouWait({
               return (
                 <li
                   key={v.id}
-                  className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-(--radius-xl) bg-card px-3 py-2 ring-1 ring-foreground/6"
+                  className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-(--radius-xl) bg-card px-3 py-2"
                 >
                   <Link
                     href={localeHref(locale, vetPath(v.slug))}

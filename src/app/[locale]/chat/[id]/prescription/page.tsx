@@ -68,11 +68,11 @@ async function Prescription({ params }: { params: Promise<{ id: string }> }) {
       <article
         data-no-reveal
         aria-labelledby="rx-heading"
-        className="grid gap-6 rounded-(--radius-2xl) bg-card p-5 text-card-foreground shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-8 print:rounded-none print:p-0 print:shadow-none print:ring-0"
+        className="grid gap-6 rounded-(--radius-2xl) bg-card p-5 text-card-foreground shadow-(--shadow-card) sm:p-8 print:rounded-none print:p-0 print:shadow-none print:ring-0"
       >
         <header className="flex flex-wrap items-start justify-between gap-4 border-b pb-4">
           <div className="grid gap-0.5">
-            <h1 id="rx-heading" className="font-heading text-xl font-semibold">
+            <h1 id="rx-heading" className="title-display text-xl">
               {rx.vet.displayName}
             </h1>
             {rx.vet.qualifications ? <p className="text-sm">{rx.vet.qualifications}</p> : null}
@@ -99,7 +99,7 @@ async function Prescription({ params }: { params: Promise<{ id: string }> }) {
           </div>
         </header>
 
-        <dl className="grid gap-x-6 gap-y-1 rounded-(--radius-xl) bg-muted/50 p-4 text-sm sm:grid-cols-[auto_1fr] print:bg-transparent print:p-0">
+        <dl className="grid gap-x-6 gap-y-1 rounded-(--radius-xl) bg-secondary p-4 text-sm sm:grid-cols-[auto_1fr] print:bg-transparent print:p-0">
           <dt className="text-muted-foreground">{t("rx.date")}</dt>
           <dd>{fmt.date(rx.updatedAt, { dateStyle: "long" })}</dd>
           {rx.ownerName ? (
@@ -144,7 +144,7 @@ async function Prescription({ params }: { params: Promise<{ id: string }> }) {
                     <span className="flex min-w-0 items-center gap-2 font-semibold">
                       <span
                         aria-hidden="true"
-                        className="grid size-6 shrink-0 place-items-center rounded-full bg-primary/10 text-xs text-primary tabular-nums print:bg-transparent"
+                        className="grid size-6 shrink-0 place-items-center rounded-full bg-accent text-xs text-accent-foreground tabular-nums print:bg-transparent"
                       >
                         {fmt.number(i + 1)}
                       </span>

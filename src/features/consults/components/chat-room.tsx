@@ -1,17 +1,10 @@
 "use client";
 
-import {
-  ArrowDown,
-  ChevronDown,
-  FilePenLine,
-  History,
-  MessagesSquare,
-  PawPrint,
-  ShieldAlert,
-} from "lucide-react";
+import { ArrowDown, ChevronDown, FilePenLine, History, PawPrint, ShieldAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
+import { Companion } from "@/components/brand/companion";
 import { Button } from "@/components/ui/button";
 import { business, site } from "@/config";
 import { prescriptionPath } from "@/config/routes";
@@ -394,7 +387,7 @@ export function ChatRoom({
   return (
     <section
       aria-label={other.name}
-      className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-(--radius-2xl) bg-background ring-1 ring-foreground/6 sm:rounded-(--radius-2xl) sm:bg-card sm:shadow-(--shadow-card)"
+      className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-(--radius-2xl) bg-background sm:rounded-(--radius-2xl) sm:bg-card sm:shadow-(--shadow-card)"
     >
       <ChatHeader
         backHref={backHref}
@@ -435,7 +428,7 @@ export function ChatRoom({
       {/* Pinned under the header: the case, the reply clock, notices. */}
       <div className="grid shrink-0 border-b bg-card">
         {role === "admin" ? (
-          <p className="flex items-center gap-2 bg-warning/15 px-3 py-1.5 text-xs font-medium text-warning-foreground dark:text-warning">
+          <p className="flex items-center gap-2 bg-soft-amber px-3 py-1.5 text-xs font-medium text-ink-amber">
             <ShieldAlert aria-hidden="true" className="size-4 shrink-0" />
             {t("consult.adminView")}
           </p>
@@ -443,7 +436,7 @@ export function ChatRoom({
         <div className="flex items-start gap-2 px-3 py-2">
           <details className="group min-w-0 flex-1">
             <summary className="flex cursor-pointer list-none items-center gap-2 rounded-(--radius-md) text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&::-webkit-details-marker]:hidden">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-tile-blue text-white">
                 <PawPrint aria-hidden="true" className="size-3.5" />
               </span>
               <span className="min-w-0 flex-1 truncate">
@@ -491,7 +484,7 @@ export function ChatRoom({
         <div
           ref={scroller}
           onScroll={onScroll}
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-muted/35 px-2.5 pt-1 pb-4 sm:px-5"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background px-2.5 pt-1 pb-4 sm:px-5"
         >
           {intro}
           {/* The log role sits on a wrapper: on the <ol> itself it hides the list from screen readers. */}
@@ -552,8 +545,8 @@ export function ChatRoom({
           </div>
           {!otherReplied && !mineSent && !anyCall && outgoing.length === 0 ? (
             <div className="mx-auto mt-8 grid max-w-xs justify-items-center gap-3 text-center">
-              <span className="grid size-12 place-items-center rounded-full bg-primary/10 text-primary">
-                <MessagesSquare aria-hidden="true" className="size-6" />
+              <span className="grid place-items-center rounded-full p-2 companion-glow">
+                <Companion size="4.5rem" />
               </span>
               <p className="text-sm text-pretty text-muted-foreground">
                 {/* Only an open chat invites a first message; a closed one says why it's empty. */}

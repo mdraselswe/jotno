@@ -139,9 +139,9 @@ function Section({
 }) {
   const fmt = useFormatter();
   return (
-    <section className="grid gap-3 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6">
+    <section className="grid gap-3 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card)">
       <header className="flex items-start gap-3">
-        <span className="relative grid size-9 shrink-0 place-items-center rounded-(--radius-md) bg-primary/10 text-primary">
+        <span className="relative grid size-9 shrink-0 place-items-center rounded-(--radius-md) bg-tile-blue text-white">
           <Icon aria-hidden="true" className="size-4.5" />
           <span className="absolute -end-1.5 -top-1.5 grid size-4.5 place-items-center rounded-full bg-primary text-[0.625rem] font-bold text-primary-foreground tabular-nums">
             {fmt.number(n)}
@@ -266,7 +266,7 @@ export function RxEditor({
         <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col" noValidate>
           <div className="grid flex-1 content-start gap-4 overflow-y-auto overscroll-contain bg-muted/30 p-4">
             {patient ? (
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-(--radius-xl) bg-card p-3.5 text-sm ring-1 ring-foreground/6">
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-(--radius-xl) bg-card p-3.5 text-sm">
                 <div className="grid min-w-0 gap-0.5">
                   <dt className="text-xs text-muted-foreground">{t("rx.patient")}</dt>
                   <dd className="truncate font-semibold">{patient.pet ?? "—"}</dd>
@@ -308,10 +308,7 @@ export function RxEditor({
                   const bad = errors?.items[i] ?? [];
                   const err = (f: "name" | "dose" | "frequency") => bad.includes(f);
                   return (
-                    <li
-                      key={i}
-                      className="grid gap-3 rounded-(--radius-xl) bg-muted/40 p-3 ring-1 ring-foreground/6"
-                    >
+                    <li key={i} className="grid gap-3 rounded-(--radius-xl) bg-muted/40 p-3">
                       <div className="flex items-center justify-between gap-2">
                         <span className="inline-flex items-center gap-2 text-sm font-semibold">
                           <span className="grid size-6 place-items-center rounded-full bg-primary text-xs text-primary-foreground tabular-nums">
@@ -349,7 +346,7 @@ export function RxEditor({
                         />
                         {err("name") ? <FieldError id={`${id}-name-err`} text={t("rx.err.name")} /> : null}
                         {it.productId ? (
-                          <span className="flex w-fit items-center gap-1.5 rounded-full bg-primary/10 py-0.5 ps-2.5 pe-1 text-xs text-primary">
+                          <span className="flex w-fit items-center gap-1.5 rounded-full bg-accent py-0.5 ps-2.5 pe-1 text-xs text-accent-foreground">
                             <Link2 aria-hidden="true" className="size-3.5" />
                             {t("rx.linked", { name: names[it.productId] ?? it.name })}
                             <button

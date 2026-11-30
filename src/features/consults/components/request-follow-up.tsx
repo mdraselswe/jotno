@@ -16,7 +16,7 @@ export function RequestFollowUpButton({ consultId, asked }: { consultId: string;
   return (
     <section
       aria-labelledby="fu-ask-h"
-      className="mx-auto mb-4 grid w-full max-w-md gap-3 rounded-(--radius-2xl) bg-primary/6 p-4 text-center ring-1 ring-primary/15 sm:p-5"
+      className="mx-auto mb-4 grid w-full max-w-md gap-3 rounded-(--radius-2xl) bg-soft-blue p-4 text-center sm:p-5"
     >
       <div className="grid gap-1">
         <h2 id="fu-ask-h" className="font-heading text-base font-bold">
@@ -27,7 +27,7 @@ export function RequestFollowUpButton({ consultId, asked }: { consultId: string;
       {done ? (
         <p
           role="status"
-          className="mx-auto flex w-fit items-center gap-2 rounded-full bg-success/12 px-4 py-2 text-sm font-medium text-success"
+          className="mx-auto flex w-fit items-center gap-2 rounded-full bg-soft-green px-4 py-2 text-sm font-medium text-ink-green"
         >
           <Check aria-hidden="true" className="size-4" />
           {t("followup.asked")}

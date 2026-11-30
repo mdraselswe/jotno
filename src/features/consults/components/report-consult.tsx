@@ -54,7 +54,7 @@ export function ReportConsultButton({
       )}
       <DialogContent className="gap-5 rounded-(--radius-2xl) p-5 sm:max-w-md">
         <DialogHeader className="flex-row items-start gap-3 pe-8">
-          <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-destructive/10 text-destructive">
+          <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-soft-red text-ink-red">
             <Flag aria-hidden="true" className="size-5" />
           </span>
           <div className="grid gap-1">

@@ -64,7 +64,7 @@ export async function PreviousChatCard({
       className="mx-auto mt-2 mb-3 grid w-full max-w-2xl gap-3 rounded-(--radius-2xl) bg-card p-4 text-sm shadow-(--shadow-card) ring-1 ring-primary/15"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="grid size-8 shrink-0 place-items-center rounded-(--radius-md) bg-primary/10 text-primary">
+        <span className="grid size-8 shrink-0 place-items-center rounded-(--radius-md) bg-tile-blue text-white">
           <History aria-hidden="true" className="size-4" />
         </span>
         <h2 id="prev-chat-h" className="min-w-0 flex-1 font-heading text-base font-bold">
@@ -79,7 +79,7 @@ export async function PreviousChatCard({
       </div>
 
       {rx ? (
-        <div className="grid gap-2 rounded-(--radius-xl) bg-muted/50 p-3">
+        <div className="grid gap-2 rounded-(--radius-xl) bg-secondary p-3">
           <div className="grid gap-0.5">
             <p className="text-xs font-semibold text-muted-foreground">{t("rx.diagnosisPrint")}</p>
             <p className="whitespace-pre-wrap">{rx.diagnosis}</p>
@@ -253,9 +253,9 @@ export async function FollowUpCta({
   return (
     <section
       aria-labelledby="fu-cta-h"
-      className="mx-auto mb-4 grid w-full max-w-md gap-3 rounded-(--radius-2xl) bg-primary/6 p-4 text-center ring-1 ring-primary/15 sm:p-5"
+      className="mx-auto mb-4 grid w-full max-w-md gap-3 rounded-(--radius-2xl) bg-soft-blue p-4 text-center sm:p-5"
     >
-      <span className="mx-auto grid size-10 place-items-center rounded-full bg-primary/12 text-primary">
+      <span className="mx-auto grid size-10 place-items-center rounded-full bg-accent text-accent-foreground">
         <Repeat aria-hidden="true" className="size-5" />
       </span>
       <div className="grid gap-1">
@@ -268,7 +268,7 @@ export async function FollowUpCta({
         <p
           className={cn(
             "mx-auto w-fit rounded-full px-3 py-1 text-sm font-semibold tabular-nums",
-            quote.discounted ? "bg-success/12 text-success" : "bg-muted text-foreground",
+            quote.discounted ? "bg-soft-green text-ink-green" : "bg-muted text-foreground",
           )}
         >
           {price}
@@ -319,10 +319,10 @@ export async function PetVisitsCard({
             const Icon = v.followUp ? Repeat : Stethoscope;
             return (
               <li key={v.id} className="relative flex gap-3">
-                <span className="relative z-1 mt-2.5 grid size-7 shrink-0 place-items-center rounded-full bg-primary/12 text-primary ring-4 ring-card">
+                <span className="relative z-1 mt-2.5 grid size-7 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground ring-4 ring-card">
                   <Icon aria-hidden="true" className="size-3.5" />
                 </span>
-                <div className="grid min-w-0 flex-1 gap-1.5 rounded-(--radius-xl) bg-muted/50 p-3 text-sm">
+                <div className="grid min-w-0 flex-1 gap-1.5 rounded-(--radius-xl) bg-secondary p-3 text-sm">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <time dateTime={v.at.toISOString()} className="font-semibold">
                       {fmt.date(v.at)}
@@ -380,7 +380,7 @@ export async function FollowUpDueList({ providerId, locale }: { providerId: stri
             <li key={d.id}>
               <Link
                 href={localeHref(locale, chatPath(d.id))}
-                className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-(--radius-xl) bg-muted/50 px-3 py-2.5 text-sm transition-colors duration-(--motion-fast) hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-(--radius-xl) bg-secondary px-3 py-2.5 text-sm transition-colors duration-(--motion-fast) hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
                 <span className="min-w-0 flex-1 font-semibold">
                   {[d.petName, d.ownerName].filter(Boolean).join(" · ") || "—"}
@@ -416,7 +416,7 @@ export async function SharedRxList({ consultId }: { consultId: string }) {
         {shared.map((r) => (
           <li
             key={r.consultId}
-            className="grid gap-0.5 rounded-(--radius-md) bg-muted/50 px-2 py-1.5 text-xs"
+            className="grid gap-0.5 rounded-(--radius-md) bg-secondary px-2 py-1.5 text-xs"
           >
             <span className="font-semibold">
               <time dateTime={r.writtenAt.toISOString()}>{fmt.date(r.writtenAt)}</time> · {r.vetName}

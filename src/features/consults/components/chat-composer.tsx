@@ -122,7 +122,7 @@ export function ChatComposer({
             e.target.value = "";
           }}
         />
-        <div className="flex min-w-0 flex-1 rounded-[1.375rem] bg-muted/70 ring-1 ring-foreground/8 transition-shadow duration-(--motion-fast) focus-within:bg-background focus-within:ring-2 focus-within:ring-ring/50">
+        <div className="flex min-w-0 flex-1 rounded-[1.375rem] bg-secondary transition-shadow duration-(--motion-fast) focus-within:bg-background focus-within:ring-2 focus-within:ring-ring/50">
           <label htmlFor="chat-text" className="sr-only">
             {t("consult.write")}
           </label>

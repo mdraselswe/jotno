@@ -170,7 +170,7 @@ export function IncomingCall() {
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="relative grid size-12 shrink-0 place-items-center rounded-full bg-success/15 text-success"
+          className="relative grid size-12 shrink-0 place-items-center rounded-full bg-soft-green text-ink-green"
         >
           <span className="absolute inset-0 rounded-full bg-success/20 motion-safe:animate-ping" />
           <Icon className="relative size-5" />

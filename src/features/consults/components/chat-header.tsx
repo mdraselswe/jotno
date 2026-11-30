@@ -84,7 +84,7 @@ export function ChatHeader({
             statusTone === "primary"
               ? "font-medium text-primary"
               : statusTone === "success"
-                ? "font-medium text-success"
+                ? "font-medium text-ink-green"
                 : "text-muted-foreground",
           )}
         >

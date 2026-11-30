@@ -62,7 +62,7 @@ export function SwitchVetList({ target, options }: { target: SwitchTarget; optio
       {options.map((o) => (
         <li
           key={o.id}
-          className="flex flex-wrap items-center gap-3 rounded-(--radius-xl) bg-card px-3 py-2.5 ring-1 ring-foreground/6"
+          className="flex flex-wrap items-center gap-3 rounded-(--radius-xl) bg-card px-3 py-2.5"
         >
           <Avatar className="size-10">
             {o.photoUrl ? <AvatarImage src={o.photoUrl} alt="" /> : null}

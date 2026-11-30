@@ -252,7 +252,7 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
       {switchFrom ? <RefreshAt at={switchFrom} /> : null}
       {handOffable ? <HandOffAction consultId={c.id} ownerId={c.ownerId} providerId={c.vet.id} /> : null}
       {quick ? (
-        <div className="mb-4 grid gap-3 rounded-(--radius-2xl) bg-destructive/6 p-4 ring-1 ring-destructive/15">
+        <div className="mb-4 grid gap-3 rounded-(--radius-2xl) bg-soft-red p-4">
           <p className="flex items-center gap-2 text-sm font-semibold">
             <Siren aria-hidden="true" className="size-4 text-destructive" />
             {t("quick.chatBadge")}
@@ -287,7 +287,7 @@ function ChatSkeleton() {
   return (
     <div
       role="status"
-      className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-(--radius-2xl) bg-background ring-1 ring-foreground/6 sm:rounded-(--radius-2xl) sm:bg-card"
+      className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-(--radius-2xl) bg-background sm:rounded-(--radius-2xl) sm:bg-card"
     >
       <div className="flex items-center gap-2 border-b px-2 py-2">
         <Skeleton className="size-10 rounded-full" />

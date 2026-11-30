@@ -71,10 +71,7 @@ export async function SwitchVetPanel({
   const anyDue = options.some((o) => !o.free);
 
   return (
-    <section
-      aria-labelledby="switch-h"
-      className="mb-4 grid gap-4 rounded-(--radius-2xl) bg-warning/8 p-4 ring-1 ring-warning/20"
-    >
+    <section aria-labelledby="switch-h" className="mb-4 grid gap-4 rounded-(--radius-2xl) bg-soft-amber p-4">
       <div className="grid gap-1">
         <h2 id="switch-h" className="flex items-center gap-2 font-heading text-base font-bold">
           <ArrowRightLeft aria-hidden="true" className="size-4 text-primary" />
@@ -129,10 +126,7 @@ export async function QuickToChatPanel({
   const vets = orderChoices(await switchCandidates({ ownerId }), paid).slice(0, 6);
   const options = vets.map((v) => optionFor(v, paid, t, fmt, null));
   return (
-    <section
-      aria-labelledby="quick-move-h"
-      className="grid gap-4 rounded-(--radius-2xl) bg-warning/8 p-4 ring-1 ring-warning/20"
-    >
+    <section aria-labelledby="quick-move-h" className="grid gap-4 rounded-(--radius-2xl) bg-soft-amber p-4">
       <div className="grid gap-1">
         <h2 id="quick-move-h" className="flex items-center gap-2 font-heading text-base font-bold">
           <ArrowRightLeft aria-hidden="true" className="size-4 text-primary" />
@@ -194,7 +188,7 @@ export async function MovedNotice({
 }) {
   const t = await getT();
   return (
-    <div className="mb-4 grid gap-3 rounded-(--radius-2xl) bg-info/8 p-4 text-sm ring-1 ring-info/20">
+    <div className="mb-4 grid gap-3 rounded-(--radius-2xl) bg-soft-blue p-4 text-sm">
       <p className="flex items-center gap-2 font-semibold">
         <ArrowRightLeft aria-hidden="true" className="size-4 text-info" />
         {role === "owner" && movedTo

@@ -46,7 +46,7 @@ export function ChatAvatar({
   return (
     <Avatar className={cn("size-8 bg-muted", className)}>
       {photoUrl ? <AvatarImage src={photoUrl} alt="" className="object-cover" /> : null}
-      <AvatarFallback className="bg-primary/12 font-semibold text-primary">
+      <AvatarFallback className="bg-accent font-semibold text-accent-foreground">
         {name.trim().charAt(0).toUpperCase() || "?"}
       </AvatarFallback>
     </Avatar>
@@ -71,7 +71,7 @@ export function DayPill({ day, today }: { day: string; today: string }) {
           });
   return (
     <li className="pointer-events-none sticky top-2 z-10 flex justify-center py-2">
-      <span className="rounded-full bg-card/95 px-3 py-1 text-xs font-semibold text-muted-foreground shadow-(--shadow-control) ring-1 ring-foreground/6">
+      <span className="rounded-full bg-card/95 px-3 py-1 text-xs font-semibold text-muted-foreground shadow-(--shadow-control)">
         {label}
       </span>
     </li>
@@ -79,7 +79,7 @@ export function DayPill({ day, today }: { day: string; today: string }) {
 }
 
 const SYSTEM_TEXT = {
-  "system:opened": { key: "consult.sysOpened", icon: CircleCheck, tone: "text-success" },
+  "system:opened": { key: "consult.sysOpened", icon: CircleCheck, tone: "text-ink-green" },
   "system:closed": { key: "consult.sysClosed", icon: Lock, tone: "text-muted-foreground" },
   "system:refunded": { key: "consult.sysRefunded", icon: RotateCcw, tone: "text-info" },
   "system:refunded:admin": { key: "consult.sysRefundedAdmin", icon: RotateCcw, tone: "text-info" },
@@ -111,9 +111,9 @@ export function SystemRow({
       <li className="flex justify-center py-1.5">
         <Link
           href={localeHref(locale, prescriptionPath(consultId))}
-          className="flex max-w-full items-center gap-3 rounded-(--radius-2xl) bg-card py-2.5 ps-2.5 pe-4 shadow-(--shadow-card) ring-1 ring-primary/20 transition-shadow duration-(--motion-fast) hover:shadow-(--shadow-card-hover) focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="arrive-flash flex max-w-full press items-center gap-3 rounded-(--radius-2xl) bg-card py-2.5 ps-2.5 pe-4 shadow-(--shadow-card) transition-shadow duration-(--motion-fast) hover:shadow-(--shadow-card-hover) focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
-          <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-primary/10 text-primary">
+          <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-tile-blue text-white">
             <FileText aria-hidden="true" className="size-5" />
           </span>
           <span className="grid min-w-0 text-start">
@@ -142,11 +142,11 @@ export function SystemRow({
     const label = callLineText(call, t, fmt.number);
     return (
       <li className="flex justify-center py-1.5">
-        <div className="flex max-w-full items-center gap-3 rounded-(--radius-2xl) bg-card py-2 ps-2 pe-3 shadow-(--shadow-card) ring-1 ring-foreground/6">
+        <div className="flex max-w-full items-center gap-3 rounded-(--radius-2xl) bg-card py-2 ps-2 pe-3 shadow-(--shadow-card)">
           <span
             className={cn(
               "grid size-9 shrink-0 place-items-center rounded-full",
-              missed ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary",
+              missed ? "bg-soft-red text-ink-red" : "bg-accent text-accent-foreground",
             )}
           >
             <Icon aria-hidden="true" className="size-4.5" />
@@ -175,7 +175,7 @@ export function SystemRow({
   const SysIcon = known?.icon;
   return (
     <li className="flex justify-center py-1.5">
-      <p className="flex max-w-[90%] items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-center text-xs text-muted-foreground">
+      <p className="flex max-w-[90%] items-center gap-1.5 rounded-full bg-card/70 px-3 py-1 text-center text-xs leading-[1.45] font-medium text-muted-foreground">
         {SysIcon ? <SysIcon aria-hidden="true" className={cn("size-3.5 shrink-0", known.tone)} /> : null}
         <span>{known ? t(known.key) : message.body}</span>
       </p>
@@ -262,8 +262,11 @@ export function MessageBubble({
         "flex items-end gap-2",
         mine ? "justify-end" : "justify-start",
         startsGroup ? "mt-3" : "mt-0.5",
+        // A+C: a new message pops up from its own side (msg-pop is motion-safe).
         fresh &&
-          "motion-safe:animate-in motion-safe:duration-(--motion-base) motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2",
+          (mine
+            ? "origin-bottom-right msg-pop rtl:origin-bottom-left"
+            : "origin-bottom-left msg-pop rtl:origin-bottom-right"),
       )}
     >
       {!mine ? (
@@ -285,11 +288,11 @@ export function MessageBubble({
           <div
             title={fmt.dateTime(created)}
             className={cn(
-              "overflow-hidden rounded-(--radius-2xl) text-[0.9375rem] leading-relaxed [overflow-wrap:anywhere] break-words whitespace-pre-wrap",
+              "overflow-hidden rounded-[1.25rem] text-[0.9375rem] leading-relaxed [overflow-wrap:anywhere] break-words whitespace-pre-wrap",
               CORNERS[mine ? "mine" : "theirs"][position],
               mine
-                ? "bg-primary text-primary-foreground"
-                : "bg-card text-card-foreground shadow-(--shadow-control) ring-1 ring-foreground/6",
+                ? "bg-primary text-primary-foreground shadow-(--shadow-primary)"
+                : "bg-card text-card-foreground shadow-(--shadow-control)",
               hasImage ? "p-1" : "px-3.5 py-2",
             )}
           >
@@ -370,14 +373,14 @@ export function OutgoingFooter({
 export function TypingBubble({ other }: { other: { name: string; photoUrl: string | null } }) {
   const t = useT();
   return (
-    <div className="mt-3 flex items-end gap-2">
+    <div className="mt-3 flex origin-bottom-left msg-pop items-end gap-2">
       <ChatAvatar name={other.name} photoUrl={other.photoUrl} className="size-7" />
-      <span className="flex h-9 items-center gap-1 rounded-(--radius-2xl) rounded-es-(--radius-sm) bg-card px-3.5 shadow-(--shadow-control) ring-1 ring-foreground/6">
+      <span className="flex h-9 items-center gap-1 rounded-[1.25rem] rounded-es-[0.375rem] bg-card px-3.5 shadow-(--shadow-control)">
         {[0, 1, 2].map((i) => (
           <span
             key={i}
             aria-hidden="true"
-            className="dot-bounce size-1.5 rounded-full bg-muted-foreground/70"
+            className="size-2 typing-dot rounded-full bg-muted-foreground"
             style={{ "--i": i } as CSSProperties}
           />
         ))}

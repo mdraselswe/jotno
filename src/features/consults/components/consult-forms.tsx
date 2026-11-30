@@ -38,8 +38,7 @@ import { closeConsult, leaveReview, previewCoupon, startConsult } from "../serve
 /** The server asks for at least this much (startConsult); the button waits for it. */
 const MIN_SUMMARY = 10;
 
-const CARD =
-  "grid gap-4 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-5";
+const CARD = "grid gap-4 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) sm:p-5";
 
 /** Owner: describe the problem, pick the pet, pay. */
 export interface AskInput {
@@ -138,7 +137,7 @@ export function StartConsultForm({
     <form onSubmit={submit} className="grid gap-4" noValidate>
       <section className={CARD} aria-labelledby="sc-tell">
         <div className="flex items-start gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-primary/10 text-primary">
+          <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-tile-blue text-white">
             <MessageSquareText aria-hidden="true" className="size-5" />
           </span>
           <div className="grid gap-0.5">
@@ -315,7 +314,7 @@ export function StartConsultForm({
       {maxPoints > 0 ? (
         <label
           className={cn(
-            "flex items-start gap-3 rounded-(--radius-xl) bg-success/8 px-4 py-3 text-sm ring-1 ring-success/20",
+            "flex items-start gap-3 rounded-(--radius-xl) bg-soft-green px-4 py-3 text-sm",
             coupon && "opacity-60",
           )}
         >
@@ -339,7 +338,7 @@ export function StartConsultForm({
       ) : null}
 
       {canShare ? (
-        <label className="flex items-start gap-3 rounded-(--radius-xl) bg-info/8 px-4 py-3 text-sm ring-1 ring-info/20">
+        <label className="flex items-start gap-3 rounded-(--radius-xl) bg-soft-blue px-4 py-3 text-sm">
           <Checkbox
             checked={share}
             onCheckedChange={(v) => setShare(v === true)}
@@ -379,15 +378,12 @@ export function StartConsultForm({
       ) : null}
 
       {error ? (
-        <p
-          role="alert"
-          className="rounded-(--radius-lg) bg-destructive/10 px-3 py-2 text-sm text-destructive"
-        >
+        <p role="alert" className="rounded-(--radius-lg) bg-soft-red px-3 py-2 text-sm text-ink-red">
           {error}
         </p>
       ) : null}
       {/* Phones: the pay button stays in reach above the tab bar. */}
-      <div className="max-sm:sticky max-sm:bottom-[calc(3.5rem+env(safe-area-inset-bottom))] max-sm:z-10 max-sm:-mx-4 max-sm:border-t max-sm:bg-background/95 max-sm:px-4 max-sm:py-3">
+      <div className="max-sm:sticky max-sm:bottom-(--tabbar-space) max-sm:z-10 max-sm:-mx-4 max-sm:border-t max-sm:bg-background/95 max-sm:px-4 max-sm:py-3">
         <Button
           type="submit"
           variant="brand"
@@ -502,7 +498,7 @@ export function ReviewForm({ consultId }: { consultId: string }) {
     return (
       <p
         role="status"
-        className="mx-auto flex w-fit items-center gap-2 rounded-full bg-success/12 px-4 py-2 text-sm font-medium text-success"
+        className="mx-auto flex w-fit items-center gap-2 rounded-full bg-soft-green px-4 py-2 text-sm font-medium text-ink-green"
       >
         <Star aria-hidden="true" className="size-4 fill-current" />
         {t("consult.thanksReview")}
@@ -510,7 +506,7 @@ export function ReviewForm({ consultId }: { consultId: string }) {
     );
   return (
     <form
-      className="mx-auto grid w-full max-w-md gap-3 rounded-(--radius-2xl) bg-card p-4 text-center shadow-(--shadow-card) ring-1 ring-foreground/6 sm:p-5"
+      className="mx-auto grid w-full max-w-md gap-3 rounded-(--radius-2xl) bg-card p-4 text-center shadow-(--shadow-card) sm:p-5"
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
@@ -539,7 +535,7 @@ export function ReviewForm({ consultId }: { consultId: string }) {
                 aria-hidden="true"
                 className={cn(
                   "size-9 transition-[color,scale] duration-(--motion-fast) ease-(--ease-press) motion-safe:hover:scale-110",
-                  n <= rating ? "fill-highlight text-highlight" : "text-muted-foreground/60",
+                  n <= rating ? "fill-tile-amber text-tile-amber" : "text-muted-foreground/60",
                 )}
               />
               <span className="sr-only">{t("consult.stars", { n })}</span>
