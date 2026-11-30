@@ -99,7 +99,7 @@ export function HomeSearch() {
             ))}
           </NativeSelect>
         ) : null}
-        <Button type="submit" size="lg" variant="brand">
+        <Button type="submit" variant="brand" className="px-5">
           <Search aria-hidden="true" />
           {clinic ? t("home.findClinic") : t("home.findOnline")}
         </Button>
