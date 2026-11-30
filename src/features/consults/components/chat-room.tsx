@@ -32,12 +32,14 @@ import { MessageBubble, OutgoingFooter, SystemRow, TypingBubble, DayPill } from 
 import { ReplyCountdown } from "./consult-forms";
 import { RxEditor } from "./rx/rx-editor";
 import { useConsultChannel, type MessageRow } from "./use-consult-channel";
+import type { VoiceClip } from "./use-voice-recorder";
 
 const fromRow = (r: MessageRow): ChatMessage => ({
   id: r.id,
   senderId: r.sender_id,
   body: r.body,
   hasImage: Boolean(r.image_path),
+  audioMs: r.audio_path ? (r.audio_ms ?? 0) : null,
   readAt: r.read_at,
   createdAt: new Date(r.created_at).toISOString(),
 });
@@ -50,6 +52,8 @@ interface Outgoing {
   preview: string | null;
   /** Set once the photo is uploaded, so a retry doesn't upload it again. */
   imagePath: string | null;
+  /** A voice message (then no text or photo), and its stored path once uploaded. */
+  voice: (VoiceClip & { path: string | null }) | null;
   state: "sending" | "failed";
   createdAt: string;
 }
@@ -152,6 +156,7 @@ export function ChatRoom({
   const [anchor, setAnchor] = useState<number | null>(null);
   const [rxOpen, setRxOpen] = useState(false);
   const { upload, error: uploadError } = useUpload("chat");
+  const { upload: uploadVoice, error: voiceError } = useUpload("chatVoice");
 
   const scroller = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
@@ -193,7 +198,11 @@ export function ChatRoom({
         // The live copy of a message I'm still sending: drop its "sending" twin.
         setOutgoing((list) => {
           const i = list.findIndex(
-            (o) => o.state === "sending" && o.body === (m.body ?? "") && Boolean(o.file) === m.hasImage,
+            (o) =>
+              o.state === "sending" &&
+              o.body === (m.body ?? "") &&
+              Boolean(o.file) === m.hasImage &&
+              Boolean(o.voice) === (m.audioMs !== null),
           );
           return i === -1 ? list : list.filter((_, j) => j !== i);
         });
@@ -315,13 +324,29 @@ export function ChatRoom({
         }
         patch(item.key, { imagePath });
       }
-      const r = await sendMessage(locale, consultId, { body: item.body || undefined, imagePath });
+      let voice = item.voice;
+      if (voice && !voice.path) {
+        const path = await uploadVoice(voice.file);
+        if (!path) {
+          patch(item.key, { state: "failed" });
+          return;
+        }
+        voice = { ...voice, path };
+        patch(item.key, { voice });
+      }
+      const r = await sendMessage(
+        locale,
+        consultId,
+        voice?.path
+          ? { audio: { path: voice.path, ms: voice.ms } }
+          : { body: item.body || undefined, imagePath },
+      );
       if (!r.ok) {
         patch(item.key, { state: "failed" });
         toast.error(t(r.error));
         return;
       }
-      const preview = item.preview;
+      const preview = item.preview ?? item.voice?.url ?? null;
       if (preview) setPreviews((p) => ({ ...p, [r.message.id]: preview }));
       setMessages((prev) => mergeMessages(prev, [r.message]));
       setOutgoing((list) => list.filter((o) => o.key !== item.key));
@@ -345,6 +370,7 @@ export function ChatRoom({
       file: draft?.file ?? null,
       preview: draft?.preview ?? null,
       imagePath: null,
+      voice: null,
       state: "sending",
       createdAt: new Date().toISOString(),
     };
@@ -352,6 +378,24 @@ export function ChatRoom({
     setOutgoing((list) => [...list, item]);
     setText("");
     setDraft(null);
+    enqueue(item);
+  }
+
+  function sendVoice(clip: VoiceClip) {
+    if (!writable) return;
+    seq.current += 1;
+    stick.current = true;
+    const item: Outgoing = {
+      key: `out-${seq.current}`,
+      body: "",
+      file: null,
+      preview: null,
+      imagePath: null,
+      voice: { ...clip, path: null },
+      state: "sending",
+      createdAt: new Date().toISOString(),
+    };
+    setOutgoing((list) => [...list, item]);
     enqueue(item);
   }
 
@@ -365,6 +409,7 @@ export function ChatRoom({
   function discard(key: string) {
     const item = outgoing.find((o) => o.key === key);
     if (item?.preview) URL.revokeObjectURL(item.preview);
+    if (item?.voice) URL.revokeObjectURL(item.voice.url);
     setOutgoing((list) => list.filter((o) => o.key !== key));
   }
 
@@ -532,13 +577,20 @@ export function ChatRoom({
               {outgoing.map((o) => (
                 <MessageBubble
                   key={o.key}
-                  message={{ id: o.key, body: o.body, hasImage: false, createdAt: o.createdAt }}
+                  message={{
+                    id: o.key,
+                    body: o.body,
+                    hasImage: false,
+                    audioMs: o.voice?.ms ?? null,
+                    createdAt: o.createdAt,
+                  }}
                   mine
                   position="single"
                   other={otherForBubble}
                   selfLabel={selfLabel}
                   fresh
-                  preview={o.preview}
+                  pending
+                  preview={o.voice?.url ?? o.preview}
                   footer={
                     <OutgoingFooter
                       state={o.state}
@@ -609,7 +661,14 @@ export function ChatRoom({
           draft={draft}
           onPick={pick}
           onClearDraft={clearDraft}
-          error={uploadError ? t(uploadError, { mb: 10 }) : null}
+          onSendVoice={business.consult.voice.enabled ? sendVoice : undefined}
+          error={
+            uploadError
+              ? t(uploadError, { mb: 10 })
+              : voiceError
+                ? t(voiceError, { mb: business.consult.voice.maxMb })
+                : null
+          }
         />
       ) : (
         <ChatReadOnlyBar

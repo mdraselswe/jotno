@@ -132,6 +132,8 @@ export interface EarlierMessage {
   from: "owner" | "vet";
   body: string | null;
   hasImage: boolean;
+  /** A voice message's length in ms (null: not a voice message). */
+  audioMs: number | null;
   at: Date;
 }
 
@@ -160,7 +162,15 @@ export async function previousChat(parentId: string, withMessages: boolean): Pro
   if (!row) return null;
   const messages = withMessages
     ? await db()
-        .select({ id: M.id, senderId: M.senderId, body: M.body, imagePath: M.imagePath, at: M.createdAt })
+        .select({
+          id: M.id,
+          senderId: M.senderId,
+          body: M.body,
+          imagePath: M.imagePath,
+          audioPath: M.audioPath,
+          audioMs: M.audioMs,
+          at: M.createdAt,
+        })
         .from(M)
         .where(and(eq(M.consultId, parentId), isNotNull(M.senderId)))
         .orderBy(asc(M.createdAt))
@@ -176,6 +186,7 @@ export async function previousChat(parentId: string, withMessages: boolean): Pro
       from: m.senderId === row.c.ownerId ? "owner" : "vet",
       body: m.body,
       hasImage: m.imagePath !== null,
+      audioMs: m.audioPath ? (m.audioMs ?? 0) : null,
       at: m.at,
     })),
   };

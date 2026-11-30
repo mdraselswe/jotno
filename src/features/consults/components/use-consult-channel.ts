@@ -10,6 +10,8 @@ export interface MessageRow {
   sender_id: string | null;
   body: string | null;
   image_path: string | null;
+  audio_path: string | null;
+  audio_ms: number | null;
   read_at: string | null;
   created_at: string;
 }

@@ -24,7 +24,7 @@ export interface ConsultRowData {
   followUp?: boolean;
   unread: number;
   /** The newest message or call line (the preview under the name). */
-  last?: { body: string | null; hasImage: boolean; mine: boolean; at: Date } | null;
+  last?: { body: string | null; hasImage: boolean; hasVoice?: boolean; mine: boolean; at: Date } | null;
 }
 
 const STATUS_TONE: Record<ConsultRowData["status"], BadgeTone> = {
@@ -51,7 +51,8 @@ function preview(c: ConsultRowData, t: Translate, fmt: Formatter): string {
   const call = parseCallLine(last.body);
   const text = call
     ? callLineText(call, t, fmt.number)
-    : last.body?.trim() || (last.hasImage ? t("chatui.list.photo") : c.summary);
+    : last.body?.trim() ||
+      (last.hasVoice ? t("chatui.list.voice") : last.hasImage ? t("chatui.list.photo") : c.summary);
   return last.mine && !call ? t("chatui.list.you", { text }) : text;
 }
 

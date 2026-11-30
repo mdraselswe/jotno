@@ -245,10 +245,26 @@ export async function startConsult(
   redirect(url as never);
 }
 
-const messageSchema = z.object({
-  body: z.string().trim().max(4000).optional(),
-  imagePath: z.string().max(200).nullable().optional(),
-});
+const voice = business.consult.voice;
+const messageSchema = z
+  .object({
+    body: z.string().trim().max(4000).optional(),
+    imagePath: z.string().max(200).nullable().optional(),
+    /** A voice message: its stored path and length (a little over the limit allows for timer drift). */
+    audio: z
+      .object({
+        path: z.string().max(200),
+        ms: z
+          .number()
+          .int()
+          .min(voice.minSeconds * 1000)
+          .max(voice.maxSeconds * 1000 + 2000),
+      })
+      .nullable()
+      .optional(),
+  })
+  // A voice message stands alone: no text or photo with it.
+  .refine((m) => !m.audio || (!m.body && !m.imagePath));
 
 export async function sendMessage(
   locale: string,
@@ -258,8 +274,9 @@ export async function sendMessage(
   const viewer = await actionViewer();
   if (!viewer) return { ok: false, error: "common.signInFirst" };
   const parsed = messageSchema.safeParse(input);
-  if (!parsed.success || (!parsed.data.body && !parsed.data.imagePath))
+  if (!parsed.success || (!parsed.data.body && !parsed.data.imagePath && !parsed.data.audio))
     return { ok: false, error: "common.genericError" };
+  if (parsed.data.audio && !voice.enabled) return { ok: false, error: "common.notAllowed" };
   const p = await participant(consultId, viewer.id);
   if (!p) return { ok: false, error: "common.notAllowed" };
   if (!canSend(p.c, p.role))
@@ -275,6 +292,8 @@ export async function sendMessage(
       return { ok: false, error: "quick.followUpsUsed" };
   }
   if (parsed.data.imagePath && !ownsUpload(parsed.data.imagePath, "chat", viewer.id))
+    return { ok: false, error: "common.notAllowed" };
+  if (parsed.data.audio && !ownsUpload(parsed.data.audio.path, "chatVoice", viewer.id))
     return { ok: false, error: "common.notAllowed" };
   if (!(await rateLimit(`msg:${viewer.id}`, 120, 600))) return { ok: false, error: "common.tooMany" };
   // The vet's first reply claims the chat in one conditional update: it can't
@@ -299,6 +318,8 @@ export async function sendMessage(
       senderId: viewer.id,
       body: parsed.data.body || null,
       imagePath: parsed.data.imagePath ?? null,
+      audioPath: parsed.data.audio?.path ?? null,
+      audioMs: parsed.data.audio?.ms ?? null,
     })
     .returning();
   if (!message) return { ok: false, error: "common.genericError" };
@@ -323,7 +344,7 @@ export async function sendMessage(
   if (Number(recent[0]?.n ?? 0) <= 1) {
     await notify(to, "consult.message", {
       title: viewer.fullName ?? "Jotno",
-      body: parsed.data.body?.slice(0, 120) ?? "📷",
+      body: parsed.data.body?.slice(0, 120) ?? (parsed.data.audio ? "🎤" : "📷"),
       url: localeHref(locale, chatPath(consultId)),
       tag: `consult-${consultId}`,
     });
@@ -344,10 +365,20 @@ export async function markRead(consultId: string): Promise<void> {
 
 /** Short-lived URL for a chat photo (private bucket), for participants only. */
 export async function chatImageUrl(messageId: string): Promise<string | null> {
+  return chatFileUrl(messageId, "image");
+}
+
+/** Short-lived URL for a voice message (private bucket), for participants only. */
+export async function chatAudioUrl(messageId: string): Promise<string | null> {
+  return chatFileUrl(messageId, "audio");
+}
+
+async function chatFileUrl(messageId: string, file: "image" | "audio"): Promise<string | null> {
+  if (!/^[0-9a-f-]{36}$/.test(messageId)) return null;
   const viewer = await actionViewer();
   if (!viewer) return null;
   const [m] = await db()
-    .select({ consultId: M.consultId, path: M.imagePath })
+    .select({ consultId: M.consultId, path: file === "image" ? M.imagePath : M.audioPath })
     .from(M)
     .where(eq(M.id, messageId))
     .limit(1);

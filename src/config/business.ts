@@ -21,6 +21,8 @@ const business: BusinessConfig = {
     minFee: 10_000,
     maxFee: 300_000,
     call: { enabled: true, ringSeconds: 45, staleSeconds: 90, replySeconds: 30 },
+    // About 180 KB a minute at 24 kbps: 2 minutes is a few hundred KB, far under the cap.
+    voice: { enabled: true, maxSeconds: 120, minSeconds: 1, maxMb: 3 },
     // The vet sets a lower follow-up price within these limits: never free, Jotno keeps at least ৳20.
     followUp: {
       minShareBps: 3_000,

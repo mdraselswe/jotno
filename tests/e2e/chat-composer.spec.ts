@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { localStackUp, openConsult, removeTestConsults, signIn } from "./helpers/local";
+import { localStackUp, openConsult, removeTestConsults, signIn, sql } from "./helpers/local";
 
 /**
  * The chat's message box: the emoji grid (mouse, keyboard and touch). Needs
@@ -111,5 +111,137 @@ test.describe("chat emoji", () => {
     await expect(box(page)).toHaveValue("😮");
     await page.keyboard.press("Escape");
     await expect(box(page)).toBeFocused();
+  });
+});
+
+// Chrome's fake microphone plays a beep, so a real recording is made and uploaded
+// (launch options apply to the whole file; the emoji tests don't mind).
+test.use({
+  launchOptions: { args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] },
+});
+
+test.describe("chat voice messages", () => {
+  test.describe.configure({ mode: "serial" });
+  test.use({ permissions: ["microphone"] });
+  test.skip(({ browserName }) => browserName !== "chromium", "fake media devices are Chromium-only");
+  test.afterAll(async () => {
+    if (await localStackUp()) await removeTestConsults();
+  });
+
+  test("record, listen back, send; the vet plays it", async ({ browser }, info) => {
+    test.skip(info.project.name !== "desktop", "one run is enough");
+    test.skip(!(await localStackUp()), "local Supabase isn't running");
+    test.setTimeout(180_000);
+
+    const consultId = await openConsult(OWNER, VET);
+    const path = `/en/chat/${consultId}/`;
+    const ownerCtx = await browser.newContext({ permissions: ["microphone"] });
+    const page = await ownerCtx.newPage();
+    await signIn(page, OWNER, path);
+    await page.goto(path);
+
+    // The mic shows only while nothing is typed; typing brings Send back.
+    const mic = page.getByRole("button", { name: "Record a voice message" });
+    await expect(mic).toBeVisible();
+    await box(page).fill("hi");
+    await expect(mic).toBeHidden();
+    await expect(page.getByRole("button", { name: "Send", exact: true })).toBeEnabled();
+    await box(page).fill("");
+    await expect(mic).toBeVisible();
+
+    await mic.click();
+    await expect(page.getByRole("status").filter({ hasText: "Recording…" })).toBeVisible();
+    await axe(page);
+    await page.waitForTimeout(2_500);
+    await page.getByRole("button", { name: "Stop and listen" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Voice message ready" })).toBeVisible();
+    // Listen back before sending (a local copy, nothing uploaded yet).
+    await expect(page.getByRole("button", { name: /Play the voice message \(0:0[2-4]\)/ })).toBeVisible();
+
+    await page.getByRole("button", { name: "Send the voice message" }).click();
+    const log = page.getByRole("log", { name: "Messages" });
+    await expect(log.getByRole("button", { name: /Play the voice message/ })).toBeVisible();
+    await expect(log.getByText("Sending…")).toBeHidden({ timeout: 30_000 });
+    await expect(mic).toBeVisible();
+
+    // Stored in the private bucket with its length; the path is the owner's own.
+    const db = sql();
+    try {
+      const rows = await db<{ audio_path: string; audio_ms: number; body: string | null }[]>`
+        select audio_path, audio_ms, body from public.messages where consult_id = ${consultId} and audio_path is not null`;
+      expect(rows).toHaveLength(1);
+      const row = rows[0];
+      expect(row?.audio_path).toMatch(/^chatVoice\/[0-9a-f-]{36}\/[a-z0-9-]+\.(webm|m4a|ogg)$/);
+      expect(row?.audio_ms).toBeGreaterThan(1_500);
+      expect(row?.audio_ms).toBeLessThan(6_000);
+      expect(row?.body).toBeNull();
+      const files =
+        await db`select 1 from storage.objects where bucket_id = 'private' and name = ${row?.audio_path ?? ""}`;
+      expect(files).toHaveLength(1);
+    } finally {
+      await db.end();
+    }
+
+    // The vet hears it: a signed URL is fetched on play and the audio runs.
+    const vetCtx = await browser.newContext();
+    const vet = await vetCtx.newPage();
+    await signIn(vet, VET, path);
+    await vet.goto(path);
+    const vetLog = vet.getByRole("log", { name: "Messages" });
+    await expect(vetLog.getByText("Voice message")).toBeAttached();
+    await vetLog.getByRole("button", { name: /Play the voice message/ }).click();
+    await expect
+      .poll(
+        () =>
+          vet
+            .locator("audio")
+            .first()
+            .evaluate((el: HTMLAudioElement) => el.currentTime > 0 || el.ended),
+        {
+          timeout: 20_000,
+        },
+      )
+      .toBe(true);
+    await axe(vet);
+
+    // The inbox says what it was.
+    await vet.goto("/en/dashboard/consults/");
+    await expect(vet.getByText("Voice message").first()).toBeVisible();
+    await ownerCtx.close();
+    await vetCtx.close();
+  });
+
+  test("a tap by mistake and a deleted recording send nothing", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "one run is enough");
+    test.skip(!(await localStackUp()), "local Supabase isn't running");
+    test.setTimeout(120_000);
+
+    const consultId = await openConsult(OWNER, VET);
+    const path = `/en/chat/${consultId}/`;
+    await signIn(page, OWNER, path);
+    await page.goto(path);
+    const mic = page.getByRole("button", { name: "Record a voice message" });
+
+    // Stopped at once: too short, dropped with a hint.
+    await mic.click();
+    await page.getByRole("button", { name: "Stop and listen" }).click();
+    await expect(page.getByText("That was too short.")).toBeVisible();
+    await expect(mic).toBeVisible();
+
+    // Deleted mid-recording: back to the text box, nothing sent.
+    await mic.click();
+    await expect(page.getByRole("status").filter({ hasText: "Recording…" })).toBeVisible();
+    await page.waitForTimeout(1_500);
+    await page.getByRole("button", { name: "Delete the recording" }).click();
+    await expect(box(page)).toBeFocused();
+
+    const db = sql();
+    try {
+      const rows =
+        await db`select 1 from public.messages where consult_id = ${consultId} and audio_path is not null`;
+      expect(rows).toHaveLength(0);
+    } finally {
+      await db.end();
+    }
   });
 });

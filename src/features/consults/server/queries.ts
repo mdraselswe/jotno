@@ -18,6 +18,8 @@ export interface ChatMessage {
   senderId: string | null;
   body: string | null;
   hasImage: boolean;
+  /** A voice message's length in ms (null: not a voice message). */
+  audioMs: number | null;
   readAt: string | null;
   createdAt: string;
 }
@@ -81,6 +83,7 @@ export const toChatMessage = (m: typeof M.$inferSelect): ChatMessage => ({
   senderId: m.senderId,
   body: m.body,
   hasImage: Boolean(m.imagePath),
+  audioMs: m.audioPath ? (m.audioMs ?? 0) : null,
   readAt: m.readAt?.toISOString() ?? null,
   createdAt: m.createdAt.toISOString(),
 });
@@ -183,6 +186,7 @@ export async function getConsult(
 export interface LastMessage {
   body: string | null;
   hasImage: boolean;
+  hasVoice: boolean;
   /** Sent by the person viewing the list. */
   mine: boolean;
   at: Date;
@@ -214,6 +218,7 @@ const lastFor = async (consultIds: string[], viewerId: string) => {
       senderId: M.senderId,
       body: M.body,
       imagePath: M.imagePath,
+      audioPath: M.audioPath,
       createdAt: M.createdAt,
     })
     .from(M)
@@ -228,6 +233,7 @@ const lastFor = async (consultIds: string[], viewerId: string) => {
     map.set(r.consultId, {
       body: r.body,
       hasImage: r.imagePath !== null,
+      hasVoice: r.audioPath !== null,
       mine: r.senderId === viewerId,
       at: r.createdAt,
     });

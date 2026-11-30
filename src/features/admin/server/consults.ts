@@ -172,7 +172,7 @@ export async function consultForAdmin(id: string): Promise<ConsultRow | null> {
 }
 
 export type TimelineItem =
-  | { at: Date; kind: "message"; who: "owner" | "vet"; photo: boolean }
+  | { at: Date; kind: "message"; who: "owner" | "vet"; photo: boolean; voice: boolean }
   | { at: Date; kind: "system"; body: string }
   | {
       at: Date;
@@ -205,6 +205,7 @@ export async function consultTimeline(
         sender: schema.messages.senderId,
         body: schema.messages.body,
         image: schema.messages.imagePath,
+        audio: schema.messages.audioPath,
       })
       .from(schema.messages)
       .where(eq(schema.messages.consultId, id))
@@ -251,6 +252,7 @@ export async function consultTimeline(
         kind: "message",
         who: m.sender === vetProfileId ? "vet" : "owner",
         photo: m.image !== null,
+        voice: m.audio !== null,
       });
     }
   }

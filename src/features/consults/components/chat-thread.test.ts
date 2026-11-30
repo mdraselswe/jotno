@@ -16,6 +16,7 @@ const msg = (id: string, senderId: string | null, createdAt: string, body = "hi"
   senderId,
   body,
   hasImage: false,
+  audioMs: null,
   readAt: null,
   createdAt,
 });
