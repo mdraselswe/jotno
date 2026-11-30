@@ -88,7 +88,7 @@ async function Product({ params }: { params: Promise<{ slug: string }> }) {
     r.min === r.max ? fmt.number(r.min) : `${fmt.number(r.min)}–${fmt.number(r.max)}`;
   const badge =
     off > 0 ? (
-      <span className="rounded-full bg-tile-red px-2.5 py-1 text-sm leading-[1.4] font-bold text-white tabular-nums shadow-(--shadow-control)">
+      <span className="rounded-full bg-soft-red px-2.5 py-1 text-sm leading-[1.4] font-bold text-ink-red tabular-nums shadow-(--shadow-control)">
         {t("shopui.off", { n: fmt.number(off) })}
       </span>
     ) : null;

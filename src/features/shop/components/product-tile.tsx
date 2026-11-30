@@ -91,7 +91,7 @@ export function ProductTile({
         />
         <div className="pointer-events-none absolute inset-x-2 top-2 flex flex-wrap items-start gap-1.5">
           {off > 0 ? (
-            <span className="rounded-full bg-tile-red px-2 py-0.5 text-xs leading-[1.45] font-bold text-white tabular-nums shadow-(--shadow-control)">
+            <span className="rounded-full bg-soft-red px-2 py-0.5 text-xs leading-[1.45] font-bold text-ink-red tabular-nums shadow-(--shadow-control)">
               {t("shopui.off", { n: fmt.number(off) })}
             </span>
           ) : null}
