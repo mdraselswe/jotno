@@ -18,6 +18,7 @@ import { getFormatter, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
 import { cn } from "@/lib/utils";
 import { taka } from "@/lib/money";
+import { VoicePlayer } from "../components/voice-player";
 import { followUpHref } from "../follow-up";
 import { daysLeft } from "../follow-up-price";
 import { followUpDay } from "../prescription";
@@ -153,6 +154,13 @@ export async function PreviousChatCard({
                   {m.body ? <span className="whitespace-pre-wrap">{m.body}</span> : null}
                   {m.hasImage ? (
                     <span className="text-muted-foreground italic">{t("chatui.list.photo")}</span>
+                  ) : null}
+                  {m.audioMs !== null ? (
+                    <>
+                      <span className="sr-only">{t("chatui.list.voice")}</span>
+                      {/* Light bubbles on both sides here: the player's plain colours fit both. */}
+                      <VoicePlayer messageId={m.id} ms={m.audioMs} mine={false} />
+                    </>
                   ) : null}
                 </li>
               ))}

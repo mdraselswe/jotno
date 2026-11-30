@@ -7,6 +7,7 @@ export const STORAGE_KEYS = {
   theme: ns("theme"),
   installDismissed: ns("install-dismissed"),
   displayFont: ns("display-font"),
+  recentEmoji: ns("recent-emoji"),
 } as const;
 
 /** localStorage that never throws (private windows, blocked storage, SSR). */

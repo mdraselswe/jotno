@@ -6,6 +6,7 @@ import {
   Image as ImageIcon,
   ListOrdered,
   MessageSquare,
+  Mic,
   MessagesSquare,
   Phone,
   ShieldAlert,
@@ -92,8 +93,10 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
     switch (it.kind) {
       case "message":
         return {
-          icon: it.photo ? ImageIcon : MessageSquare,
-          text: t(it.photo ? "monitor.tl.photo" : "monitor.tl.text", { who: who(it.who) }),
+          icon: it.voice ? Mic : it.photo ? ImageIcon : MessageSquare,
+          text: t(it.voice ? "monitor.tl.voice" : it.photo ? "monitor.tl.photo" : "monitor.tl.text", {
+            who: who(it.who),
+          }),
         };
       case "system": {
         const key = SYSTEM[it.body];

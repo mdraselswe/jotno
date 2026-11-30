@@ -353,6 +353,8 @@ export async function finishTransfer(
             senderId: m.senderId,
             body: m.body,
             imagePath: m.imagePath,
+            audioPath: m.audioPath,
+            audioMs: m.audioMs,
             createdAt: m.createdAt,
           })),
         );

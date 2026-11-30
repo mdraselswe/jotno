@@ -669,6 +669,9 @@ export const messages = pgTable(
     /** null sender = system message (opened, closed, refunded). */
     body: text("body"),
     imagePath: text("image_path"),
+    /** A voice message in the private bucket, and its length (recorded files often don't carry one). */
+    audioPath: text("audio_path"),
+    audioMs: integer("audio_ms"),
     readAt: tstz("read_at"),
     createdAt: createdAt(),
   },

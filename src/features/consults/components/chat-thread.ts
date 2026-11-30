@@ -10,6 +10,8 @@ export interface ThreadMessage {
   senderId: string | null;
   body: string | null;
   hasImage: boolean;
+  /** A voice message's length in ms (null: not a voice message). */
+  audioMs: number | null;
   readAt: string | null;
   /** ISO instant (UTC). */
   createdAt: string;

@@ -31,6 +31,7 @@ import { localeHref } from "@/lib/locale-href";
 import { cn } from "@/lib/utils";
 import { callLineText, parseCallLine, type CallMedia } from "../calls";
 import { chatImageUrl } from "../server/actions";
+import { VoicePlayer } from "./voice-player";
 import { isEmojiOnly, linkify, relativeDay, type BubblePosition, type ThreadMessage } from "./chat-thread";
 
 /** A round photo with the first letter as the fallback. */
@@ -231,8 +232,9 @@ export function MessageBubble({
   preview,
   footer,
   selfLabel,
+  pending,
 }: {
-  message: Pick<ThreadMessage, "id" | "body" | "hasImage" | "createdAt">;
+  message: Pick<ThreadMessage, "id" | "body" | "hasImage" | "audioMs" | "createdAt">;
   mine: boolean;
   position: BubblePosition;
   other: { name: string; photoUrl: string | null };
@@ -240,8 +242,10 @@ export function MessageBubble({
   receipt?: "sent" | "seen" | null;
   /** Arrived after the page opened: rises in (motion-safe only). */
   fresh?: boolean;
-  /** A local preview of a photo I just sent (no signed URL needed). */
+  /** A local copy of a photo or voice message I just sent (no signed URL needed). */
   preview?: string | null;
+  /** Still sending: there's no stored message to fetch files for yet. */
+  pending?: boolean;
   /** Replaces the time line (sending / not sent). */
   footer?: ReactNode;
   /** Read before my bubbles ("You", or the owner's name in the admin view). */
@@ -253,8 +257,9 @@ export function MessageBubble({
   const endsGroup = position === "last" || position === "single";
   const startsGroup = position === "first" || position === "single";
   const text = message.body ?? "";
-  const emoji = !message.hasImage && !preview && isEmojiOnly(text);
-  const hasImage = message.hasImage || Boolean(preview);
+  const voice = message.audioMs !== null;
+  const emoji = !message.hasImage && !voice && !preview && isEmojiOnly(text);
+  const hasImage = !voice && (message.hasImage || Boolean(preview));
 
   return (
     <li
@@ -293,9 +298,20 @@ export function MessageBubble({
               mine
                 ? "bg-primary text-primary-foreground shadow-(--shadow-primary)"
                 : "bg-card text-card-foreground shadow-(--shadow-control)",
-              hasImage ? "p-1" : "px-3.5 py-2",
+              hasImage ? "p-1" : voice ? "px-2.5 py-1.5" : "px-3.5 py-2",
             )}
           >
+            {voice ? (
+              <>
+                <span className="sr-only">{t("chatui.list.voice")}</span>
+                <VoicePlayer
+                  messageId={pending ? null : message.id}
+                  src={preview ?? null}
+                  ms={message.audioMs ?? 0}
+                  mine={mine}
+                />
+              </>
+            ) : null}
             {hasImage ? <ChatImage messageId={message.id} preview={preview ?? null} /> : null}
             {text ? (
               <p className={cn(hasImage && "px-2.5 pt-1.5 pb-1")}>

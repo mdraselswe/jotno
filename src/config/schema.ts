@@ -205,6 +205,16 @@ export const businessSchema = z.object({
       /** A call counts as the vet's reply (no "no reply" refund) once both sides talked this long. */
       replySeconds: z.number().int().min(0).max(600),
     }),
+    /** Voice messages in a chat (recorded in the browser, kept in the private bucket). */
+    voice: z.object({
+      enabled: z.boolean(),
+      /** Recording stops by itself at this length. */
+      maxSeconds: z.number().int().min(10).max(600),
+      /** Shorter recordings are dropped (a tap by mistake). */
+      minSeconds: z.number().int().min(0).max(10),
+      /** The largest voice file the server accepts, in MB. */
+      maxMb: z.number().int().min(1).max(10),
+    }),
     /** Follow-up chats: the limits on the lower price a vet may set (docs/adr/0014). */
     followUp: z.object({
       /** The follow-up fee is at least this share of the vet's chat fee (basis points)… */
