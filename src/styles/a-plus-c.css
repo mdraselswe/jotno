@@ -43,7 +43,6 @@ body:has([data-app-fullscreen]) {
   --muted: oklch(0.935 0.008 80);
   --muted-foreground: oklch(0.46 0.012 70);
   --border: oklch(0.885 0.01 80);
-  --font-heading: var(--font-sans);
   background-color: var(--background);
   color: var(--foreground);
   :where(.dark) & {
@@ -58,9 +57,20 @@ body:has([data-app-fullscreen]) {
   }
 }
 
+/* The display face (fonts.ts). Headings start on the UI stack and switch once
+   <html> has .display-font (ThemeScript), so a first visit never waits on it.
+   The rule sits on the headings, not :root, so the switch restyles only them
+   instead of the whole page. The hero (theme-paper) keeps its approved face. */
+:root {
+  --font-display: var(--font-sans);
+}
+.display-font :is(.font-heading, .title-display):not(.theme-paper *) {
+  --font-display: var(--font-display-face);
+}
+
 /* Display titles: the round face, tight but safe for Bangla vowel signs. */
 @utility title-display {
-  font-family: var(--font-heading);
+  font-family: var(--font-display), var(--font-sans);
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.01em;
