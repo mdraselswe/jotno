@@ -37,7 +37,8 @@ async function Orders() {
         icon={Package}
         action={
           orders.length > 0 ? (
-            <ButtonLink href={localeHref(locale, ROUTES.shop)} variant="outline" size="sm">
+            // Same header action as the other account lists: one blue pill, full width on phones.
+            <ButtonLink href={localeHref(locale, ROUTES.shop)} variant="brand" className="max-sm:w-full">
               <ShoppingBag aria-hidden="true" />
               {t("shop.browse")}
             </ButtonLink>
@@ -57,7 +58,8 @@ async function Orders() {
           }
         />
       ) : (
-        <ul className="grid gap-2.5">
+        // Two columns of order cards on wide screens instead of 1000px-wide rows.
+        <ul className="grid gap-2.5 xl:grid-cols-2 xl:gap-3">
           {orders.map((o) => {
             const count = o.items.reduce((n, i) => n + i.qty, 0);
             const first = o.items[0];

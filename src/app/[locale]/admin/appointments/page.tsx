@@ -52,9 +52,13 @@ async function Appointments({ searchParams }: { searchParams: Promise<SP> }) {
       header: t("admin.when"),
       mobile: "title",
       className: "whitespace-nowrap",
+      // Date over time: one long "1 Dec 2026, 7:00 PM" line took the room the other columns needed.
       cell: (a) => (
-        <time dateTime={a.startsAt.toISOString()} className="font-semibold">
-          {fmt.dateTime(a.startsAt)}
+        <time dateTime={a.startsAt.toISOString()} className="inline-grid">
+          <span className="font-semibold">{fmt.date(a.startsAt)}</span>
+          <span className="text-xs text-muted-foreground">
+            {fmt.date(a.startsAt, { timeStyle: "short" })}
+          </span>
         </time>
       ),
     },
@@ -65,10 +69,11 @@ async function Appointments({ searchParams }: { searchParams: Promise<SP> }) {
         <StatusBadge tone={appointmentTone(a.status)}>{t(`manage.visit.${a.status}`)}</StatusBadge>
       ),
     },
-    { key: "vet", header: t("admin.vet"), cell: (a) => a.vet },
+    { key: "vet", header: t("admin.vet"), className: "min-w-32", cell: (a) => a.vet },
     {
       key: "owner",
       header: t("monitor.owner"),
+      className: "min-w-36",
       cell: (a) => (
         <span className="grid min-w-0">
           <span className="truncate">{a.owner ?? a.ownerEmail ?? "—"}</span>
@@ -85,7 +90,7 @@ async function Appointments({ searchParams }: { searchParams: Promise<SP> }) {
       header: t("adminui.visits.fees"),
       className: "whitespace-nowrap tabular-nums",
       cell: (a) => (
-        <span className="grid text-end md:text-start">
+        <span className="inline-grid w-max text-end md:text-start">
           <span>{t("adminui.visits.booking", { amount: taka(fmt, a.bookingFee) })}</span>
           <span className="text-xs text-muted-foreground">
             {t("adminui.visits.visit", { amount: taka(fmt, a.visitFee) })}
@@ -96,7 +101,7 @@ async function Appointments({ searchParams }: { searchParams: Promise<SP> }) {
     {
       key: "reason",
       header: t("adminui.visits.reason"),
-      className: "max-w-56",
+      className: "min-w-44 max-w-64",
       cell: (a) => <span className="line-clamp-2 text-pretty">{a.reason ?? "—"}</span>,
     },
     {

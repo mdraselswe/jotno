@@ -63,7 +63,7 @@ export function OrderTimeline({
           <li
             key={step}
             aria-current={current ? "step" : undefined}
-            className="grid min-w-0 justify-items-center gap-2 text-center"
+            className="grid min-w-0 content-start justify-items-center gap-2 text-center"
           >
             <span className="relative flex w-full items-center">
               <span

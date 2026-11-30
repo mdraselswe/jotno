@@ -76,132 +76,140 @@ async function Start({
   ];
 
   return (
-    <div className="mx-auto grid w-full max-w-xl gap-4">
-      <header className={cn(CARD, "flex items-center gap-4 p-4 sm:p-5")}>
-        <VetPhoto vet={vet} className="size-16 ring-2 ring-primary/15" />
-        <div className="grid min-w-0 gap-1">
-          <h1 className="title-display text-xl sm:text-2xl">
-            {t("consult.startTitle", { name: vet.displayName })}
-          </h1>
-          <p className="text-sm text-pretty text-muted-foreground">{t("consult.startSub")}</p>
-        </div>
-      </header>
-
-      <div
-        className={cn(
-          CARD,
-          "flex items-center justify-between gap-4 bg-primary/6 p-4 ring-primary/15 sm:p-5",
-        )}
-      >
-        <div className="grid gap-0.5">
-          <p className="text-sm font-semibold">{t("chatui.start.fee")}</p>
-          <p className="text-xs text-muted-foreground">{t("chatui.start.feeSub")}</p>
-        </div>
-        <p className="grid justify-items-end font-heading text-2xl font-bold text-primary tabular-nums">
-          {quote?.discounted ? (
-            <s className="text-sm font-medium text-muted-foreground">{taka(fmt, vet.consultFee)}</s>
-          ) : null}
-          {fee}
-        </p>
-      </div>
-      {offer ? (
-        <p className="-mt-2 px-1 text-sm text-pretty text-muted-foreground">
-          {t("followup.offerSub", {
-            name: vet.displayName,
-            fee: taka(fmt, offer.fee),
-            n: fmt.number(offer.days),
-          })}
-        </p>
-      ) : null}
-
-      {followUp ? (
-        <section aria-labelledby="sc-fu" className={cn(CARD, "grid gap-2 p-4 ring-info/20 sm:p-5")}>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="grid size-8 shrink-0 place-items-center rounded-(--radius-md) bg-soft-blue text-ink-blue">
-              <Repeat aria-hidden="true" className="size-4" />
-            </span>
-            <h2 id="sc-fu" className="min-w-0 flex-1 font-heading text-base font-bold">
-              {t("followup.startOf", { date: fmt.date(followUp.endedAt) })}
-            </h2>
-            <StatusBadge tone="info">{t("followup.badge")}</StatusBadge>
+    // Desktop: who, the fee and the rules in a sticky column beside the form (like the payment
+    // page), instead of one narrow column. Phones keep the same order, top to bottom.
+    <div className="mx-auto grid w-full max-w-xl gap-4 lg:max-w-5xl lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-6">
+      <div className="grid min-w-0 gap-4 lg:sticky lg:top-24">
+        <header className={cn(CARD, "flex items-center gap-4 p-4 sm:p-5")}>
+          <VetPhoto vet={vet} className="size-16 ring-2 ring-primary/15" />
+          <div className="grid min-w-0 gap-1">
+            <h1 className="title-display text-xl sm:text-2xl">
+              {t("consult.startTitle", { name: vet.displayName })}
+            </h1>
+            <p className="text-sm text-pretty text-muted-foreground">{t("consult.startSub")}</p>
           </div>
-          <p className="text-sm text-pretty text-muted-foreground">
-            {t("followup.startSub", { name: vet.displayName })}
+        </header>
+
+        <div
+          className={cn(
+            CARD,
+            "flex items-center justify-between gap-4 bg-primary/6 p-4 ring-primary/15 sm:p-5",
+          )}
+        >
+          <div className="grid gap-0.5">
+            <p className="text-sm font-semibold">{t("chatui.start.fee")}</p>
+            <p className="text-xs text-muted-foreground">{t("chatui.start.feeSub")}</p>
+          </div>
+          <p className="grid justify-items-end font-heading text-2xl font-bold text-primary tabular-nums">
+            {quote?.discounted ? (
+              <s className="text-sm font-medium text-muted-foreground">{taka(fmt, vet.consultFee)}</s>
+            ) : null}
+            {fee}
           </p>
-          {followUp.diagnosis || followUp.summary ? (
-            <p className="line-clamp-2 text-sm">
-              {t("followup.lastTime", { text: followUp.diagnosis ?? followUp.summary })}
-            </p>
-          ) : null}
-          {quote?.discounted && quote.until ? (
-            <p className="text-sm font-medium text-ink-green">
-              {t("followup.discountNote", { date: fmt.date(quote.until) })}
-            </p>
-          ) : null}
-        </section>
-      ) : wantedFollowUp && viewer ? (
-        <p className="rounded-(--radius-xl) bg-soft-amber px-4 py-3 text-sm text-ink-amber">
-          {t("followup.notAvailable")}
-        </p>
-      ) : null}
-
-      {vet.availableNow ? null : <VetOfflineNotice t={t} fmt={fmt} />}
-
-      <section className={cn(CARD, "grid gap-3 p-4 sm:p-5")} aria-labelledby="sc-how">
-        <h2 id="sc-how" className="font-heading text-base font-bold">
-          {t("chatui.start.how")}
-        </h2>
-        <ul className="grid gap-3 text-sm">
-          {rules.map((r) => (
-            <li key={r.text} className="flex items-start gap-3">
-              <span className={cn("grid size-8 shrink-0 place-items-center rounded-(--radius-md)", r.tone)}>
-                <r.icon aria-hidden="true" className="size-4" />
-              </span>
-              <span className="pt-1 text-pretty">{r.text}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {viewer ? (
-        <>
-          {pets.length === 0 ? (
-            <p className="rounded-(--radius-xl) bg-soft-blue px-4 py-3 text-sm text-ink-blue">
-              {t("consult.addPetHint")}
-            </p>
-          ) : null}
-          <StartConsultForm
-            providerId={vet.id}
-            pets={pets.map((p) => ({ id: p.id, name: p.name }))}
-            feeLabel={fee}
-            maxPhotos={business.consult.intakePhotos}
-            maxPoints={maxPoints}
-            sharePets={sharePets}
-            followUp={
-              followUp
-                ? {
-                    id: followUp.id,
-                    petName: followUp.patientId && pets[0]?.id === followUp.patientId ? pets[0].name : null,
-                  }
-                : null
-            }
-          />
-          <p className="text-center text-xs text-pretty text-muted-foreground">{t("pay.secure")}</p>
-        </>
-      ) : (
-        <div className={cn(CARD, "grid justify-items-center gap-4 p-6 text-center")}>
-          <Spot name="chat" className="w-32" />
-          <p className="max-w-xs text-sm text-pretty text-muted-foreground">{t("chatui.start.signInSub")}</p>
-          <ButtonLink
-            href={`${localeHref(locale, ROUTES.login)}/?next=${encodeURIComponent(here)}` as typeof here}
-            size="lg"
-            variant="brand"
-          >
-            <LogIn aria-hidden="true" />
-            {t("consult.signIn")}
-          </ButtonLink>
         </div>
-      )}
+        {offer ? (
+          <p className="-mt-2 px-1 text-sm text-pretty text-muted-foreground">
+            {t("followup.offerSub", {
+              name: vet.displayName,
+              fee: taka(fmt, offer.fee),
+              n: fmt.number(offer.days),
+            })}
+          </p>
+        ) : null}
+
+        {followUp ? (
+          <section aria-labelledby="sc-fu" className={cn(CARD, "grid gap-2 p-4 ring-info/20 sm:p-5")}>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="grid size-8 shrink-0 place-items-center rounded-(--radius-md) bg-soft-blue text-ink-blue">
+                <Repeat aria-hidden="true" className="size-4" />
+              </span>
+              <h2 id="sc-fu" className="min-w-0 flex-1 font-heading text-base font-bold">
+                {t("followup.startOf", { date: fmt.date(followUp.endedAt) })}
+              </h2>
+              <StatusBadge tone="info">{t("followup.badge")}</StatusBadge>
+            </div>
+            <p className="text-sm text-pretty text-muted-foreground">
+              {t("followup.startSub", { name: vet.displayName })}
+            </p>
+            {followUp.diagnosis || followUp.summary ? (
+              <p className="line-clamp-2 text-sm">
+                {t("followup.lastTime", { text: followUp.diagnosis ?? followUp.summary })}
+              </p>
+            ) : null}
+            {quote?.discounted && quote.until ? (
+              <p className="text-sm font-medium text-ink-green">
+                {t("followup.discountNote", { date: fmt.date(quote.until) })}
+              </p>
+            ) : null}
+          </section>
+        ) : wantedFollowUp && viewer ? (
+          <p className="rounded-(--radius-xl) bg-soft-amber px-4 py-3 text-sm text-ink-amber">
+            {t("followup.notAvailable")}
+          </p>
+        ) : null}
+
+        {vet.availableNow ? null : <VetOfflineNotice t={t} fmt={fmt} />}
+
+        <section className={cn(CARD, "grid gap-3 p-4 sm:p-5")} aria-labelledby="sc-how">
+          <h2 id="sc-how" className="font-heading text-base font-bold">
+            {t("chatui.start.how")}
+          </h2>
+          <ul className="grid gap-3 text-sm">
+            {rules.map((r) => (
+              <li key={r.text} className="flex items-start gap-3">
+                <span className={cn("grid size-8 shrink-0 place-items-center rounded-(--radius-md)", r.tone)}>
+                  <r.icon aria-hidden="true" className="size-4" />
+                </span>
+                <span className="pt-1 text-pretty">{r.text}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <div className="grid min-w-0 gap-4">
+        {viewer ? (
+          <>
+            {pets.length === 0 ? (
+              <p className="rounded-(--radius-xl) bg-soft-blue px-4 py-3 text-sm text-ink-blue">
+                {t("consult.addPetHint")}
+              </p>
+            ) : null}
+            <StartConsultForm
+              providerId={vet.id}
+              pets={pets.map((p) => ({ id: p.id, name: p.name }))}
+              feeLabel={fee}
+              maxPhotos={business.consult.intakePhotos}
+              maxPoints={maxPoints}
+              sharePets={sharePets}
+              followUp={
+                followUp
+                  ? {
+                      id: followUp.id,
+                      petName: followUp.patientId && pets[0]?.id === followUp.patientId ? pets[0].name : null,
+                    }
+                  : null
+              }
+            />
+            <p className="text-center text-xs text-pretty text-muted-foreground">{t("pay.secure")}</p>
+          </>
+        ) : (
+          <div className={cn(CARD, "grid justify-items-center gap-4 p-6 text-center")}>
+            <Spot name="chat" className="w-32" />
+            <p className="max-w-xs text-sm text-pretty text-muted-foreground">
+              {t("chatui.start.signInSub")}
+            </p>
+            <ButtonLink
+              href={`${localeHref(locale, ROUTES.login)}/?next=${encodeURIComponent(here)}` as typeof here}
+              size="lg"
+              variant="brand"
+            >
+              <LogIn aria-hidden="true" />
+              {t("consult.signIn")}
+            </ButtonLink>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -209,10 +217,15 @@ async function Start({
 /** Shaped like the page: vet card, fee, rules, the form. */
 function StartSkeleton() {
   return (
-    <div role="status" className="mx-auto grid w-full max-w-xl gap-4">
-      <Skeleton className="h-24 rounded-(--radius-2xl)" />
-      <Skeleton className="h-20 rounded-(--radius-2xl)" />
-      <Skeleton className="h-36 rounded-(--radius-2xl)" />
+    <div
+      role="status"
+      className="mx-auto grid w-full max-w-xl gap-4 lg:max-w-5xl lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-6"
+    >
+      <div className="grid gap-4">
+        <Skeleton className="h-24 rounded-(--radius-2xl)" />
+        <Skeleton className="h-20 rounded-(--radius-2xl)" />
+        <Skeleton className="h-36 rounded-(--radius-2xl)" />
+      </div>
       <Skeleton className="h-72 rounded-(--radius-2xl)" />
     </div>
   );

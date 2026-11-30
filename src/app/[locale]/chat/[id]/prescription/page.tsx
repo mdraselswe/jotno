@@ -47,20 +47,20 @@ async function Prescription({ params }: { params: Promise<{ id: string }> }) {
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <Link
           href={localeHref(locale, chatPath(id))}
-          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-card ps-2.5 pe-3.5 text-sm font-medium text-foreground/80 shadow-(--shadow-control) ring-1 ring-foreground/8 transition-colors duration-(--motion-fast) hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="inline-flex h-10 items-center gap-1.5 rounded-full bg-card ps-3 pe-4 text-sm font-medium text-foreground/80 shadow-(--shadow-control) ring-1 ring-foreground/8 transition-colors duration-(--motion-fast) hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
           {t("rx.back")}
         </Link>
         <div className="flex flex-wrap gap-2">
           {followSlug ? (
-            <ButtonLink href={followUpHref(locale, followSlug, id)} variant="outline" size="sm">
+            <ButtonLink href={followUpHref(locale, followSlug, id)} variant="outline">
               <Repeat aria-hidden="true" />
               {t("followup.cta")}
             </ButtonLink>
           ) : null}
           <RxBuyButton productIds={buyable} all />
-          <RxPrintButton />
+          <RxPrintButton variant={buyable.length > 0 ? "soft" : "brand"} />
         </div>
       </div>
 

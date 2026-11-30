@@ -1,6 +1,6 @@
 "use client";
 
-import { LoaderCircle, LocateFixed, Search, SlidersHorizontal, X } from "lucide-react";
+import { ArrowDownUp, LoaderCircle, LocateFixed, Search, SlidersHorizontal, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -334,6 +334,8 @@ export function VetSortSelect() {
   const sort = parseVetSort(params.get("sort"));
   return (
     <div className="flex items-center gap-2">
+      {/* Phones hide the word to save room; the icon still says "this sorts". */}
+      <ArrowDownUp aria-hidden="true" className="size-4 shrink-0 text-muted-foreground sm:hidden" />
       <label htmlFor="vet-sort" className="shrink-0 text-sm text-muted-foreground max-sm:sr-only">
         {t("pubui.vets.sortLabel")}
       </label>

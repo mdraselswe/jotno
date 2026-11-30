@@ -1,4 +1,4 @@
-import { AlertTriangle, EyeOff, Package, PackageX, Plus, Search } from "lucide-react";
+import { AlertTriangle, EyeOff, Package, PackageX, Plus } from "lucide-react";
 import type { Route } from "next";
 import {
   DataTable,
@@ -11,7 +11,6 @@ import {
 } from "@/components/layout/app-ui";
 import { Private, PrivateHeading } from "@/components/layout/private-page";
 import { ButtonLink } from "@/components/ui/button-link";
-import { Input } from "@/components/ui/input";
 import { adminProductPath, ROUTES } from "@/config/routes";
 import { requireRole } from "@/features/auth/server";
 import { categoryLabel, ProductThumb } from "@/features/shop";
@@ -19,6 +18,7 @@ import { adminProducts, shopCategories } from "@/features/shop/server";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
 import { taka } from "@/lib/money";
+import { AdminSearch } from "@/features/admin";
 import { adminMetadata } from "@/features/admin/server";
 
 export async function generateMetadata() {
@@ -61,10 +61,10 @@ async function Products({
     return true;
   });
   const base = localeHref(locale, ROUTES.adminProducts);
-  const href = (v: View) => {
+  const href = (v: View, query = q) => {
     const p = new URLSearchParams();
     if (v !== "all") p.set("view", v);
-    if (q) p.set("q", q);
+    if (query) p.set("q", query);
     const s = p.toString();
     return (s ? `${base}/?${s}` : `${base}/`) as Route;
   };
@@ -185,6 +185,16 @@ async function Products({
       </StatGrid>
 
       <div className="grid gap-3">
+        <AdminSearch
+          action={base}
+          q={q}
+          label={t("shopui.admin.searchProducts")}
+          placeholder={t("shopui.admin.searchProducts")}
+          submit={t("manage.search")}
+          clear={t("adminui.clearSearch")}
+          clearHref={href(view, "")}
+          keep={{ view: view === "all" ? undefined : view }}
+        />
         <FilterPills
           label={t("shopui.admin.byStatus")}
           items={VIEWS.map((v) => ({
@@ -194,21 +204,6 @@ async function Products({
             count: fmt.number(counts[v]),
           }))}
         />
-        <form action={base} role="search" className="relative max-w-md">
-          {view !== "all" ? <input type="hidden" name="view" value={view} /> : null}
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
-            name="q"
-            type="search"
-            defaultValue={q}
-            placeholder={t("shopui.admin.searchProducts")}
-            aria-label={t("shopui.admin.searchProducts")}
-            className="ps-9"
-          />
-        </form>
       </div>
 
       <DataTable

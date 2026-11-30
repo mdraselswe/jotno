@@ -19,6 +19,7 @@ export const adminui = pack(
     // Overview
     "adminui.home.attention": "Needs attention",
     "adminui.home.allClear": "All clear. Nothing is waiting for you right now.",
+    "adminui.home.waiting": "{n} waiting",
     "adminui.home.reportsHint": "Complaints about paid chats",
     "adminui.home.refundsDue": "Refunds to send",
     "adminui.home.refundsDueHint": "Money that must go back to people",
@@ -53,13 +54,16 @@ export const adminui = pack(
 
     // People
     "adminui.users.person": "Person",
-    "adminui.users.vetProfile": "Vet profile",
     "adminui.users.openVet": "Open the vet profile of {name}",
     "adminui.users.joined": "Joined",
     "adminui.users.empty": "No one here yet",
     "adminui.users.roleFor": "Role for {name}",
     "adminui.users.adminTitle": "Make {name} an admin?",
     "adminui.users.adminConfirm": "Yes, make admin",
+    "adminui.users.roleTitle": "Make {name} {role}?",
+    "adminui.users.roleBody":
+      "Their pages and what they can do change at once. You can change it back here later.",
+    "adminui.users.roleConfirm": "Yes, change role",
     "adminui.users.blockTitle": "Block {name}?",
 
     // Vets
@@ -272,6 +276,7 @@ export const adminui = pack(
     // Reports
     "adminui.report.sub":
       "Things people flagged. Hide the content if it breaks the rules, or dismiss the report.",
+    "adminui.report.openN": "{n} open",
     "adminui.report.reason": "Reason",
     "adminui.report.what": "Reported",
     "adminui.report.by": "Reported by",
@@ -454,6 +459,7 @@ export const adminui = pack(
 
     "adminui.home.attention": "এখনই দেখা দরকার",
     "adminui.home.allClear": "সব ঠিক আছে। এই মুহূর্তে আপনার জন্য কিছু অপেক্ষা করছে না।",
+    "adminui.home.waiting": "{n}টি অপেক্ষায়",
     "adminui.home.reportsHint": "পেইড চ্যাট নিয়ে অভিযোগ",
     "adminui.home.refundsDue": "ফেরত পাঠাতে হবে",
     "adminui.home.refundsDueHint": "যে টাকা মানুষকে ফেরত দিতে হবে",
@@ -487,13 +493,16 @@ export const adminui = pack(
     "adminui.task.auditSub": "কে কখন কী বদলেছেন",
 
     "adminui.users.person": "ব্যবহারকারী",
-    "adminui.users.vetProfile": "ভেট প্রোফাইল",
     "adminui.users.openVet": "{name}-এর ভেট প্রোফাইল খুলুন",
     "adminui.users.joined": "যোগ দিয়েছেন",
     "adminui.users.empty": "এখনো কেউ নেই",
     "adminui.users.roleFor": "{name}-এর রোল",
     "adminui.users.adminTitle": "{name}-কে অ্যাডমিন বানাবেন?",
     "adminui.users.adminConfirm": "হ্যাঁ, অ্যাডমিন বানান",
+    "adminui.users.roleTitle": "{name}-কে {role} করবেন?",
+    "adminui.users.roleBody":
+      "তাঁর পেজ আর কী কী করতে পারবেন, তা সঙ্গে সঙ্গে বদলে যাবে। পরে এখান থেকে আবার বদলানো যাবে।",
+    "adminui.users.roleConfirm": "হ্যাঁ, রোল বদলান",
     "adminui.users.blockTitle": "{name}-কে ব্লক করবেন?",
 
     "adminui.vets.title": "ভেট",
@@ -697,6 +706,7 @@ export const adminui = pack(
     "adminui.refund.reason": "অডিট লগের জন্য নোট (ঐচ্ছিক)",
 
     "adminui.report.sub": "মানুষ যা রিপোর্ট করেছেন। নিয়ম ভাঙলে কনটেন্ট লুকান, নয়তো রিপোর্ট বাদ দিন।",
+    "adminui.report.openN": "{n}টি খোলা",
     "adminui.report.reason": "কারণ",
     "adminui.report.what": "কী নিয়ে",
     "adminui.report.by": "কে রিপোর্ট করেছেন",

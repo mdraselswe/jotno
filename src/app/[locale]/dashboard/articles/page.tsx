@@ -74,7 +74,8 @@ async function Articles() {
         actions={
           <ButtonLink
             href={localeHref(locale, ROUTES.vetNewArticle)}
-            variant="brand"
+            // With no guides yet, the empty state's "write your first" is the one blue action.
+            variant={items.length === 0 ? "soft" : "brand"}
             className="max-sm:flex-1"
           >
             <Plus aria-hidden="true" />

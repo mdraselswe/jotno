@@ -1,7 +1,6 @@
 import { PawPrint, Plus } from "lucide-react";
 import { Suspense } from "react";
-import { Spot } from "@/components/illustrations/spots";
-import { PageHeader, StatusBadge } from "@/components/layout/app-ui";
+import { EmptyState, PageHeader, StatusBadge } from "@/components/layout/app-ui";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { petPath, ROUTES } from "@/config/routes";
@@ -50,15 +49,17 @@ async function Pets() {
         actions={pets.length > 0 ? add : undefined}
       />
       {pets.length === 0 ? (
-        <div className="grid justify-items-center gap-4 rounded-(--radius-2xl) border-2 border-dashed border-foreground/15 bg-card/50 px-6 py-12 text-center">
-          <Spot name="care" className="w-40" />
-          <p className="font-heading text-lg font-semibold text-balance">{t("pets.empty")}</p>
-          <p className="max-w-sm text-sm text-pretty text-muted-foreground">{t("ownerui.pets.emptyRow")}</p>
-          <ButtonLink href={addHref} variant="brand" size="lg">
-            <Plus aria-hidden="true" />
-            {t("pets.add")}
-          </ButtonLink>
-        </div>
+        // The companion and one next step, like every other empty state in the account.
+        <EmptyState
+          title={t("pets.empty")}
+          body={t("ownerui.pets.emptyRow")}
+          action={
+            <ButtonLink href={addHref} variant="brand" size="lg">
+              <Plus aria-hidden="true" />
+              {t("pets.add")}
+            </ButtonLink>
+          }
+        />
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {pets.map((pet) => {

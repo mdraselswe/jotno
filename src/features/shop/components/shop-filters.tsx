@@ -1,6 +1,6 @@
 "use client";
 
-import { SlidersHorizontal, X } from "lucide-react";
+import { ArrowDownUp, SlidersHorizontal, X } from "lucide-react";
 import type { Route } from "next";
 import Form from "next/form";
 import Link from "next/link";
@@ -70,6 +70,8 @@ export function SortSelect({
 }) {
   return (
     <label className="flex min-w-0 items-center gap-2 text-sm">
+      {/* Phones hide the word to save room; the icon still says "this sorts". */}
+      <ArrowDownUp aria-hidden="true" className="size-4 shrink-0 text-muted-foreground sm:hidden" />
       <span className="shrink-0 text-muted-foreground max-sm:sr-only">{label}</span>
       <select
         name="sort"

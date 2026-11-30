@@ -5,6 +5,7 @@ export const pubui = pack(
   {
     // Find a vet
     "pubui.vets.eyebrow": "Only BVC-verified vets",
+    "pubui.breadcrumb": "You are here",
     "pubui.vets.heroTitle": "Find a trusted vet, [near you or online]",
     "pubui.vets.trustChecked": "Every vet checked by a person",
     "pubui.vets.trustChat": "Chat from {fee}",
@@ -193,6 +194,7 @@ export const pubui = pack(
   {
     // Find a vet
     "pubui.vets.eyebrow": "শুধু BVC যাচাইকৃত ভেট",
+    "pubui.breadcrumb": "আপনি এখানে আছেন",
     "pubui.vets.heroTitle": "ভরসার ভেট খুঁজুন, [কাছে বা অনলাইনে]",
     "pubui.vets.trustChecked": "প্রত্যেক ভেট একজন মানুষ যাচাই করেন",
     "pubui.vets.trustChat": "চ্যাট {fee} থেকে",

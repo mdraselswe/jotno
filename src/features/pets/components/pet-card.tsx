@@ -120,7 +120,11 @@ export function PetTile({
   return (
     <Link
       href={href}
-      className={cn(CARD, "grid w-38 shrink-0 snap-start justify-items-center gap-2 p-4 text-center")}
+      // content-start: a tile without a status pill keeps its name under the photo, level with the others.
+      className={cn(
+        CARD,
+        "grid w-38 shrink-0 snap-start content-start justify-items-center gap-2 p-4 text-center",
+      )}
     >
       <PetAvatar pet={pet} className="size-18 ring-4 ring-primary/8" />
       <span className="grid w-full min-w-0 gap-0.5">
@@ -180,10 +184,13 @@ export function PetFormSkeleton() {
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-5 w-80 max-w-full" />
       </div>
-      <div className="grid max-w-2xl gap-5">
-        <Skeleton className="h-40 rounded-(--radius-2xl)" />
-        <Skeleton className="h-72 rounded-(--radius-2xl)" />
-        <Skeleton className="h-36 rounded-(--radius-2xl)" />
+      {/* The forms it stands in for: fields in a main column, a rail on the right from xl. */}
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_18.75rem] xl:gap-6">
+        <div className="grid gap-5">
+          <Skeleton className="h-72 rounded-(--radius-2xl)" />
+          <Skeleton className="h-36 rounded-(--radius-2xl)" />
+        </div>
+        <Skeleton className="h-56 rounded-(--radius-2xl) max-xl:order-first" />
       </div>
     </div>
   );

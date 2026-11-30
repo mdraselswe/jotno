@@ -198,7 +198,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         }
       />
 
-      <StatGrid>
+      <StatGrid className="xl:grid-cols-5">
         <StatCard label={t("monitor.fee")} value={taka(fmt, c.fee)} icon={Wallet} />
         <StatCard
           label={t("monitor.firstReply")}

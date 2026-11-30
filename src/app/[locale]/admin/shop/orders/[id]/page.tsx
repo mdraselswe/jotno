@@ -1,5 +1,4 @@
 import {
-  ArrowLeft,
   ExternalLink,
   Mail,
   MapPin,
@@ -32,6 +31,7 @@ import { adminOrder } from "@/features/shop/server";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
 import { taka } from "@/lib/money";
+import { BackLink } from "@/features/admin";
 import { adminMetadata } from "@/features/admin/server";
 
 export async function generateMetadata() {
@@ -67,15 +67,7 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="grid gap-6">
       <div className="grid gap-3 print:hidden">
-        <ButtonLink
-          href={localeHref(locale, ROUTES.adminShop)}
-          variant="ghost"
-          size="sm"
-          className="justify-self-start"
-        >
-          <ArrowLeft aria-hidden="true" />
-          {t("shopAdmin.orders")}
-        </ButtonLink>
+        <BackLink href={localeHref(locale, ROUTES.adminShop)}>{t("shopAdmin.orders")}</BackLink>
         <PrivateHeading
           title={`${t("shopAdmin.order")} #${o.number}`}
           sub={fmt.dateTime(o.createdAt)}
@@ -241,7 +233,7 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
                 <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                 <span>{districtName(o.districtId, locale) ?? "—"}</span>
               </p>
-              <ButtonAnchor href={`tel:${o.phone}`} variant="brand" className="mt-1 w-full">
+              <ButtonAnchor href={`tel:${o.phone}`} variant="soft" className="mt-1 w-full">
                 <Phone aria-hidden="true" />
                 {o.phone}
               </ButtonAnchor>

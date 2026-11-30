@@ -39,7 +39,8 @@ export default async function LoginPage() {
           aria-hidden="true"
           className="pointer-events-none absolute -end-24 -top-24 size-72 rounded-full bg-highlight/30 blur-3xl"
         />
-        <h2 className="relative max-w-md title-display text-4xl">{t("ownerui.login.brandTitle")}</h2>
+        {/* Not a heading: it sits before the form's h1, and headings must run in order. */}
+        <p className="relative max-w-md title-display text-4xl">{t("ownerui.login.brandTitle")}</p>
         <ul className="relative grid gap-3">
           {BENEFITS.map(([Icon, key]) => (
             <li key={key} className="flex items-center gap-3 text-base font-medium">

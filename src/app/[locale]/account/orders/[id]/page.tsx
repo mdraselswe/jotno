@@ -1,4 +1,15 @@
-import { Clock, ExternalLink, MapPin, Package, Phone, Receipt, Truck, UserRound, Wallet } from "lucide-react";
+import {
+  ArrowLeft,
+  Clock,
+  ExternalLink,
+  MapPin,
+  Package,
+  Phone,
+  Receipt,
+  Truck,
+  UserRound,
+  Wallet,
+} from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SectionCard } from "@/components/layout/app-ui";
@@ -47,7 +58,14 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
   const count = o.items.reduce((n, i) => n + i.qty, 0);
 
   return (
-    <div className="grid max-w-4xl gap-6">
+    <div className="grid gap-6">
+      <Link
+        href={localeHref(locale, ROUTES.orders)}
+        className="inline-flex w-fit items-center gap-1.5 rounded-(--radius-md) text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none print:hidden"
+      >
+        <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
+        {t("shopui.allOrders")}
+      </Link>
       <PrivateHeading
         title={t("shop.orderNo", { n: o.number })}
         sub={t("shopui.placedOn", { date: fmt.dateTime(o.createdAt) })}
@@ -55,165 +73,170 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
         action={<OrderStatusBadge status={o.status} t={t} />}
       />
 
-      {needsPay || checking ? (
-        <div
-          className={
-            checking
-              ? "flex flex-wrap items-center gap-3 rounded-(--radius-2xl) bg-soft-blue p-4"
-              : "flex flex-wrap items-center gap-3 rounded-(--radius-2xl) bg-soft-amber p-4"
-          }
-        >
-          <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-card text-primary shadow-(--shadow-control)">
-            {checking ? (
-              <Clock aria-hidden="true" className="size-5" />
-            ) : (
-              <Wallet aria-hidden="true" className="size-5" />
-            )}
-          </span>
-          <div className="grid min-w-0 flex-1 gap-0.5">
-            <p className="text-sm font-semibold">
-              {checking ? t("pay.reviewTitle") : t("shopui.payToConfirm")}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {checking ? t("shopui.checkingSub") : t("shopui.payToConfirmSub")}
-            </p>
-          </div>
-          {pay ? (
-            <ButtonLink
-              href={localeHref(locale, payPath(pay.id))}
-              variant={checking ? "outline" : "brand"}
-              className="max-sm:w-full"
+      {/* Desktop: the order (payment, tracking, items) beside a rail of delivery, payment and actions. */}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_18.75rem] xl:items-start">
+        <div className="grid min-w-0 gap-6">
+          {needsPay || checking ? (
+            <div
+              className={
+                checking
+                  ? "flex flex-wrap items-center gap-3 rounded-(--radius-2xl) bg-soft-blue p-4"
+                  : "flex flex-wrap items-center gap-3 rounded-(--radius-2xl) bg-soft-amber p-4"
+              }
             >
-              {checking ? t("common.view") : t("shop.payNow")}
-            </ButtonLink>
-          ) : null}
-        </div>
-      ) : null}
-
-      <SectionCard title={t("shopui.tracking")} icon={Truck}>
-        <div className="grid gap-5">
-          <OrderTimeline
-            status={o.status}
-            stoppedLabel={
-              o.status === "cancelled" || o.status === "returned"
-                ? `${t(o.status === "cancelled" ? "shop.status.cancelled" : "shop.status.returned")}${o.cancelReason ? ` · ${cancelReasonText(o.cancelReason, t)}` : ""}`
-                : undefined
-            }
-            labels={{
-              ordered: t("shop.step.ordered"),
-              processing: t("shop.step.processing"),
-              shipped: t("shop.step.shipped"),
-              delivered: t("shop.step.delivered"),
-            }}
-            dates={{
-              ordered: fmt.date(o.createdAt, { day: "numeric", month: "short" }),
-              shipped: o.shippedAt ? fmt.date(o.shippedAt, { day: "numeric", month: "short" }) : undefined,
-              delivered: o.deliveredAt
-                ? fmt.date(o.deliveredAt, { day: "numeric", month: "short" })
-                : undefined,
-            }}
-          />
-          {o.courier ? (
-            <div className="flex flex-wrap items-center gap-3 rounded-(--radius-2xl) bg-secondary p-3 text-sm">
-              <Truck aria-hidden="true" className="size-5 shrink-0 text-primary" />
-              <span className="min-w-0 flex-1">
-                {t("shop.trackWith", { courier: o.courier, code: o.trackingCode ?? "—" })}
+              <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-card text-primary shadow-(--shadow-control)">
+                {checking ? (
+                  <Clock aria-hidden="true" className="size-5" />
+                ) : (
+                  <Wallet aria-hidden="true" className="size-5" />
+                )}
               </span>
-              {o.trackingUrl ? (
-                <ButtonAnchor
-                  href={o.trackingUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  size="sm"
-                  variant="outline"
+              <div className="grid min-w-0 flex-1 gap-0.5">
+                <p className="text-sm font-semibold">
+                  {checking ? t("pay.reviewTitle") : t("shopui.payToConfirm")}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {checking ? t("shopui.checkingSub") : t("shopui.payToConfirmSub")}
+                </p>
+              </div>
+              {pay ? (
+                <ButtonLink
+                  href={localeHref(locale, payPath(pay.id))}
+                  variant={checking ? "outline" : "brand"}
+                  className="max-sm:w-full"
                 >
-                  {t("shop.track")}
-                  <ExternalLink aria-hidden="true" />
-                </ButtonAnchor>
+                  {checking ? t("common.view") : t("shop.payNow")}
+                </ButtonLink>
               ) : null}
             </div>
           ) : null}
-        </div>
-      </SectionCard>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <SectionCard
-          title={t("shopui.items")}
-          description={t(plural(locale, count, "shopui.itemsCountOne", "shopui.itemsCount"), {
-            n: fmt.number(count),
-          })}
-          icon={Receipt}
-          bodyClassName="p-0 sm:p-0"
-        >
-          <ul className="grouped [--inset:5.25rem] sm:[--inset:5.75rem]">
-            {o.items.map((i) => {
-              const p = i.productId ? products.get(i.productId) : undefined;
-              // Hidden products keep their photo but have no page to link to.
-              const live = p?.active ? p : undefined;
-              const thumb = (
-                <ProductThumb
-                  imageUrl={p?.imageUrl ?? null}
-                  category={p?.category ?? ""}
-                  className="size-14 shrink-0 rounded-(--radius-xl)"
-                />
-              );
-              return (
-                <li key={i.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
-                  {live ? (
-                    <Link href={localeHref(locale, productPath(live.slug))} tabIndex={-1}>
-                      {thumb}
-                    </Link>
-                  ) : (
-                    thumb
-                  )}
-                  <div className="grid min-w-0 flex-1 gap-0.5 text-sm">
+          <SectionCard title={t("shopui.tracking")} icon={Truck}>
+            <div className="grid gap-5">
+              <OrderTimeline
+                status={o.status}
+                stoppedLabel={
+                  o.status === "cancelled" || o.status === "returned"
+                    ? `${t(o.status === "cancelled" ? "shop.status.cancelled" : "shop.status.returned")}${o.cancelReason ? ` · ${cancelReasonText(o.cancelReason, t)}` : ""}`
+                    : undefined
+                }
+                labels={{
+                  ordered: t("shop.step.ordered"),
+                  processing: t("shop.step.processing"),
+                  shipped: t("shop.step.shipped"),
+                  delivered: t("shop.step.delivered"),
+                }}
+                dates={{
+                  ordered: fmt.date(o.createdAt, { day: "numeric", month: "short" }),
+                  shipped: o.shippedAt
+                    ? fmt.date(o.shippedAt, { day: "numeric", month: "short" })
+                    : undefined,
+                  delivered: o.deliveredAt
+                    ? fmt.date(o.deliveredAt, { day: "numeric", month: "short" })
+                    : undefined,
+                }}
+              />
+              {o.courier ? (
+                <div className="flex flex-wrap items-center gap-3 rounded-(--radius-2xl) bg-secondary p-3 text-sm">
+                  <Truck aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                  <span className="min-w-0 flex-1">
+                    {t("shop.trackWith", { courier: o.courier, code: o.trackingCode ?? "—" })}
+                  </span>
+                  {o.trackingUrl ? (
+                    <ButtonAnchor
+                      href={o.trackingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      size="sm"
+                      variant="outline"
+                    >
+                      {t("shop.track")}
+                      <ExternalLink aria-hidden="true" />
+                    </ButtonAnchor>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          </SectionCard>
+
+          <SectionCard
+            title={t("shopui.items")}
+            description={t(plural(locale, count, "shopui.itemsCountOne", "shopui.itemsCount"), {
+              n: fmt.number(count),
+            })}
+            icon={Receipt}
+            bodyClassName="p-0 sm:p-0"
+          >
+            <ul className="grouped [--inset:5.25rem] sm:[--inset:5.75rem]">
+              {o.items.map((i) => {
+                const p = i.productId ? products.get(i.productId) : undefined;
+                // Hidden products keep their photo but have no page to link to.
+                const live = p?.active ? p : undefined;
+                const thumb = (
+                  <ProductThumb
+                    imageUrl={p?.imageUrl ?? null}
+                    category={p?.category ?? ""}
+                    className="size-14 shrink-0 rounded-(--radius-xl)"
+                  />
+                );
+                return (
+                  <li key={i.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
                     {live ? (
-                      <Link
-                        href={localeHref(locale, productPath(live.slug))}
-                        className="truncate font-medium hover:underline"
-                      >
-                        {i.name}
+                      <Link href={localeHref(locale, productPath(live.slug))} tabIndex={-1}>
+                        {thumb}
                       </Link>
                     ) : (
-                      <span className="truncate font-medium">{i.name}</span>
+                      thumb
                     )}
-                    <span className="text-xs text-muted-foreground tabular-nums">
-                      {fmt.number(i.qty)} × {taka(fmt, i.price)}
-                    </span>
-                  </div>
-                  <span className="font-semibold tabular-nums">{taka(fmt, i.price * i.qty)}</span>
-                </li>
-              );
-            })}
-          </ul>
-          <dl className="grid gap-1.5 border-t border-border bg-secondary/60 px-4 py-4 text-sm sm:px-5">
-            <div className="flex justify-between gap-3">
-              <dt className="text-muted-foreground">{t("shop.subtotal")}</dt>
-              <dd className="tabular-nums">{taka(fmt, o.subtotal)}</dd>
-            </div>
-            {o.discount > 0 ? (
-              <div className="flex justify-between gap-3 text-ink-green">
-                <dt>
-                  {t("shop.discount")}{" "}
-                  {o.couponCode ? <span className="font-mono text-xs">({o.couponCode})</span> : null}
-                </dt>
-                <dd className="tabular-nums">−{taka(fmt, o.discount)}</dd>
+                    <div className="grid min-w-0 flex-1 gap-0.5 text-sm">
+                      {live ? (
+                        <Link
+                          href={localeHref(locale, productPath(live.slug))}
+                          className="truncate font-medium hover:underline"
+                        >
+                          {i.name}
+                        </Link>
+                      ) : (
+                        <span className="truncate font-medium">{i.name}</span>
+                      )}
+                      <span className="text-xs text-muted-foreground tabular-nums">
+                        {fmt.number(i.qty)} × {taka(fmt, i.price)}
+                      </span>
+                    </div>
+                    <span className="font-semibold tabular-nums">{taka(fmt, i.price * i.qty)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <dl className="grid gap-1.5 border-t border-border bg-secondary/60 px-4 py-4 text-sm sm:px-5">
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted-foreground">{t("shop.subtotal")}</dt>
+                <dd className="tabular-nums">{taka(fmt, o.subtotal)}</dd>
               </div>
-            ) : null}
-            <div className="flex justify-between gap-3">
-              <dt className="text-muted-foreground">{t("shop.deliveryFee")}</dt>
-              <dd className="tabular-nums">
-                {o.deliveryFee === 0 ? t("shop.free") : taka(fmt, o.deliveryFee)}
-              </dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-3 border-t pt-2">
-              <dt className="font-semibold">{t("shop.total")}</dt>
-              <dd className="font-heading text-2xl font-bold tabular-nums">{taka(fmt, o.total)}</dd>
-            </div>
-          </dl>
-        </SectionCard>
+              {o.discount > 0 ? (
+                <div className="flex justify-between gap-3 text-ink-green">
+                  <dt>
+                    {t("shop.discount")}{" "}
+                    {o.couponCode ? <span className="font-mono text-xs">({o.couponCode})</span> : null}
+                  </dt>
+                  <dd className="tabular-nums">−{taka(fmt, o.discount)}</dd>
+                </div>
+              ) : null}
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted-foreground">{t("shop.deliveryFee")}</dt>
+                <dd className="tabular-nums">
+                  {o.deliveryFee === 0 ? t("shop.free") : taka(fmt, o.deliveryFee)}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3 border-t pt-2">
+                <dt className="font-semibold">{t("shop.total")}</dt>
+                <dd className="font-heading text-2xl font-bold tabular-nums">{taka(fmt, o.total)}</dd>
+              </div>
+            </dl>
+          </SectionCard>
+        </div>
 
-        <div className="grid content-start gap-6">
+        <aside className="grid min-w-0 content-start gap-6 md:max-xl:grid-cols-2 xl:sticky xl:top-24">
           <SectionCard title={t("shop.deliverTo")} icon={MapPin}>
             <div className="grid gap-2 text-sm">
               <p className="flex gap-2">
@@ -233,7 +256,7 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
             </div>
           </SectionCard>
           <SectionCard title={t("shopui.payment")} icon={Wallet}>
-            <div className="grid gap-2 text-sm">
+            <div className="grid justify-items-start gap-2 text-sm">
               {method ? (
                 <WalletMark method={method} label={t(`pay.method.${method}`)} />
               ) : (
@@ -247,24 +270,22 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
               ) : null}
             </div>
           </SectionCard>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2 print:hidden">
-        {customerCanCancel(o.status) ? <CancelMyOrder id={o.id} /> : null}
-        <PrintButton label={t("shopAdmin.invoice")} />
-        <ButtonLink href={localeHref(locale, ROUTES.orders)} variant="ghost">
-          {t("shopui.allOrders")}
-        </ButtonLink>
-        {settings.supportPhone ? (
-          <a
-            href={`tel:${settings.supportPhone}`}
-            className="flex items-center gap-2 py-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline sm:ms-auto"
-          >
-            <Phone aria-hidden="true" className="size-4 shrink-0" />
-            {t("pay.help", { phone: settings.supportPhone })}
-          </a>
-        ) : null}
+          <div className="grid content-start gap-2 md:max-xl:col-span-2 print:hidden">
+            <div className="flex flex-wrap items-center gap-2">
+              {customerCanCancel(o.status) ? <CancelMyOrder id={o.id} /> : null}
+              <PrintButton label={t("shopAdmin.invoice")} />
+            </div>
+            {settings.supportPhone ? (
+              <a
+                href={`tel:${settings.supportPhone}`}
+                className="flex min-h-11 items-center gap-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              >
+                <Phone aria-hidden="true" className="size-4 shrink-0" />
+                {t("pay.help", { phone: settings.supportPhone })}
+              </a>
+            ) : null}
+          </div>
+        </aside>
       </div>
     </div>
   );

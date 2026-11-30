@@ -1,7 +1,6 @@
 import {
   BadgeCheck,
   Banknote,
-  ChevronRight,
   CircleCheck,
   Clock,
   Flag,
@@ -26,7 +25,16 @@ import {
 } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
-import { PageHeader, StatCard, StatGrid, type Tone } from "@/components/layout/app-ui";
+import type { CSSProperties } from "react";
+import { PageHeader, StatCard, StatGrid, StatusBadge, type Tone } from "@/components/layout/app-ui";
+import {
+  GroupCaption,
+  GroupedList,
+  GroupedRow,
+  GroupedSection,
+  IconTile,
+  type TileTone,
+} from "@/components/layout/grouped-list";
 import { SuspenseReveal } from "@/components/motion/suspense-reveal";
 import { ROUTES } from "@/config/routes";
 import { AdminOverviewSkeleton, listHref } from "@/features/admin";
@@ -51,11 +59,12 @@ interface Tile {
   tone?: Tone;
 }
 
-function Group({ title, tiles }: { title: string; tiles: Tile[] }) {
+/** A caption and a row of number tiles: four across on tablets, two beside the rail. */
+function Group({ id, title, tiles }: { id: string; title: string; tiles: Tile[] }) {
   return (
-    <section className="grid gap-3" aria-label={title}>
-      <h2 className="font-heading text-lg font-semibold">{title}</h2>
-      <StatGrid>
+    <section className="grid" aria-labelledby={id}>
+      <GroupCaption id={id}>{title}</GroupCaption>
+      <StatGrid className="md:grid-cols-4 xl:grid-cols-2">
         {tiles.map((tile) => (
           <StatCard key={tile.label} {...tile} />
         ))}
@@ -209,114 +218,155 @@ async function Overview() {
     },
   ];
 
-  const tasks: { href: Route; icon: LucideIcon; title: MessageKey; body: MessageKey }[] = [
+  const tasks: { href: Route; icon: LucideIcon; tone: TileTone; title: MessageKey; body: MessageKey }[] = [
     {
       href: to(ROUTES.adminVets, { status: "pending" }),
       icon: UserCheck,
+      tone: "blue",
       title: "adminui.task.verify",
       body: "adminui.task.verifySub",
     },
     {
       href: to(ROUTES.adminPayments),
       icon: Wallet,
+      tone: "green",
       title: "adminui.task.payments",
       body: "adminui.task.paymentsSub",
     },
     {
       href: to(ROUTES.adminPayouts),
       icon: HandCoins,
+      tone: "teal",
       title: "adminui.task.payouts",
       body: "adminui.task.payoutsSub",
     },
     {
       href: to(ROUTES.adminUsers),
       icon: Users,
+      tone: "violet",
       title: "adminui.task.findPerson",
       body: "adminui.task.findPersonSub",
     },
     {
       href: to(ROUTES.adminFeatured),
       icon: Sparkles,
+      tone: "amber",
       title: "adminui.task.feature",
       body: "adminui.task.featureSub",
     },
     {
       href: to(ROUTES.adminSettings),
       icon: Settings,
+      tone: "gray",
       title: "adminui.task.settings",
       body: "adminui.task.settingsSub",
     },
     {
       href: to(ROUTES.adminAudit),
       icon: ScrollText,
+      tone: "orange",
       title: "adminui.task.audit",
       body: "adminui.task.auditSub",
     },
   ];
 
+  const waiting = attention.reduce((sum, a) => sum + a.count, 0);
+
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-6">
       <PageHeader title={t("admin.title")} sub={t("admin.sub")} icon={Gauge} />
 
-      <section className="grid gap-3" aria-labelledby="attention-title">
-        <h2 id="attention-title" className="font-heading text-lg font-semibold">
-          {t("adminui.home.attention")}
-        </h2>
-        {attention.length > 0 ? (
-          <StatGrid>
-            {attention.map((a) => (
-              <StatCard
-                key={a.label}
-                label={a.label}
-                value={a.value}
-                hint={a.hint}
-                icon={a.icon}
-                href={a.href}
-                tone={a.tone}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_18.75rem] xl:items-start">
+        {/* Main column: what waits on the team, then the key numbers */}
+        <div className="grid min-w-0 gap-6">
+          <section className="grid" aria-labelledby="attention-title">
+            <GroupCaption
+              id="attention-title"
+              action={
+                attention.length > 0 ? (
+                  <StatusBadge tone="danger">{t("adminui.home.waiting", { n: n(waiting) })}</StatusBadge>
+                ) : undefined
+              }
+            >
+              {t("adminui.home.attention")}
+            </GroupCaption>
+            {attention.length > 0 ? (
+              <GroupedList>
+                {attention.map((a, i) => (
+                  <GroupedRow
+                    key={a.label}
+                    className="rv"
+                    style={{ "--i": i } as CSSProperties}
+                    href={a.href}
+                    lead={<IconTile icon={a.icon} tone={a.tone === "danger" ? "red" : "amber"} />}
+                    title={a.label}
+                    sub={a.hint}
+                    trail={
+                      <StatusBadge
+                        tone={a.tone === "danger" ? "danger" : "warning"}
+                        className="min-w-9 justify-center tabular-nums"
+                      >
+                        {a.value}
+                      </StatusBadge>
+                    }
+                  />
+                ))}
+              </GroupedList>
+            ) : (
+              <p className="flex items-center gap-3 rounded-(--radius-2xl) bg-soft-green p-4 text-sm font-medium shadow-(--shadow-card) sm:p-5">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-success text-success-foreground">
+                  <CircleCheck aria-hidden="true" className="size-5" />
+                </span>
+                {t("adminui.home.allClear")}
+              </p>
+            )}
+          </section>
+
+          <Group id="care-title" title={t("adminui.home.care")} tiles={care} />
+          <Group id="people-title" title={t("adminui.home.people")} tiles={people} />
+        </div>
+
+        {/* Rail: money at a glance, then shortcuts (below the main column on smaller screens) */}
+        <aside className="grid min-w-0 content-start gap-6 xl:sticky xl:top-24">
+          <GroupedSection
+            id="money-title"
+            title={t("adminui.home.money")}
+            action={
+              <Link href={to(ROUTES.adminPayments)} className="text-primary hover:underline">
+                {t("common.seeAll")}
+              </Link>
+            }
+          >
+            {cash.map((m) => (
+              <GroupedRow
+                key={m.label}
+                href={m.href}
+                chevron={false}
+                lead={<IconTile icon={m.icon} tone={m.tone === "success" ? "green" : "gray"} />}
+                title={m.label}
+                sub={m.hint}
+                trail={
+                  <span className="font-heading text-base font-bold text-foreground tabular-nums">
+                    {m.value}
+                  </span>
+                }
               />
             ))}
-          </StatGrid>
-        ) : (
-          <p className="flex items-center gap-3 rounded-(--radius-2xl) bg-soft-green p-4 text-sm font-medium sm:p-5">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-success text-success-foreground">
-              <CircleCheck aria-hidden="true" className="size-5" />
-            </span>
-            {t("adminui.home.allClear")}
-          </p>
-        )}
-      </section>
+          </GroupedSection>
 
-      <Group title={t("adminui.home.people")} tiles={people} />
-      <Group title={t("adminui.home.care")} tiles={care} />
-      <Group title={t("adminui.home.money")} tiles={cash} />
-
-      <section className="grid gap-3" aria-labelledby="tasks-title">
-        <h2 id="tasks-title" className="font-heading text-lg font-semibold">
-          {t("adminui.home.tasks")}
-        </h2>
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {tasks.map(({ href, icon: Icon, title, body }) => (
-            <li key={title}>
-              <Link
+          <GroupedSection id="tasks-title" title={t("adminui.home.tasks")}>
+            {tasks.map(({ href, icon, tone, title, body }) => (
+              <GroupedRow
+                key={title}
                 href={href}
-                className="group flex h-full press items-center gap-3.5 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) transition-[box-shadow,scale] duration-(--motion-base) ease-(--ease-ui) hover:shadow-(--shadow-card-hover) focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-              >
-                <span className="grid size-10 shrink-0 place-items-center rounded-(--radius-lg) bg-tile-blue text-white">
-                  <Icon aria-hidden="true" className="size-5" />
-                </span>
-                <span className="grid min-w-0 flex-1 gap-0.5">
-                  <span className="font-semibold">{t(title)}</span>
-                  <span className="text-xs text-pretty text-muted-foreground">{t(body)}</span>
-                </span>
-                <ChevronRight
-                  aria-hidden="true"
-                  className="size-4 shrink-0 text-muted-foreground transition-transform duration-(--motion-fast) group-hover:translate-x-0.5 rtl:rotate-180"
-                />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+                lead={<IconTile icon={icon} tone={tone} />}
+                title={t(title)}
+                sub={t(body)}
+              />
+            ))}
+          </GroupedSection>
+        </aside>
+      </div>
     </div>
   );
 }

@@ -43,10 +43,19 @@ export function SectionBand({
   size = "lg",
   className,
   children,
+  hideEmpty = false,
   ...props
-}: ComponentProps<"section"> & { tone?: BandTone; size?: keyof typeof PAD }) {
+}: ComponentProps<"section"> & {
+  tone?: BandTone;
+  size?: keyof typeof PAD;
+  /** For content that may render nothing (link lists from live counts): no heading, no band. */
+  hideEmpty?: boolean;
+}) {
   return (
-    <section className={cn("relative", PAD[size], TONES[tone])} {...props}>
+    <section
+      className={cn("relative", PAD[size], TONES[tone], hideEmpty && "[&:not(:has(h2))]:hidden")}
+      {...props}
+    >
       <div className={cn("relative container-page", className)}>
         {tone === "card" ? <div className={WELLS}>{children}</div> : children}
       </div>

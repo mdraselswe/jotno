@@ -1,6 +1,7 @@
 import { ArrowRight, HeartHandshake, ShieldCheck, Stethoscope, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Spot } from "@/components/illustrations/spots";
+import { IconTile, type TileTone } from "@/components/layout/grouped-list";
 import { bandTone, SectionBand, SectionCallout } from "@/components/layout/section-band";
 import { PageTransition } from "@/components/motion/page-transition";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -21,6 +22,7 @@ export async function generateMetadata() {
 
 /** One icon per value card, in content order (verified, fair to owners, fair to vets). */
 const VALUE_ICONS: readonly LucideIcon[] = [ShieldCheck, HeartHandshake, Stethoscope];
+const VALUE_TONES: readonly TileTone[] = ["blue", "pink", "green"];
 
 export default async function AboutPage() {
   const locale = await getLocale();
@@ -97,9 +99,7 @@ export default async function AboutPage() {
                 key={v.title}
                 className="relative grid content-start gap-3 rounded-(--radius-2xl) bg-card p-6 shadow-(--shadow-card)"
               >
-                <span className="grid size-11 place-items-center rounded-(--radius-lg) bg-tile-blue text-white">
-                  <Icon aria-hidden="true" className="size-5.5" />
-                </span>
+                <IconTile icon={Icon} tone={VALUE_TONES[i] ?? "blue"} size="lg" />
                 <h3 className="font-heading text-xl font-bold tracking-tight">{v.title}</h3>
                 <p className="text-pretty text-muted-foreground">{v.body}</p>
               </li>

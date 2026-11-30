@@ -19,7 +19,7 @@ async function Settings() {
   await requireRole(["admin"], locale, localeHref(locale, ROUTES.adminSettings));
   const settings = await getSettings();
   return (
-    <div className="grid max-w-3xl gap-6">
+    <div className="grid max-w-6xl gap-6">
       <PageHeader title={t("settingsAdmin.title")} sub={t("settingsAdmin.sub")} icon={SettingsIcon} />
       <SettingsForm initial={settings} />
     </div>

@@ -82,8 +82,10 @@ export function StatCard({
 }) {
   const body = (
     <>
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-xs font-medium text-muted-foreground sm:text-sm">{label}</p>
+      {/* A narrow tile (four across in a column) puts the icon above the label, so a long
+          Bangla word never runs into it; a roomy one keeps them on one row. */}
+      <div className="flex flex-col-reverse items-start gap-2 @[11rem]:flex-row @[11rem]:justify-between">
+        <p className="min-w-0 text-xs font-medium text-pretty text-muted-foreground sm:text-sm">{label}</p>
         {Icon ? <IconTile icon={Icon} tone={ICON_TONES[tone]} size="sm" /> : null}
       </div>
       <p className="font-heading text-[1.75rem] leading-none font-bold tabular-nums sm:text-[2rem]">
@@ -93,7 +95,7 @@ export function StatCard({
     </>
   );
   const cls = cn(
-    "grid content-between gap-3 rounded-(--radius-2xl) p-4 shadow-(--shadow-card) sm:p-5",
+    "@container grid content-between gap-3 rounded-(--radius-2xl) p-4 shadow-(--shadow-card) sm:p-5",
     TONES[tone],
   );
   return href ? (
@@ -114,7 +116,15 @@ export function StatCard({
 /** A responsive grid of StatCards. */
 export function StatGrid({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4", className)}>{children}</div>
+    // On phones an odd last tile spans the row instead of standing alone in half of it.
+    <div
+      className={cn(
+        "grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4 max-md:[&>:last-child:nth-child(odd)]:col-span-2",
+        className,
+      )}
+    >
+      {children}
+    </div>
   );
 }
 

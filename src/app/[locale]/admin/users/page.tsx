@@ -61,6 +61,8 @@ async function Users({ searchParams }: { searchParams: Promise<SP> }) {
       key: "person",
       header: t("adminui.users.person"),
       mobile: "title",
+      // Names and emails get the room; the badge and date columns are short.
+      className: "min-w-56",
       cell: (u) => (
         <span className="flex min-w-0 items-center gap-3">
           <UserAvatar
@@ -82,30 +84,24 @@ async function Users({ searchParams }: { searchParams: Promise<SP> }) {
     {
       key: "role",
       header: t("manage.role"),
+      // The vet profile's state sits beside the role (one column fewer, so names and actions keep room).
       cell: (u) => (
-        <span className="inline-flex flex-wrap items-center justify-end gap-1.5">
+        <span className="inline-flex flex-wrap items-center gap-1.5">
           <StatusBadge tone={roleTone(u.role)}>{t(`manage.role.${u.role}`)}</StatusBadge>
           {u.blocked ? <StatusBadge tone="danger">{t("manage.blocked")}</StatusBadge> : null}
+          {u.providerId ? (
+            <Link
+              href={localeHref(locale, adminVetPath(u.providerId))}
+              className="inline-flex rounded-full hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            >
+              <StatusBadge tone={providerTone(u.providerStatus ?? "")}>
+                {t(`adminui.vetStatus.${u.providerStatus ?? "draft"}`)}
+              </StatusBadge>
+              <span className="sr-only">{t("adminui.users.openVet", { name: name(u) })}</span>
+            </Link>
+          ) : null}
         </span>
       ),
-    },
-    {
-      key: "vet",
-      header: t("adminui.users.vetProfile"),
-      cell: (u) =>
-        u.providerId ? (
-          <Link
-            href={localeHref(locale, adminVetPath(u.providerId))}
-            className="inline-flex items-center gap-1.5 text-primary hover:underline"
-          >
-            <StatusBadge tone={providerTone(u.providerStatus ?? "")}>
-              {t(`adminui.vetStatus.${u.providerStatus ?? "draft"}`)}
-            </StatusBadge>
-            <span className="sr-only">{t("adminui.users.openVet", { name: name(u) })}</span>
-          </Link>
-        ) : (
-          <span className="text-muted-foreground">—</span>
-        ),
     },
     {
       key: "joined",

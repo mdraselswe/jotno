@@ -382,7 +382,7 @@ export async function FollowUpDueList({ providerId, locale }: { providerId: stri
                 href={localeHref(locale, chatPath(d.id))}
                 className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-(--radius-xl) bg-secondary px-3 py-2.5 text-sm transition-colors duration-(--motion-fast) hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
-                <span className="min-w-0 flex-1 font-semibold">
+                <span className="min-w-[min(100%,10rem)] flex-1 font-semibold">
                   {[d.petName, d.ownerName].filter(Boolean).join(" · ") || "—"}
                 </span>
                 <span

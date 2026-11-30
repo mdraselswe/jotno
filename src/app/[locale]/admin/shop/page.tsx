@@ -1,13 +1,4 @@
-import {
-  AlertTriangle,
-  Clock,
-  Download,
-  PackageCheck,
-  PhoneCall,
-  Search,
-  ShoppingBag,
-  Truck,
-} from "lucide-react";
+import { AlertTriangle, Clock, Download, PackageCheck, PhoneCall, ShoppingBag, Truck } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import {
@@ -20,9 +11,7 @@ import {
   type Column,
 } from "@/components/layout/app-ui";
 import { Private, PrivateHeading } from "@/components/layout/private-page";
-import { Button } from "@/components/ui/button";
 import { ButtonAnchor, ButtonLink } from "@/components/ui/button-link";
-import { Input } from "@/components/ui/input";
 import { adminOrderPath, adminProductPath, ROUTES } from "@/config/routes";
 import { districtName } from "@/content/places";
 import { requireRole } from "@/features/auth/server";
@@ -32,6 +21,7 @@ import { ADMIN_ORDERS_PAGE, adminOrders, lowStockProducts, orderCounts } from "@
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
 import { taka } from "@/lib/money";
+import { AdminSearch } from "@/features/admin";
 import { adminMetadata } from "@/features/admin/server";
 
 export async function generateMetadata() {
@@ -103,6 +93,7 @@ async function Orders({
     {
       key: "customer",
       header: t("shopAdmin.customer"),
+      className: "min-w-44",
       cell: (o) => (
         <span className="grid min-w-0 md:max-w-56">
           <span className="truncate font-medium">{o.name}</span>
@@ -116,6 +107,7 @@ async function Orders({
       key: "items",
       header: t("shopAdmin.items"),
       mobile: "hide",
+      className: "min-w-48",
       cell: (o) => (
         <span className="line-clamp-2 max-w-64 text-xs text-muted-foreground">
           {o.items.map((i) => `${i.name} × ${fmt.number(i.qty)}`).join(", ")}
@@ -236,6 +228,16 @@ async function Orders({
       ) : null}
 
       <div className="grid gap-3">
+        <AdminSearch
+          action={base}
+          q={q}
+          label={t("shopAdmin.search")}
+          placeholder={t("shopAdmin.search")}
+          submit={t("manage.search")}
+          clear={t("adminui.clearSearch")}
+          clearHref={href({ q: "" })}
+          keep={{ status: status === "open" ? undefined : status }}
+        />
         <FilterPills
           label={t("shopui.admin.byStatus")}
           items={tabs.map((tab) => ({
@@ -245,26 +247,6 @@ async function Orders({
             count: tab.n ? fmt.number(tab.n) : undefined,
           }))}
         />
-        <form action={base} className="flex max-w-md gap-2" role="search">
-          {status !== "open" ? <input type="hidden" name="status" value={status} /> : null}
-          <div className="relative min-w-0 flex-1">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-            />
-            <Input
-              name="q"
-              type="search"
-              defaultValue={q}
-              placeholder={t("shopAdmin.search")}
-              aria-label={t("shopAdmin.search")}
-              className="ps-9"
-            />
-          </div>
-          <Button type="submit" variant="outline">
-            {t("shop.f.go")}
-          </Button>
-        </form>
       </div>
 
       <DataTable

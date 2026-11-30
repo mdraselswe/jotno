@@ -111,7 +111,7 @@ async function Question({ params }: { params: Promise<{ id: string }> }) {
           <nav>
             <Link
               href={localeHref(locale, ROUTES.questions)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-card/80 px-3 py-1.5 text-sm font-medium text-muted-foreground shadow-(--shadow-control) transition-colors hover:text-foreground"
+              className="inline-flex h-9 press items-center gap-1.5 rounded-full bg-card px-3.5 text-sm font-semibold text-muted-foreground shadow-(--shadow-control) transition-colors duration-(--motion-fast) hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
             >
               <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
               {t("qa.title")}
@@ -150,7 +150,7 @@ async function Question({ params }: { params: Promise<{ id: string }> }) {
               <img
                 src={q.photoUrl}
                 alt=""
-                className="max-h-96 w-auto max-w-full justify-self-start rounded-(--radius-xl) object-contain ring-1 ring-foreground/8"
+                className="max-h-96 w-auto max-w-full justify-self-start rounded-(--radius-xl) bg-muted object-contain"
               />
             ) : null}
             {viewer && !q.mine ? (
@@ -173,7 +173,7 @@ async function Question({ params }: { params: Promise<{ id: string }> }) {
                 {q.answers.map((a) => (
                   <li
                     key={a.id}
-                    className="relative grid gap-4 overflow-hidden rounded-(--radius-2xl) bg-card p-5 ps-6 shadow-(--shadow-card) ring-1 ring-success/25 sm:p-6 sm:ps-7"
+                    className="relative grid gap-4 overflow-hidden rounded-(--radius-2xl) bg-card p-5 ps-6 shadow-(--shadow-card) sm:p-6 sm:ps-7"
                   >
                     <span aria-hidden="true" className="absolute inset-y-0 start-0 w-1.5 bg-success" />
                     <div className="flex flex-wrap items-start justify-between gap-3">

@@ -123,8 +123,19 @@ export function PetForm({
   }
 
   return (
-    <form onSubmit={submit} className="grid max-w-2xl gap-5" noValidate>
-      <SectionCard title={t("ownerui.form.photo")} description={t("ownerui.form.photoHint")} icon={Camera}>
+    // Desktop: the fields in a main column and the photo in a rail on the right (the account home's
+    // layout), instead of one narrow column. The photo stays first in reading order.
+    <form
+      onSubmit={submit}
+      className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_18.75rem] xl:items-start xl:gap-6"
+      noValidate
+    >
+      <SectionCard
+        title={t("ownerui.form.photo")}
+        description={t("ownerui.form.photoHint")}
+        icon={Camera}
+        className="xl:sticky xl:top-24 xl:order-last"
+      >
         <ImageUpload
           kind="pet"
           value={v.photoPath}
@@ -134,168 +145,170 @@ export function PetForm({
         />
       </SectionCard>
 
-      <SectionCard
-        title={t("ownerui.form.basics")}
-        description={t("ownerui.form.basicsHint")}
-        icon={PawPrint}
-        bodyClassName="grid gap-5"
-      >
-        <div className="grid gap-2">
-          <Label htmlFor="pet-name">{t("pets.name")}</Label>
-          <Input
-            id="pet-name"
-            required
-            maxLength={40}
-            autoComplete="off"
-            value={v.name}
-            onChange={(e) => set("name", e.target.value)}
-            {...invalid("name")}
-          />
-          <FieldError id="pet-name-err" message={err("name")} />
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid min-w-0 gap-5">
+        <SectionCard
+          title={t("ownerui.form.basics")}
+          description={t("ownerui.form.basicsHint")}
+          icon={PawPrint}
+          bodyClassName="grid gap-5"
+        >
           <div className="grid gap-2">
-            <Label htmlFor="pet-species">{t("common.species")}</Label>
-            <NativeSelect
-              id="pet-species"
+            <Label htmlFor="pet-name">{t("pets.name")}</Label>
+            <Input
+              id="pet-name"
               required
-              value={v.speciesId ?? ""}
-              onChange={(e) =>
-                setV((s) => ({ ...s, speciesId: Number(e.target.value) || null, breedId: null }))
-              }
-              {...invalid("species")}
-            >
-              <option value="">{t("common.chooseSpecies")}</option>
-              {SPECIES.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {label(s)}
-                </option>
-              ))}
-            </NativeSelect>
-            <FieldError id="pet-species-err" message={err("species")} />
+              maxLength={40}
+              autoComplete="off"
+              value={v.name}
+              onChange={(e) => set("name", e.target.value)}
+              {...invalid("name")}
+            />
+            <FieldError id="pet-name-err" message={err("name")} />
           </div>
-          <div className="grid gap-2">
-            <Label htmlFor="pet-breed">{t("pets.breed")}</Label>
-            <NativeSelect
-              id="pet-breed"
-              disabled={breeds.length === 0}
-              value={v.breedId ?? ""}
-              onChange={(e) => set("breedId", Number(e.target.value) || null)}
-            >
-              <option value="">{t("pets.breedUnknown")}</option>
-              {breeds.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {label(b)}
-                </option>
-              ))}
-            </NativeSelect>
-          </div>
-        </div>
-        <fieldset className="grid gap-2">
-          <legend className="mb-2 text-sm font-medium">{t("pets.sex")}</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {(["female", "male", "unknown"] as const).map((sx) => (
-              <label
-                key={sx}
-                className={cn(
-                  "grid h-(--control-h-lg) cursor-pointer place-items-center rounded-(--control-radius) bg-card px-2 text-center text-sm font-medium shadow-(--shadow-control) ring-1 ring-foreground/10 transition-[background-color,box-shadow] duration-(--motion-fast) has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
-                  v.sex === sx && "bg-primary/8 text-primary ring-2 ring-primary",
-                )}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-2">
+              <Label htmlFor="pet-species">{t("common.species")}</Label>
+              <NativeSelect
+                id="pet-species"
+                required
+                value={v.speciesId ?? ""}
+                onChange={(e) =>
+                  setV((s) => ({ ...s, speciesId: Number(e.target.value) || null, breedId: null }))
+                }
+                {...invalid("species")}
               >
-                <input
-                  type="radio"
-                  name="sex"
-                  className="sr-only"
-                  checked={v.sex === sx}
-                  onChange={() => set("sex", sx)}
-                />
-                {t(SEX_KEYS[sx])}
-              </label>
-            ))}
+                <option value="">{t("common.chooseSpecies")}</option>
+                {SPECIES.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {label(s)}
+                  </option>
+                ))}
+              </NativeSelect>
+              <FieldError id="pet-species-err" message={err("species")} />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="pet-breed">{t("pets.breed")}</Label>
+              <NativeSelect
+                id="pet-breed"
+                disabled={breeds.length === 0}
+                value={v.breedId ?? ""}
+                onChange={(e) => set("breedId", Number(e.target.value) || null)}
+              >
+                <option value="">{t("pets.breedUnknown")}</option>
+                {breeds.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {label(b)}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
           </div>
-        </fieldset>
-      </SectionCard>
+          <fieldset className="grid gap-2">
+            <legend className="mb-2 text-sm font-medium">{t("pets.sex")}</legend>
+            <div className="grid grid-cols-3 gap-2">
+              {(["female", "male", "unknown"] as const).map((sx) => (
+                <label
+                  key={sx}
+                  className={cn(
+                    "grid h-(--control-h-lg) cursor-pointer place-items-center rounded-(--control-radius) bg-card px-2 text-center text-sm font-medium shadow-(--shadow-control) ring-1 ring-foreground/10 transition-[background-color,box-shadow] duration-(--motion-fast) has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+                    v.sex === sx && "bg-primary/8 text-primary ring-2 ring-primary",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="sex"
+                    className="sr-only"
+                    checked={v.sex === sx}
+                    onChange={() => set("sex", sx)}
+                  />
+                  {t(SEX_KEYS[sx])}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </SectionCard>
 
-      <SectionCard
-        title={t("ownerui.form.details")}
-        description={t("ownerui.form.detailsHint")}
-        icon={HeartPulse}
-        bodyClassName="grid gap-4 sm:grid-cols-3"
-      >
-        <div className="grid content-start gap-2">
-          <Label htmlFor="pet-birth">{t("pets.birthDate")}</Label>
-          <Input
-            id="pet-birth"
-            type="date"
-            max={today}
-            value={v.birthDate ?? ""}
-            onChange={(e) => set("birthDate", e.target.value || null)}
-            {...invalid("birth")}
-          />
-          <FieldError id="pet-birth-err" message={err("birth")} />
-        </div>
-        <div className="grid content-start gap-2">
-          <Label htmlFor="pet-weight">{t("pets.weight")}</Label>
-          <Input
-            id="pet-weight"
-            type="number"
-            inputMode="decimal"
-            min={0}
-            max={2000}
-            step="0.1"
-            value={v.weightKg ?? ""}
-            onChange={(e) => set("weightKg", e.target.value === "" ? null : Number(e.target.value))}
-            {...invalid("weight")}
-          />
-          <FieldError id="pet-weight-err" message={err("weight")} />
-        </div>
-        <div className="grid content-start gap-2">
-          <Label htmlFor="pet-color">{t("pets.color")}</Label>
-          <Input
-            id="pet-color"
-            maxLength={40}
-            value={v.color ?? ""}
-            onChange={(e) => set("color", e.target.value)}
-          />
-        </div>
-      </SectionCard>
+        <SectionCard
+          title={t("ownerui.form.details")}
+          description={t("ownerui.form.detailsHint")}
+          icon={HeartPulse}
+          bodyClassName="grid gap-4 sm:grid-cols-3"
+        >
+          <div className="grid content-start gap-2">
+            <Label htmlFor="pet-birth">{t("pets.birthDate")}</Label>
+            <Input
+              id="pet-birth"
+              type="date"
+              max={today}
+              value={v.birthDate ?? ""}
+              onChange={(e) => set("birthDate", e.target.value || null)}
+              {...invalid("birth")}
+            />
+            <FieldError id="pet-birth-err" message={err("birth")} />
+          </div>
+          <div className="grid content-start gap-2">
+            <Label htmlFor="pet-weight">{t("pets.weight")}</Label>
+            <Input
+              id="pet-weight"
+              type="number"
+              inputMode="decimal"
+              min={0}
+              max={2000}
+              step="0.1"
+              value={v.weightKg ?? ""}
+              onChange={(e) => set("weightKg", e.target.value === "" ? null : Number(e.target.value))}
+              {...invalid("weight")}
+            />
+            <FieldError id="pet-weight-err" message={err("weight")} />
+          </div>
+          <div className="grid content-start gap-2">
+            <Label htmlFor="pet-color">{t("pets.color")}</Label>
+            <Input
+              id="pet-color"
+              maxLength={40}
+              value={v.color ?? ""}
+              onChange={(e) => set("color", e.target.value)}
+            />
+          </div>
+        </SectionCard>
 
-      <SectionCard title={t("pets.notes")} description={t("ownerui.form.notesHint")} icon={NotebookPen}>
-        <Label htmlFor="pet-notes" className="sr-only">
-          {t("pets.notes")}
-        </Label>
-        <Textarea
-          id="pet-notes"
-          rows={4}
-          maxLength={1000}
-          value={v.notes ?? ""}
-          onChange={(e) => set("notes", e.target.value)}
-          placeholder={t("pets.notesHint")}
-        />
-      </SectionCard>
+        <SectionCard title={t("pets.notes")} description={t("ownerui.form.notesHint")} icon={NotebookPen}>
+          <Label htmlFor="pet-notes" className="sr-only">
+            {t("pets.notes")}
+          </Label>
+          <Textarea
+            id="pet-notes"
+            rows={4}
+            maxLength={1000}
+            value={v.notes ?? ""}
+            onChange={(e) => set("notes", e.target.value)}
+            placeholder={t("pets.notesHint")}
+          />
+        </SectionCard>
 
-      {/* Save bar: floats above the tab bar on phones, sticks to the bottom on desktop. */}
-      <div className="sticky bottom-(--tabbar-space) z-10 grid gap-2 rounded-(--radius-2xl) bg-card/95 p-3 shadow-(--shadow-card-hover) ring-1 ring-foreground/8 backdrop-blur md:bottom-4">
-        {error ? (
-          <p role="alert" className="px-1 text-sm text-destructive">
-            {error}
-          </p>
-        ) : null}
-        <div className="flex items-center justify-end gap-2">
-          {cancelHref ? (
-            <ButtonLink href={cancelHref} variant="ghost" size="lg">
-              {t("common.cancel")}
-            </ButtonLink>
+        {/* Save bar: floats above the tab bar on phones, sticks to the bottom on desktop. */}
+        <div className="sticky bottom-(--tabbar-space) z-10 grid gap-2 rounded-(--radius-2xl) bg-card/95 p-3 shadow-(--shadow-card-hover) ring-1 ring-foreground/8 backdrop-blur md:bottom-4">
+          {error ? (
+            <p role="alert" className="px-1 text-sm text-destructive">
+              {error}
+            </p>
           ) : null}
-          <Button
-            type="submit"
-            variant="brand"
-            size="lg"
-            disabled={pending || uploading}
-            className="max-sm:flex-1"
-          >
-            {pending ? t("common.saving") : uploading ? t("common.uploading") : t("common.save")}
-          </Button>
+          <div className="flex items-center justify-end gap-2">
+            {cancelHref ? (
+              <ButtonLink href={cancelHref} variant="ghost" size="lg">
+                {t("common.cancel")}
+              </ButtonLink>
+            ) : null}
+            <Button
+              type="submit"
+              variant="brand"
+              size="lg"
+              disabled={pending || uploading}
+              className="max-sm:flex-1"
+            >
+              {pending ? t("common.saving") : uploading ? t("common.uploading") : t("common.save")}
+            </Button>
+          </div>
         </div>
       </div>
     </form>

@@ -37,7 +37,7 @@ function Method({ g, t }: { g: string | null; t: Translate }) {
 
 function Who({ p, locale }: { p: QueuedPayment; locale: string }) {
   return (
-    <span className="grid min-w-0 flex-1">
+    <span className="grid min-w-[min(100%,12rem)] flex-1">
       <Link href={localeHref(locale, p.back)} className="truncate font-semibold hover:underline">
         {p.target.title}
         {p.target.detail ? (
@@ -109,7 +109,7 @@ async function Payments() {
       <AutoRefresh seconds={30} />
       <PrivateHeading title={t("payAdmin.title")} sub={t("payAdmin.sub")} icon={Wallet} />
 
-      <StatGrid>
+      <StatGrid className="xl:grid-cols-3">
         <StatCard
           label={t("payAdmin.review")}
           value={fmt.number(review.length)}

@@ -101,6 +101,13 @@ async function Reports() {
         title={t("admin.reports")}
         sub={t("adminui.report.sub")}
         icon={Flag}
+        eyebrow={
+          reports.length > 0 ? (
+            <StatusBadge tone="danger">
+              {t("adminui.report.openN", { n: fmt.number(reports.length) })}
+            </StatusBadge>
+          ) : undefined
+        }
         actions={
           <ButtonLink
             href={listHref(localeHref(locale, ROUTES.adminConsults), { show: "reported" }) as Route}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Spot } from "@/components/illustrations/spots";
+import { EmptyState } from "@/components/layout/app-ui";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { business } from "@/config";
@@ -53,63 +54,70 @@ async function Book({ params }: { params: Promise<{ slug: string }> }) {
       </Link>
 
       {/* Vet summary */}
-      <header className="grid gap-4 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) sm:p-5">
-        <div className="flex items-center gap-4">
-          <VetPhoto vet={vet} className="size-16 sm:size-18" />
-          <div className="grid min-w-0 flex-1 gap-1">
-            <h1 className="title-display text-xl sm:text-2xl">
-              {t("appt.bookTitle", { name: vet.displayName })}
-            </h1>
-            {vet.title ? <p className="truncate text-sm text-muted-foreground">{vet.title}</p> : null}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-              {vet.rating != null && vet.ratingCount > 0 ? (
-                <span className="inline-flex items-center gap-1 font-medium">
-                  <Star aria-hidden="true" className="size-4 fill-tile-amber text-tile-amber" />
-                  {t("ownerui.book.rating", {
-                    r: fmt.number(vet.rating, { maximumFractionDigits: 1 }),
-                    n: fmt.number(vet.ratingCount),
-                  })}
-                </span>
-              ) : null}
-              {vet.verifiedAt ? (
-                <span className="inline-flex items-center gap-1 text-primary">
-                  <BadgeCheck aria-hidden="true" className="size-4" />
-                  {t("common.verified")}
-                </span>
-              ) : null}
+      {/* Desktop: who on the left, the two fees on the right, so the card doesn't stretch them 1200px wide. */}
+      <header className="grid gap-4 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) sm:p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-center lg:gap-x-8">
+        <div className="grid min-w-0 gap-4">
+          <div className="flex items-center gap-4">
+            <VetPhoto vet={vet} className="size-16 sm:size-18" />
+            <div className="grid min-w-0 flex-1 gap-1">
+              <h1 className="title-display text-xl sm:text-2xl">
+                {t("appt.bookTitle", { name: vet.displayName })}
+              </h1>
+              {vet.title ? <p className="truncate text-sm text-muted-foreground">{vet.title}</p> : null}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                {vet.rating != null && vet.ratingCount > 0 ? (
+                  <span className="inline-flex items-center gap-1 font-medium">
+                    <Star aria-hidden="true" className="size-4 fill-tile-amber text-tile-amber" />
+                    {t("ownerui.book.rating", {
+                      r: fmt.number(vet.rating, { maximumFractionDigits: 1 }),
+                      n: fmt.number(vet.ratingCount),
+                    })}
+                  </span>
+                ) : null}
+                {vet.verifiedAt ? (
+                  <span className="inline-flex items-center gap-1 text-primary">
+                    <BadgeCheck aria-hidden="true" className="size-4" />
+                    {t("common.verified")}
+                  </span>
+                ) : null}
+              </div>
             </div>
           </div>
+          {place ? (
+            <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
+              <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              <span className="min-w-0 break-words">{place}</span>
+            </p>
+          ) : null}
         </div>
-        {place ? (
-          <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
-            <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            <span className="min-w-0 break-words">{place}</span>
-          </p>
-        ) : null}
-        <dl className="grid grid-cols-2 gap-2">
-          <div className="grid gap-0.5 rounded-(--radius-lg) bg-accent px-3 py-2.5">
-            <dt className="text-xs text-muted-foreground">{t("appt.bookingFee")}</dt>
-            <dd className="font-heading text-lg font-bold tabular-nums">{bookingFee}</dd>
-          </div>
-          <div className="grid gap-0.5 rounded-(--radius-lg) bg-muted/60 px-3 py-2.5">
-            <dt className="text-xs text-muted-foreground">{t("appt.visitFee")}</dt>
-            <dd className="font-heading text-lg font-bold tabular-nums">{visitFee}</dd>
-          </div>
-        </dl>
-        <p className="text-xs text-pretty text-muted-foreground">{t("appt.feeNote")}</p>
+        <div className="grid gap-2">
+          <dl className="grid grid-cols-2 gap-2">
+            <div className="grid gap-0.5 rounded-(--radius-lg) bg-accent px-3 py-2.5">
+              <dt className="text-xs text-muted-foreground">{t("appt.bookingFee")}</dt>
+              <dd className="font-heading text-lg font-bold tabular-nums">{bookingFee}</dd>
+            </div>
+            <div className="grid gap-0.5 rounded-(--radius-lg) bg-muted/60 px-3 py-2.5">
+              <dt className="text-xs text-muted-foreground">{t("appt.visitFee")}</dt>
+              <dd className="font-heading text-lg font-bold tabular-nums">{visitFee}</dd>
+            </div>
+          </dl>
+          <p className="text-xs text-pretty text-muted-foreground">{t("appt.feeNote")}</p>
+        </div>
       </header>
 
       {days.length === 0 ? (
-        <div className="grid justify-items-center gap-3 rounded-(--radius-2xl) border-2 border-dashed border-foreground/15 bg-card/50 px-6 py-10 text-center">
-          <span className="grid size-14 place-items-center rounded-full bg-muted text-muted-foreground">
-            <CalendarX aria-hidden="true" className="size-6" />
-          </span>
-          <p className="max-w-sm text-pretty">{t("appt.noSlots")}</p>
-          <ButtonLink href={localeHref(locale, consultStartPath(slug))} variant="brand">
-            <MessageCircle aria-hidden="true" />
-            {t("vets.chatNow")}
-          </ButtonLink>
-        </div>
+        // No open days: say so and offer the next best thing, a chat (the shared empty state).
+        <EmptyState
+          icon={CalendarX}
+          title={t("appt.noSlots")}
+          className="bg-card"
+          action={
+            <ButtonLink href={localeHref(locale, consultStartPath(slug))} variant="brand">
+              <MessageCircle aria-hidden="true" />
+              {t("vets.chatNow")}
+            </ButtonLink>
+          }
+        />
       ) : viewer ? (
         <SlotPicker
           providerId={vet.id}

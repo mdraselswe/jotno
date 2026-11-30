@@ -1,6 +1,7 @@
 import { CalendarDays, CalendarPlus, History, MapPin, PawPrint, Phone, Wallet } from "lucide-react";
 import { Suspense } from "react";
 import { EmptyState, PageHeader } from "@/components/layout/app-ui";
+import { GroupedList, GroupedRow, IconTile } from "@/components/layout/grouped-list";
 import {
   AppointmentList,
   AppointmentListSkeleton,
@@ -84,18 +85,27 @@ async function Appointments() {
               </span>
             </h2>
             {upcoming.length === 0 ? (
-              <p className="rounded-(--radius-2xl) bg-card px-4 py-5 text-sm text-muted-foreground shadow-(--shadow-card)">
-                {t("ownerui.appt.noUpcoming")}
-              </p>
+              // Nothing coming up: the same tappable "book one" row as the account home.
+              <GroupedList>
+                <GroupedRow
+                  href={localeHref(locale, ROUTES.vets)}
+                  lead={<IconTile icon={CalendarDays} tone="gray" />}
+                  title={t("ownerui.visits.empty")}
+                  sub={t("ownerui.visits.emptyBody")}
+                />
+              </GroupedList>
             ) : (
               <>
                 <PushPrompt topic="visits" />
-                <AppointmentList
-                  rows={upcoming.map((a) => toRow(a, t, fmt, true))}
-                  t={t}
-                  fmt={fmt}
-                  action={(r) => <CancelAppointmentButton id={r.id} />}
-                />
+                {/* Two columns of cards on wide screens instead of 1000px-wide rows. */}
+                <div className="xl:[&>ul]:grid-cols-2">
+                  <AppointmentList
+                    rows={upcoming.map((a) => toRow(a, t, fmt, true))}
+                    t={t}
+                    fmt={fmt}
+                    action={(r) => <CancelAppointmentButton id={r.id} />}
+                  />
+                </div>
               </>
             )}
           </section>
@@ -108,7 +118,9 @@ async function Appointments() {
                 <History aria-hidden="true" className="size-4.5" />
                 {t("appt.past")}
               </h2>
-              <AppointmentList rows={past.map((a) => toRow(a, t, fmt, false))} t={t} fmt={fmt} />
+              <div className="xl:[&>ul]:grid-cols-2">
+                <AppointmentList rows={past.map((a) => toRow(a, t, fmt, false))} t={t} fmt={fmt} />
+              </div>
             </section>
           ) : null}
         </>

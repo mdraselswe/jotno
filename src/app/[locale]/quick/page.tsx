@@ -189,41 +189,47 @@ export default async function QuickPage() {
   ];
   return (
     <div className="container-page py-6 md:py-12">
-      <div className="mx-auto grid w-full max-w-xl gap-4">
-        <header className={cn(CARD, "grid gap-3 bg-destructive/6 p-5 ring-destructive/15 sm:p-6")}>
-          <p className="inline-flex items-center gap-2 justify-self-start rounded-full bg-destructive px-3 py-1 text-sm font-bold text-white">
-            <Siren aria-hidden="true" className="size-4" />
-            {t("quick.eyebrow")}
-          </p>
-          <h1 className="title-display text-3xl">{t("quick.title", { fee })}</h1>
-          <p className="text-pretty text-foreground/80">{t("quick.sub")}</p>
-          <ShareButton
-            className="justify-self-start bg-card"
-            title={t("quick.title", { fee })}
-            text={t("quick.shareText", { fee })}
-          />
-        </header>
+      {/* Desktop: what it is and how it works in a sticky column beside the form, instead of one
+          narrow column. Phones keep the same order, top to bottom. */}
+      <div className="mx-auto grid w-full max-w-xl gap-4 lg:max-w-5xl lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-6">
+        <div className="grid min-w-0 gap-4 lg:sticky lg:top-24">
+          <header className={cn(CARD, "grid gap-3 bg-destructive/6 p-5 ring-destructive/15 sm:p-6")}>
+            <p className="inline-flex items-center gap-2 justify-self-start rounded-full bg-destructive px-3 py-1 text-sm font-bold text-white">
+              <Siren aria-hidden="true" className="size-4" />
+              {t("quick.eyebrow")}
+            </p>
+            <h1 className="title-display text-3xl">{t("quick.title", { fee })}</h1>
+            <p className="text-pretty text-foreground/80">{t("quick.sub")}</p>
+            <ShareButton
+              className="justify-self-start bg-card"
+              title={t("quick.title", { fee })}
+              text={t("quick.shareText", { fee })}
+            />
+          </header>
 
-        <section className={cn(CARD, "grid gap-3 p-4 sm:p-5")} aria-labelledby="quick-how">
-          <h2 id="quick-how" className="font-heading text-base font-bold">
-            {t("chatui.start.how")}
-          </h2>
-          <ol className="grid gap-3 text-sm">
-            {steps.map((s) => (
-              <li key={s.text} className="flex items-start gap-3">
-                <span className="grid size-8 shrink-0 place-items-center rounded-(--radius-md) bg-tile-blue text-white">
-                  <s.icon aria-hidden="true" className="size-4" />
-                </span>
-                <span className="pt-1 text-pretty">{s.text}</span>
-              </li>
-            ))}
-          </ol>
-          <p className="text-xs text-pretty text-muted-foreground">{t("quick.notEmergency")}</p>
-        </section>
+          <section className={cn(CARD, "grid gap-3 p-4 sm:p-5")} aria-labelledby="quick-how">
+            <h2 id="quick-how" className="font-heading text-base font-bold">
+              {t("chatui.start.how")}
+            </h2>
+            <ol className="grid gap-3 text-sm">
+              {steps.map((s) => (
+                <li key={s.text} className="flex items-start gap-3">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-(--radius-md) bg-tile-blue text-white">
+                    <s.icon aria-hidden="true" className="size-4" />
+                  </span>
+                  <span className="pt-1 text-pretty">{s.text}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="text-xs text-pretty text-muted-foreground">{t("quick.notEmergency")}</p>
+          </section>
+        </div>
 
-        <Suspense fallback={<AskSkeleton />}>
-          <Ask />
-        </Suspense>
+        <div className="min-w-0">
+          <Suspense fallback={<AskSkeleton />}>
+            <Ask />
+          </Suspense>
+        </div>
       </div>
     </div>
   );

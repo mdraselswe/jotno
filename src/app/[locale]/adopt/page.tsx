@@ -196,7 +196,7 @@ export default async function AdoptPage({ searchParams }: PageProps<"/[locale]/a
                 </li>
               ))}
             </ol>
-            <ButtonLink href={post} variant="outline" className="w-full">
+            <ButtonLink href={post} variant="soft" className="w-full">
               <Plus aria-hidden="true" />
               {t("adopt.post")}
             </ButtonLink>

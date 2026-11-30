@@ -245,7 +245,8 @@ async function PetDetail({ params }: { params: Promise<{ id: string }> }) {
             )}
           </SectionCard>
 
-          <ButtonLink href={localeHref(locale, ROUTES.ask)} variant="brand" size="lg">
+          {/* "Add a record" is the page's one blue action; asking a vet is the soft second one. */}
+          <ButtonLink href={localeHref(locale, ROUTES.ask)} variant="soft" size="lg">
             <MessageCircleQuestion aria-hidden="true" />
             {t("ownerui.pet.ask")}
           </ButtonLink>

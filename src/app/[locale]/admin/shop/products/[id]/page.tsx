@@ -1,4 +1,4 @@
-import { ArrowLeft, Boxes, ExternalLink, History, Package, PackagePlus } from "lucide-react";
+import { Boxes, ExternalLink, History, Package, PackagePlus } from "lucide-react";
 import { notFound } from "next/navigation";
 import { SectionCard, StatusBadge } from "@/components/layout/app-ui";
 import { Private, PrivateHeading } from "@/components/layout/private-page";
@@ -12,6 +12,7 @@ import type { MessageKey } from "@/i18n";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
 import { cn } from "@/lib/utils";
+import { BackLink } from "@/features/admin";
 import { adminMetadata } from "@/features/admin/server";
 
 export async function generateMetadata() {
@@ -36,17 +37,7 @@ async function Product({ params }: { params: Promise<{ id: string }> }) {
   await requireRole(["admin"], locale, localeHref(locale, adminProductPath(id)));
   const categories = await shopCategories(true);
   const galleryMax = business.shop.galleryMax;
-  const back = (
-    <ButtonLink
-      href={localeHref(locale, ROUTES.adminProducts)}
-      variant="ghost"
-      size="sm"
-      className="justify-self-start"
-    >
-      <ArrowLeft aria-hidden="true" />
-      {t("shopAdmin.products")}
-    </ButtonLink>
-  );
+  const back = <BackLink href={localeHref(locale, ROUTES.adminProducts)}>{t("shopAdmin.products")}</BackLink>;
   if (id === "new") {
     return (
       <div className="grid max-w-3xl gap-6">

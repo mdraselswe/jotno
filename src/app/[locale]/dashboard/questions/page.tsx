@@ -144,7 +144,8 @@ async function Questions({ searchParams }: { searchParams: Promise<SP> }) {
                 </div>
                 <ButtonLink
                   href={verified ? (`${href}#ans-body` as Route) : href}
-                  variant={verified ? "brand" : "outline"}
+                  // One blue action per screen: the list's answer buttons are the soft tint.
+                  variant={verified ? "soft" : "outline"}
                   size="sm"
                   className="relative z-10 shrink-0 max-sm:w-full"
                 >

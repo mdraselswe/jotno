@@ -51,7 +51,9 @@ export function AdminSearch({
           defaultValue={q}
           placeholder={placeholder}
           maxLength={60}
-          className="ps-9"
+          // White on the page like the public search bars: the default field fill is
+          // nearly the page colour, so the box disappeared.
+          className="bg-card ps-9 shadow-(--shadow-card)"
         />
       </div>
       {Object.entries(keep).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
@@ -159,9 +161,9 @@ function HeaderSkeleton() {
   );
 }
 
-function StatsSkeleton({ n }: { n: number }) {
+function StatsSkeleton({ n, cols }: { n: number; cols?: string }) {
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+    <div className={cn("grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4", cols)}>
       {Array.from({ length: n }, (_, i) => (
         <div key={i} className="grid gap-3 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) sm:p-5">
           <div className="flex items-start justify-between gap-2">
@@ -204,18 +206,29 @@ function RowsSkeleton({ rows }: { rows: number }) {
   );
 }
 
-/** Overview: header, the attention strip and three stat groups. */
+/** Overview: header; the attention list and two number groups; a rail of money and shortcuts. */
 export function AdminOverviewSkeleton({ label }: { label: string }) {
   return (
-    <div role="status" aria-label={label} className="grid gap-8">
+    <div role="status" aria-label={label} className="grid gap-6">
       <HeaderSkeleton />
-      <StatsSkeleton n={4} />
-      {Array.from({ length: 2 }, (_, i) => (
-        <div key={i} className="grid gap-3">
-          <Skeleton className="h-[1lh] w-32 text-lg" />
-          <StatsSkeleton n={4} />
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_18.75rem]">
+        <div className="grid content-start gap-6">
+          <div className="grid gap-2">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="h-62 rounded-(--radius-2xl)" />
+          </div>
+          {Array.from({ length: 2 }, (_, i) => (
+            <div key={i} className="grid gap-2">
+              <Skeleton className="h-4 w-24" />
+              <StatsSkeleton n={4} cols="md:grid-cols-4 xl:grid-cols-2" />
+            </div>
+          ))}
         </div>
-      ))}
+        <div className="grid content-start gap-6">
+          <Skeleton className="h-64 rounded-(--radius-2xl)" />
+          <Skeleton className="h-96 rounded-(--radius-2xl)" />
+        </div>
+      </div>
     </div>
   );
 }
@@ -278,10 +291,15 @@ export function AdminDetailSkeleton({ label }: { label: string }) {
 /** Settings: header and grouped cards. */
 export function AdminFormSkeleton({ label, cards = 4 }: { label: string; cards?: number }) {
   return (
-    <div role="status" aria-label={label} className="grid gap-6">
-      <HeaderSkeleton />
+    <div role="status" aria-label={label} className="grid max-w-6xl gap-6 xl:grid-cols-2">
+      <div className="xl:col-span-2">
+        <HeaderSkeleton />
+      </div>
       {Array.from({ length: cards }, (_, i) => (
-        <div key={i} className="grid overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card)">
+        <div
+          key={i}
+          className="grid content-start overflow-hidden rounded-(--radius-2xl) bg-card shadow-(--shadow-card)"
+        >
           <div className="flex items-center gap-2.5 border-b px-4 py-3.5 sm:px-5">
             <Skeleton className="size-4.5 rounded-full" />
             <Skeleton className="h-[1lh] w-40 text-base" />

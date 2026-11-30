@@ -106,7 +106,7 @@ async function Post({ params }: { params: Promise<{ id: string }> }) {
           <nav>
             <Link
               href={localeHref(locale, ROUTES.adopt)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-card/80 px-3 py-1.5 text-sm font-medium text-muted-foreground shadow-(--shadow-control) transition-colors hover:text-foreground"
+              className="inline-flex h-9 press items-center gap-1.5 rounded-full bg-card px-3.5 text-sm font-semibold text-muted-foreground shadow-(--shadow-control) transition-colors duration-(--motion-fast) hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
             >
               <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
               {t("adopt.back")}
@@ -162,7 +162,7 @@ async function Post({ params }: { params: Promise<{ id: string }> }) {
                 src={cover}
                 alt={t("adopt.photoOf", { n: fmt.number(1), name: post.name })}
                 fetchPriority="high"
-                className="aspect-[4/3] w-full rounded-(--radius-2xl) bg-muted object-cover ring-1 ring-foreground/8"
+                className="aspect-[4/3] w-full rounded-(--radius-2xl) bg-muted object-cover shadow-(--shadow-card)"
               />
               {more.length > 0 ? (
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-1">
@@ -173,7 +173,7 @@ async function Post({ params }: { params: Promise<{ id: string }> }) {
                       src={url}
                       alt={t("adopt.photoOf", { n: fmt.number(i + 2), name: post.name })}
                       loading="lazy"
-                      className="aspect-[4/3] w-full rounded-(--radius-xl) bg-muted object-cover ring-1 ring-foreground/8"
+                      className="aspect-[4/3] w-full rounded-(--radius-xl) bg-muted object-cover shadow-(--shadow-card)"
                     />
                   ))}
                 </div>
@@ -191,7 +191,10 @@ async function Post({ params }: { params: Promise<{ id: string }> }) {
             </h2>
             <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {facts.map((f) => (
-                <div key={f.label} className="grid gap-0.5 rounded-(--radius-lg) bg-muted/60 px-3 py-2.5">
+                <div
+                  key={f.label}
+                  className="grid gap-0.5 rounded-(--radius-2xl) bg-card px-3.5 py-3 shadow-(--shadow-card)"
+                >
                   <dt className="text-xs text-muted-foreground">{f.label}</dt>
                   <dd className="truncate font-semibold">{f.value ?? "—"}</dd>
                 </div>

@@ -89,6 +89,7 @@ function useCartToast() {
 /**
  * Quick add for product cards: "Add", then a − n + stepper that edits the
  * cart line in place (− at one takes it out). Never more than the stock.
+ * Full control height (not `sm`): it is the card's one action and a thumb target on phones.
  */
 export function AddToCartButton({
   productId,
@@ -109,7 +110,7 @@ export function AddToCartButton({
 
   if (stock <= 0)
     return (
-      <Button size="sm" variant="secondary" disabled className={cn("w-full", className)}>
+      <Button variant="secondary" disabled className={cn("w-full", className)}>
         {t("shop.outOfStock")}
       </Button>
     );
@@ -117,7 +118,6 @@ export function AddToCartButton({
   if (inCart > 0)
     return (
       <QtyStepper
-        size="sm"
         label={t("shopui.qtyOf", { name })}
         value={inCart}
         min={0}
@@ -129,7 +129,6 @@ export function AddToCartButton({
 
   return (
     <Button
-      size="sm"
       variant="soft"
       className={cn("w-full", className)}
       aria-label={t("shopui.addNamed", { name })}
@@ -211,17 +210,17 @@ export function ProductBuyBox({
     <>
       <Button
         size={compact ? "default" : "lg"}
-        variant="outline"
+        variant="soft"
         disabled={full}
         onClick={add}
         className={cn(
           "transition-transform duration-(--motion-base) ease-spring active:scale-95",
-          compact ? "max-[380px]:px-3" : "flex-1",
+          compact ? "px-3" : "flex-1",
         )}
         aria-label={compact ? t("shop.add") : undefined}
       >
         <ShoppingBag aria-hidden="true" />
-        <span className={cn(compact && "max-[380px]:sr-only")}>{t("shop.add")}</span>
+        <span className={cn(compact && "sr-only")}>{t("shop.add")}</span>
       </Button>
       <Button
         size={compact ? "default" : "lg"}
@@ -264,7 +263,7 @@ export function ProductBuyBox({
         </p>
       ) : null}
 
-      {/* Phones: the buy bar that follows the reader. */}
+      {/* Phones: the buy bar that follows the reader. Add is icon-only here, so the name and price keep room. */}
       <div
         inert={!showBar}
         aria-hidden={!showBar}

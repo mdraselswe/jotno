@@ -6,11 +6,14 @@ import { Button } from "@/components/ui/button";
 import { useCart } from "@/features/shop";
 import { useT } from "@/i18n/client";
 
-/** Print, or "Save as PDF" in the print dialog (no PDF library needed). */
-export function RxPrintButton() {
+/**
+ * Print, or "Save as PDF" in the print dialog (no PDF library needed).
+ * `soft` when another blue action (buy all) shares the bar: one blue per screen.
+ */
+export function RxPrintButton({ variant = "brand" }: { variant?: "brand" | "soft" }) {
   const t = useT();
   return (
-    <Button variant="brand" onClick={() => window.print()} className="print:hidden">
+    <Button variant={variant} onClick={() => window.print()} className="print:hidden">
       <Printer aria-hidden="true" />
       {t("rx.print")}
     </Button>
@@ -24,7 +27,7 @@ export function RxBuyButton({ productIds, all = false }: { productIds: string[];
   if (productIds.length === 0) return null;
   return (
     <Button
-      size="sm"
+      size={all ? "default" : "sm"}
       variant={all ? "default" : "outline"}
       className="print:hidden"
       onClick={() => {

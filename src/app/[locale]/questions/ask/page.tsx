@@ -59,27 +59,26 @@ export default async function AskPage() {
   const t = await getT();
   const locale = await getLocale();
   return (
-    <>
-      <section data-no-reveal>
-        <div className="container-page grid max-w-2xl gap-4 pt-6 pb-10 md:pt-8 md:pb-12">
-          <nav>
-            <Link
-              href={localeHref(locale, ROUTES.questions)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-card/80 px-3 py-1.5 text-sm font-medium text-muted-foreground shadow-(--shadow-control) transition-colors hover:text-foreground"
-            >
-              <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
-              {t("qa.title")}
-            </Link>
-          </nav>
-          <h1 className="title-display text-4xl md:text-5xl">{t("qa.ask")}</h1>
-          <p className="text-lg text-pretty text-muted-foreground">{t("qa.sub")}</p>
-        </div>
+    // Desktop: the title in a sticky column beside the form, instead of one narrow column.
+    <div className="container-page grid max-w-2xl gap-6 pt-6 pb-10 md:pt-8 md:pb-12 lg:max-w-5xl lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-10">
+      <section data-no-reveal className="grid gap-4 lg:sticky lg:top-24">
+        <nav>
+          <Link
+            href={localeHref(locale, ROUTES.questions)}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-card/80 px-3 py-1.5 text-sm font-medium text-muted-foreground shadow-(--shadow-control) transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          >
+            <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
+            {t("qa.title")}
+          </Link>
+        </nav>
+        <h1 className="title-display text-4xl md:text-5xl">{t("qa.ask")}</h1>
+        <p className="text-lg text-pretty text-muted-foreground">{t("qa.sub")}</p>
       </section>
-      <div className="container-page max-w-2xl py-8 md:py-10">
+      <div className="min-w-0">
         <Suspense fallback={<AskSkeleton />}>
           <Ask />
         </Suspense>
       </div>
-    </>
+    </div>
   );
 }

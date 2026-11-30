@@ -214,7 +214,8 @@ export default async function EmergencyPage() {
   return (
     <PageTransition>
       <section id="top" data-no-reveal className="bg-destructive/8">
-        <div className="container-page grid max-w-3xl gap-5 py-8 md:py-14">
+        {/* As wide as the page body below, so the two line up; each line stays readable. */}
+        <div className="container-page grid max-w-5xl gap-5 py-8 *:max-w-3xl md:py-14">
           <p className="inline-flex items-center gap-2 justify-self-start rounded-full bg-destructive px-3 py-1.5 text-sm font-bold text-white shadow-(--shadow-control)">
             <Siren aria-hidden="true" className="size-4" />
             {t("pubui.emg.eyebrow")}

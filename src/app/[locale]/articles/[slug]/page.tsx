@@ -148,7 +148,7 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
           <nav>
             <Link
               href={localeHref(locale, ROUTES.articles)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-card/80 px-3 py-1.5 text-sm font-medium text-muted-foreground shadow-(--shadow-control) transition-colors hover:text-foreground"
+              className="inline-flex h-9 press items-center gap-1.5 rounded-full bg-card px-3.5 text-sm font-semibold text-muted-foreground shadow-(--shadow-control) transition-colors duration-(--motion-fast) hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
             >
               <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
               {t("art.title")}
@@ -159,11 +159,6 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
           {a.excerpt ? (
             <p className="max-w-2xl text-lg text-pretty text-foreground/75 md:text-xl">{a.excerpt}</p>
           ) : null}
-          <ShareButton
-            className="justify-self-start"
-            title={a.title}
-            text={t("share.articleText", { title: a.title })}
-          />
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
             <Link href={profile} className="group flex items-center gap-2.5">
               <VetAvatar photoUrl={a.vet.photoUrl} className="size-10" />
@@ -185,6 +180,12 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
               <Clock aria-hidden="true" className="size-4" />
               {t("art.minutes", { n: fmt.number(readingMinutes(a.body)) })}
             </span>
+            {/* Share sits with the byline, not between the summary and the author. */}
+            <ShareButton
+              className="ms-auto"
+              title={a.title}
+              text={t("share.articleText", { title: a.title })}
+            />
           </div>
         </div>
       </header>
@@ -226,7 +227,7 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
                 <MessageCircle aria-hidden="true" />
                 {t("vets.chatNow")}
               </ButtonLink>
-              <ButtonLink href={profile} variant="outline">
+              <ButtonLink href={profile} variant="soft">
                 {t("pubui.art.profile")}
               </ButtonLink>
             </div>

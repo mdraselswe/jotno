@@ -285,31 +285,35 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
 /** Shaped like the chat: top bar, pinned case, a few bubbles, the message box. */
 function ChatSkeleton() {
   return (
-    <div
-      role="status"
-      className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-(--radius-2xl) bg-background sm:rounded-(--radius-2xl) sm:bg-card"
-    >
-      <div className="flex items-center gap-2 border-b px-2 py-2">
-        <Skeleton className="size-10 rounded-full" />
-        <Skeleton className="size-10 rounded-full" />
-        <div className="grid flex-1 gap-1.5">
-          <Skeleton className="h-4 w-32" />
-          <Skeleton className="h-3 w-24" />
+    <div role="status" className="flex min-h-0 flex-1 gap-4">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-(--radius-2xl) bg-background sm:rounded-(--radius-2xl) sm:bg-card">
+        <div className="flex items-center gap-2 border-b px-2 py-2">
+          <Skeleton className="size-10 rounded-full" />
+          <Skeleton className="size-10 rounded-full" />
+          <div className="grid flex-1 gap-1.5">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-3 w-24" />
+          </div>
+          <Skeleton className="size-10 rounded-full" />
+          <Skeleton className="size-10 rounded-full" />
         </div>
-        <Skeleton className="size-10 rounded-full" />
-        <Skeleton className="size-10 rounded-full" />
+        <Skeleton className="m-3 h-7 w-2/3 rounded-full" />
+        <div className="grid flex-1 content-end gap-2 bg-muted/35 p-3">
+          <Skeleton className="h-10 w-3/5 rounded-(--radius-2xl)" />
+          <Skeleton className="h-14 w-2/3 justify-self-end rounded-(--radius-2xl)" />
+          <Skeleton className="h-10 w-1/2 rounded-(--radius-2xl)" />
+          <Skeleton className="h-10 w-2/5 justify-self-end rounded-(--radius-2xl)" />
+        </div>
+        <div className="flex items-center gap-2 border-t p-2">
+          <Skeleton className="size-10 rounded-full" />
+          <Skeleton className="h-10 flex-1 rounded-full" />
+          <Skeleton className="size-10 rounded-full" />
+        </div>
       </div>
-      <Skeleton className="m-3 h-7 w-2/3 rounded-full" />
-      <div className="grid flex-1 content-end gap-2 bg-muted/35 p-3">
-        <Skeleton className="h-10 w-3/5 rounded-(--radius-2xl)" />
-        <Skeleton className="h-14 w-2/3 justify-self-end rounded-(--radius-2xl)" />
-        <Skeleton className="h-10 w-1/2 rounded-(--radius-2xl)" />
-        <Skeleton className="h-10 w-2/5 justify-self-end rounded-(--radius-2xl)" />
-      </div>
-      <div className="flex items-center gap-2 border-t p-2">
-        <Skeleton className="size-10 rounded-full" />
-        <Skeleton className="h-10 flex-1 rounded-full" />
-        <Skeleton className="size-10 rounded-full" />
+      {/* The desktop side panel: person, case, prescription. */}
+      <div className="hidden w-80 shrink-0 content-start gap-5 lg:grid">
+        <Skeleton className="h-44 rounded-(--radius-2xl)" />
+        <Skeleton className="h-52 rounded-(--radius-2xl)" />
       </div>
     </div>
   );
@@ -323,7 +327,8 @@ export default function ChatPage({ params }: PageProps<"/[locale]/chat/[id]">) {
       data-app-fullscreen
       className="container-page flex h-[calc(100dvh-4rem)] flex-col max-sm:px-2 max-sm:pt-2 sm:h-[calc(100dvh-4.25rem)] sm:py-3 md:py-4"
     >
-      <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">
+      {/* Desktop is wider: the conversation keeps a readable column and the case sits beside it. */}
+      <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col lg:max-w-6xl">
         <Suspense fallback={<ChatSkeleton />}>
           <Chat params={params} />
         </Suspense>

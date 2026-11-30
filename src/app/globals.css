@@ -1031,6 +1031,11 @@ html:lang(bn) :is(h1, h2, h3, h4, .font-heading) {
 body:has([data-app-fullscreen]) :is([data-tab-bar], [data-site-footer], [data-demo-banner]) {
   display: none;
 }
+/* …and the page is exactly the chat's height: main's min-h-svh would add a
+   strip of empty page under the composer that scrolls on phones. */
+body:has([data-app-fullscreen]) #content {
+  min-height: 0;
+}
 
 /* Bangla shaping: WebKit (Safari and every iOS browser, Chrome included)
    splits conjuncts (যুক্তাক্ষর such as প্র, ত্ন, ক্ষ) into loose pieces when
@@ -1157,6 +1162,8 @@ body::before {
   --card-foreground: oklch(0.2 0.004 70);
   --primary: oklch(0.2 0.004 70);
   --primary-foreground: oklch(0.99 0 0);
+  /* The light red: dark mode's coral under white text fails contrast on the sun. */
+  --destructive: oklch(0.505 0.213 27.518);
   background-color: #ffd94a;
   color: var(--foreground);
 }

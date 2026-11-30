@@ -320,7 +320,7 @@ async function Overview() {
           >
             {t("account.pets")}
           </GroupCaption>
-          <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:thin] gap-3 overflow-x-auto px-4 pt-1 pb-3 lg:mx-0 lg:px-0">
+          <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:thin] gap-3 overflow-x-auto px-4 pt-1 pb-3 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
             {pets.map((pet) => {
               const state = worstState(
                 care.filter((c) => c.petId === pet.id),

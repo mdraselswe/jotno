@@ -31,7 +31,7 @@ async function Poster() {
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <Link
           href={localeHref(locale, ROUTES.vetPromote)}
-          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-card ps-2.5 pe-3.5 text-sm font-medium text-foreground/80 shadow-(--shadow-control) ring-1 ring-foreground/8 transition-colors duration-(--motion-fast) hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="inline-flex h-10 items-center gap-1.5 rounded-full bg-card ps-3 pe-4 text-sm font-medium text-foreground/80 shadow-(--shadow-control) ring-1 ring-foreground/8 transition-colors duration-(--motion-fast) hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
           {t("promote.title")}

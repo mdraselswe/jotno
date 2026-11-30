@@ -64,89 +64,93 @@ async function Register({ searchParams }: { searchParams: Promise<SP> }) {
   return (
     <div className="grid gap-6">
       <PageHeader title={t("adminui.bvc.title")} sub={t("adminui.bvc.sub")} icon={BookCheck} />
-      <StatGrid>
-        <StatCard label={t("adminui.bvc.total")} value={fmt.number(overview.total)} />
-        <StatCard
-          label={t("adminui.bvc.unreadable")}
-          value={fmt.number(overview.unreadable)}
-          tone={overview.unreadable > 0 ? "warning" : "default"}
-        />
-      </StatGrid>
-
-      <div className="grid gap-3">
-        <AdminSearch
-          action={base}
-          q={q}
-          label={t("adminui.bvc.search")}
-          placeholder={t("adminui.bvc.search")}
-          submit={t("manage.search")}
-          clear={t("adminui.clearSearch")}
-          clearHref={listHref(base, {}) as Route}
-        />
-        {q ? (
-          <DataTable
-            rows={rows}
-            columns={columns}
-            rowKey={(r) => r.regKey}
-            caption={t("adminui.bvc.title")}
-            empty={
-              <EmptyState
-                icon={SearchX}
-                title={t("adminui.bvc.searchEmpty", { q })}
-                body={t("adminui.bvc.explain.notFound")}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
+        {/* Main: look a number up, add a missing one */}
+        <div className="grid min-w-0 content-start gap-6">
+          <div className="grid gap-3">
+            <AdminSearch
+              action={base}
+              q={q}
+              label={t("adminui.bvc.search")}
+              placeholder={t("adminui.bvc.search")}
+              submit={t("manage.search")}
+              clear={t("adminui.clearSearch")}
+              clearHref={listHref(base, {}) as Route}
+            />
+            {q ? (
+              <DataTable
+                rows={rows}
+                columns={columns}
+                rowKey={(r) => r.regKey}
+                caption={t("adminui.bvc.title")}
+                empty={
+                  <EmptyState
+                    icon={SearchX}
+                    title={t("adminui.bvc.searchEmpty", { q })}
+                    body={t("adminui.bvc.explain.notFound")}
+                  />
+                }
               />
-            }
-          />
-        ) : (
-          <p className="text-sm text-muted-foreground">{t("adminui.bvc.searchHint")}</p>
-        )}
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-        <SectionCard title={t("adminui.bvc.add")} description={t("adminui.bvc.addHint")} icon={ListPlus}>
-          <BvcEntryForm />
-        </SectionCard>
-        <SectionCard title={t("adminui.bvc.sources")} icon={FileSpreadsheet}>
-          <div className="grid gap-4">
-            {overview.sources.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t("adminui.bvc.noSources")}</p>
             ) : (
-              <ul className="grid gap-3">
-                {overview.sources.map((s) => (
-                  <li key={s.id} className="grid gap-0.5 text-sm">
-                    {s.url ? (
-                      <a
-                        href={s.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="font-medium text-pretty underline underline-offset-4"
-                      >
-                        {s.title}
-                      </a>
-                    ) : (
-                      <span className="font-medium text-pretty">
-                        {s.manual ? t("adminui.bvc.manual") : s.title}
-                      </span>
-                    )}
-                    <span className="text-xs text-muted-foreground">
-                      {[
-                        s.publishedOn ? fmt.date(new Date(s.publishedOn)) : null,
-                        t("adminui.bvc.sourceRows", { n: fmt.number(s.current) }),
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <p className="text-sm text-muted-foreground">{t("adminui.bvc.searchHint")}</p>
             )}
-            <div className="grid gap-1.5 border-t pt-4 text-sm">
-              <p className="font-semibold">{t("adminui.bvc.howTitle")}</p>
-              <p className="text-pretty text-muted-foreground">{t("adminui.bvc.howList")}</p>
-              <p className="text-pretty text-muted-foreground">{t("adminui.bvc.howNotice")}</p>
-            </div>
           </div>
-        </SectionCard>
+          <SectionCard title={t("adminui.bvc.add")} description={t("adminui.bvc.addHint")} icon={ListPlus}>
+            <BvcEntryForm />
+          </SectionCard>
+        </div>
+        {/* Rail: how big the list is, and where it came from */}
+        <aside className="grid min-w-0 content-start gap-6 xl:sticky xl:top-24">
+          <StatGrid className="md:grid-cols-2 xl:grid-cols-2">
+            <StatCard label={t("adminui.bvc.total")} value={fmt.number(overview.total)} />
+            <StatCard
+              label={t("adminui.bvc.unreadable")}
+              value={fmt.number(overview.unreadable)}
+              tone={overview.unreadable > 0 ? "warning" : "default"}
+            />
+          </StatGrid>
+          <SectionCard title={t("adminui.bvc.sources")} icon={FileSpreadsheet}>
+            <div className="grid gap-4">
+              {overview.sources.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t("adminui.bvc.noSources")}</p>
+              ) : (
+                <ul className="grid gap-3">
+                  {overview.sources.map((s) => (
+                    <li key={s.id} className="grid gap-0.5 text-sm">
+                      {s.url ? (
+                        <a
+                          href={s.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-medium text-pretty underline underline-offset-4"
+                        >
+                          {s.title}
+                        </a>
+                      ) : (
+                        <span className="font-medium text-pretty">
+                          {s.manual ? t("adminui.bvc.manual") : s.title}
+                        </span>
+                      )}
+                      <span className="text-xs text-muted-foreground">
+                        {[
+                          s.publishedOn ? fmt.date(new Date(s.publishedOn)) : null,
+                          t("adminui.bvc.sourceRows", { n: fmt.number(s.current) }),
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="grid gap-1.5 border-t pt-4 text-sm">
+                <p className="font-semibold">{t("adminui.bvc.howTitle")}</p>
+                <p className="text-pretty text-muted-foreground">{t("adminui.bvc.howList")}</p>
+                <p className="text-pretty text-muted-foreground">{t("adminui.bvc.howNotice")}</p>
+              </div>
+            </div>
+          </SectionCard>
+        </aside>
       </div>
     </div>
   );

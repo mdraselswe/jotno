@@ -506,7 +506,7 @@ export function CartView({
           <SectionCard title={t("shopui.signInTitle")} icon={LogIn} className="lg:col-start-1 lg:row-start-2">
             <div className="grid gap-4 sm:flex sm:items-center sm:justify-between">
               <p className="text-sm text-pretty text-muted-foreground">{t("shopui.signInSub")}</p>
-              <ButtonLink href={signInHref as never} variant="outline" className="shrink-0">
+              <ButtonLink href={signInHref as never} variant="soft" className="shrink-0">
                 <LogIn aria-hidden="true" />
                 {t("consult.signIn")}
               </ButtonLink>

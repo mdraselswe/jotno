@@ -206,7 +206,7 @@ async function Results({ searchParams }: { searchParams: Promise<Search> }) {
                   {t("pubui.vets.clearAll")}
                 </ButtonLink>
               ) : null}
-              <ButtonLink href={localeHref(locale, ROUTES.ask)} variant="outline">
+              <ButtonLink href={localeHref(locale, ROUTES.ask)} variant="soft">
                 {t("account.quickAsk")}
               </ButtonLink>
             </>
@@ -327,7 +327,8 @@ export default async function VetsPage({ searchParams }: PageProps<"/[locale]/ve
     <PageTransition>
       {/* The page's header band (ADR 0017): blue, as the vets section on the landing page. */}
       <section data-no-reveal className={cn("relative", bandTone("blue"))}>
-        <div className="container-page grid max-w-4xl gap-5 py-10 md:py-16">
+        {/* Full page width so the hero lines up with the results below; each line stays readable. */}
+        <div className="container-page grid gap-5 py-10 *:max-w-4xl md:py-16">
           <p className="inline-flex items-center gap-2 justify-self-start rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-primary shadow-(--shadow-control)">
             <BadgeCheck aria-hidden="true" className="size-4" />
             {t("pubui.vets.eyebrow")}
@@ -405,7 +406,7 @@ export default async function VetsPage({ searchParams }: PageProps<"/[locale]/ve
         </Suspense>
       </div>
       <Suspense fallback={null}>
-        <SectionBand size="md" className="grid gap-10">
+        <SectionBand size="md" hideEmpty className="grid gap-10">
           <SpeciesLinks title={t("pubui.species.browse")} />
           <DistrictLinks title={t("pubui.district.browse")} />
         </SectionBand>

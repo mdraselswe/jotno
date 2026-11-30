@@ -164,7 +164,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
 
   return (
     <form
-      className="grid gap-6"
+      className="grid gap-6 xl:grid-cols-2 xl:items-start"
       onSubmit={(e) => {
         e.preventDefault();
         submit();
@@ -323,6 +323,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
         title={t("settingsAdmin.support")}
         description={t("adminui.settings.supportSub")}
         icon={Headset}
+        className="xl:col-span-2"
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
@@ -361,7 +362,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
       </SectionCard>
 
       {/* Save bar: sticks above the phone tab bar, at the bottom of the screen on desktop. */}
-      <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 md:bottom-4">
+      <div className="sticky bottom-[calc(var(--tabbar-space)+0.5rem)] z-20 md:bottom-4 xl:col-span-2">
         <div
           className={cn(
             "flex flex-wrap items-center justify-between gap-3 rounded-(--radius-2xl) bg-card/95 px-4 py-3 shadow-(--shadow-overlay) ring-1 backdrop-blur-md",

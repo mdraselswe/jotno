@@ -69,28 +69,27 @@ export function PushPrompt({
   }
 
   return (
-    <div
-      role="region"
-      aria-labelledby="push-prompt-text"
-      className={cn(
-        "flex flex-col gap-3 rounded-(--radius-xl) border bg-info/10 p-3 text-sm sm:flex-row sm:items-center",
-        className,
-      )}
-    >
-      <BellRing aria-hidden="true" className="size-5 shrink-0 text-info" />
-      <p id="push-prompt-text" className="grid flex-1 gap-1">
-        <span>{ask}</span>
-        {state === "off" ? null : <span className="text-muted-foreground">{t(PUSH_HELP[state])}</span>}
-      </p>
-      <div className="flex gap-2">
-        {state === "off" ? (
-          <Button size="sm" onClick={turnOn} disabled={pending}>
-            {t("call.pushOn")}
+    // Sized by its own width, not the screen's: in a narrow rail the text gets the full
+    // width and the buttons sit under it; on a wide card it is one row.
+    <div role="region" aria-labelledby="push-prompt-text" className={cn("@container", className)}>
+      <div className="grid gap-3 rounded-(--radius-xl) bg-info/10 p-4 text-sm @md:flex @md:items-center">
+        <div className="flex min-w-0 gap-3 @md:flex-1">
+          <BellRing aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-info" />
+          <p id="push-prompt-text" className="grid min-w-0 flex-1 gap-1 text-pretty">
+            <span>{ask}</span>
+            {state === "off" ? null : <span className="text-muted-foreground">{t(PUSH_HELP[state])}</span>}
+          </p>
+        </div>
+        <div className="flex gap-2 ps-8 @md:shrink-0 @md:ps-0">
+          {state === "off" ? (
+            <Button size="sm" onClick={turnOn} disabled={pending}>
+              {t("call.pushOn")}
+            </Button>
+          ) : null}
+          <Button size="sm" variant="ghost" onClick={later}>
+            {t("call.pushLater")}
           </Button>
-        ) : null}
-        <Button size="sm" variant="ghost" onClick={later}>
-          {t("call.pushLater")}
-        </Button>
+        </div>
       </div>
     </div>
   );

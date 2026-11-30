@@ -3,7 +3,6 @@ import {
   DataTable,
   EmptyState,
   PageHeader,
-  SectionCard,
   StatCard,
   StatGrid,
   StatusBadge,
@@ -105,7 +104,7 @@ async function Payouts() {
   return (
     <div className="grid gap-8">
       <PageHeader title={t("admin.payouts")} sub={t("admin.payoutHint")} icon={HandCoins} />
-      <StatGrid>
+      <StatGrid className="xl:grid-cols-3">
         <StatCard
           label={t("adminui.payout.readyTotal")}
           value={taka(fmt, readyTotal)}
@@ -183,17 +182,19 @@ async function Payouts() {
         )}
       </section>
 
-      <SectionCard title={t("admin.recentPayouts")} icon={History} bodyClassName="p-0 sm:p-0">
-        <div className="p-3 sm:p-4">
-          <DataTable
-            rows={done}
-            columns={paidColumns}
-            rowKey={(p) => p.id}
-            caption={t("admin.recentPayouts")}
-            empty={<p className="p-2 text-sm text-muted-foreground">{t("adminui.payout.noneYet")}</p>}
-          />
-        </div>
-      </SectionCard>
+      <section className="grid gap-3" aria-labelledby="payouts-done">
+        <h2 id="payouts-done" className="flex items-center gap-2 font-heading text-lg font-semibold">
+          <History aria-hidden="true" className="size-4.5 text-primary" />
+          {t("admin.recentPayouts")}
+        </h2>
+        <DataTable
+          rows={done}
+          columns={paidColumns}
+          rowKey={(p) => p.id}
+          caption={t("admin.recentPayouts")}
+          empty={<EmptyState icon={History} title={t("adminui.payout.noneYet")} className="py-8" />}
+        />
+      </section>
 
       <section className="grid gap-3" aria-labelledby="open-chats">
         <div className="grid gap-1">

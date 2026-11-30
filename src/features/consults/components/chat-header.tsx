@@ -45,9 +45,6 @@ export function ChatHeader({
   menu?: ReactNode;
 }) {
   const t = useT();
-  const name = (
-    <span className="block truncate text-[0.9375rem] leading-tight font-semibold">{other.name}</span>
-  );
   return (
     <header className="flex shrink-0 items-center gap-1 border-b bg-card px-1.5 py-1.5 sm:gap-2 sm:px-3 sm:py-2">
       <Link
@@ -67,16 +64,19 @@ export function ChatHeader({
         ) : null}
       </span>
       <div className="grid min-w-0 flex-1 gap-0.5 ps-1">
-        {other.href ? (
-          <Link
-            href={other.href as Route}
-            className="min-w-0 rounded-sm hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            {name}
-          </Link>
-        ) : (
-          name
-        )}
+        {/* The page's one heading: who the chat is with. */}
+        <h1 className="truncate text-[0.9375rem] leading-tight font-semibold">
+          {other.href ? (
+            <Link
+              href={other.href as Route}
+              className="rounded-sm hover:underline focus-visible:bg-muted focus-visible:underline focus-visible:outline-none"
+            >
+              {other.name}
+            </Link>
+          ) : (
+            other.name
+          )}
+        </h1>
         <span
           aria-live="polite"
           className={cn(

@@ -657,13 +657,12 @@ export function UserControls({
   const [next, setNext] = useState(role);
   const id = useId();
   if (self) return <span className="text-xs text-muted-foreground">{t("manage.you")}</span>;
-  const save = () => run(() => changeUserRole(userId, next));
   return (
     <div className="flex flex-wrap items-center justify-end gap-2">
       <Label htmlFor={`${id}-role`} className="sr-only">
         {t("adminui.users.roleFor", { name })}
       </Label>
-      <div className="w-36">
+      <div className="w-44">
         <NativeSelect
           id={`${id}-role`}
           value={next}
@@ -687,10 +686,16 @@ export function UserControls({
             onConfirm={() => changeUserRole(userId, next)}
           />
         ) : (
-          <Button size="sm" variant="brand" disabled={pending} onClick={save}>
-            <Save aria-hidden="true" />
-            {t("common.save")}
-          </Button>
+          <ConfirmAction
+            label={t("common.save")}
+            icon={Save}
+            variant="brand"
+            title={t("adminui.users.roleTitle", { name, role: t(`manage.role.${next}`) })}
+            body={t("adminui.users.roleBody")}
+            confirm={t("adminui.users.roleConfirm")}
+            confirmVariant="brand"
+            onConfirm={() => changeUserRole(userId, next)}
+          />
         )
       ) : null}
       {blocked ? (

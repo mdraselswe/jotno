@@ -234,7 +234,7 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/[local
                 </li>
               ))}
             </ol>
-            <ButtonLink href={ask} variant="outline" className="w-full">
+            <ButtonLink href={ask} variant="soft" className="w-full">
               {t("qa.ask")}
             </ButtonLink>
           </section>

@@ -70,7 +70,8 @@ async function MyPosts() {
           }
         />
       ) : (
-        <ul className="grid gap-3">
+        // Two columns of post cards on wide screens instead of 1000px-wide rows.
+        <ul className="grid gap-3 xl:grid-cols-2">
           {posts.map((p) => {
             const live = isLive(p, now);
             const status = STATUS[live || p.status !== "available" ? p.status : "closed"];

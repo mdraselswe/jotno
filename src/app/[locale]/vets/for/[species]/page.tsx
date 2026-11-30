@@ -1,5 +1,13 @@
-import { BadgeCheck, CircleCheck, MessageCircle, SlidersHorizontal, Stethoscope } from "lucide-react";
+import {
+  BadgeCheck,
+  ChevronRight,
+  CircleCheck,
+  MessageCircle,
+  SlidersHorizontal,
+  Stethoscope,
+} from "lucide-react";
 import type { Metadata, Route } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/layout/app-ui";
@@ -139,7 +147,27 @@ async function SpeciesPage({ params }: { params: Promise<{ species: string }> })
       <JsonLd data={faqLd(page.faq)} />
       {/* The page's header band (ADR 0017): blue, as the vets section on the landing page. */}
       <section data-no-reveal className={cn("relative", bandTone("blue"))}>
-        <div className="container-page grid max-w-4xl gap-5 py-10 md:py-16">
+        {/* Full page width so the hero lines up with the results below; each line stays readable. */}
+        <div className="container-page grid gap-5 py-10 *:max-w-4xl md:py-16">
+          <nav aria-label={t("pubui.breadcrumb")} className="-mb-1 text-sm">
+            <ol className="flex min-w-0 flex-wrap items-center gap-1 text-muted-foreground">
+              <li>
+                <Link
+                  href={localeHref(locale, ROUTES.vets)}
+                  className="rounded-sm font-medium hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                >
+                  {t("nav.vets")}
+                </Link>
+              </li>
+              <li aria-current="page" className="flex min-w-0 items-center gap-1 text-foreground">
+                <ChevronRight
+                  aria-hidden="true"
+                  className="size-3.5 shrink-0 text-muted-foreground rtl:rotate-180"
+                />
+                <span className="truncate">{name}</span>
+              </li>
+            </ol>
+          </nav>
           <p className="inline-flex items-center gap-2 justify-self-start rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-primary shadow-(--shadow-control)">
             <BadgeCheck aria-hidden="true" className="size-4" />
             {t("pubui.vets.eyebrow")}
@@ -197,7 +225,7 @@ async function SpeciesPage({ params }: { params: Promise<{ species: string }> })
       </SectionBand>
 
       <Suspense fallback={null}>
-        <SectionBand size="md">
+        <SectionBand size="md" hideEmpty>
           <SpeciesLinks title={t("pubui.species.others")} exclude={species} />
         </SectionBand>
       </Suspense>

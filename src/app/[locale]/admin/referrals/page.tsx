@@ -5,7 +5,6 @@ import {
   EmptyState,
   FilterPills,
   PageHeader,
-  SectionCard,
   StatCard,
   StatGrid,
   StatusBadge,
@@ -154,20 +153,24 @@ async function Referrals({ searchParams }: { searchParams: Promise<{ show?: stri
       </StatGrid>
 
       {data.watch.length > 0 ? (
-        <SectionCard
-          title={t("grow.admin.watch")}
-          description={t("grow.admin.watchSub", { n: business.referral.watchPerDay })}
-          icon={Eye}
-          className="ring-warning/40"
-          bodyClassName="p-0 sm:p-0"
-        >
+        <section className="grid gap-3" aria-labelledby="ref-watch">
+          <div className="grid gap-1">
+            <h2 id="ref-watch" className="flex items-center gap-2 font-heading text-lg font-semibold">
+              <Eye aria-hidden="true" className="size-4.5 text-ink-amber" />
+              {t("grow.admin.watch")}
+              <StatusBadge tone="warning">{fmt.number(data.watch.length)}</StatusBadge>
+            </h2>
+            <p className="text-sm text-pretty text-muted-foreground">
+              {t("grow.admin.watchSub", { n: business.referral.watchPerDay })}
+            </p>
+          </div>
           <DataTable
             rows={data.watch}
             columns={leaderCols}
             rowKey={(l) => l.userId}
             caption={t("grow.admin.watch")}
           />
-        </SectionCard>
+        </section>
       ) : null}
 
       <section className="grid gap-3" aria-labelledby="ref-leaders">

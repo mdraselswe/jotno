@@ -20,6 +20,7 @@ import { after } from "next/server";
 import { Suspense, type CSSProperties } from "react";
 import { EmptyState, SectionCard, StatusBadge } from "@/components/layout/app-ui";
 import { IconTile } from "@/components/layout/grouped-list";
+import { bandTone } from "@/components/layout/section-band";
 import { ButtonLink } from "@/components/ui/button-link";
 import { JsonLd } from "@/components/ui/json-ld";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -168,6 +169,8 @@ function OpeningHoursSkeleton() {
   return <Skeleton className="h-80 rounded-(--radius-3xl)" />;
 }
 
+const STAT_COLS: Record<number, string> = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3" };
+
 async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const locale = await getLocale();
@@ -270,10 +273,11 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
       <JsonLd data={jsonLd} />
       <JsonLd data={crumbs} />
 
-      {/* Profile hero */}
-      <header data-no-reveal>
-        <div className="container-page grid gap-6 pt-6 pb-0 md:pt-8 md:pb-2">
-          <nav>
+      {/* Profile hero: a full-width band like the listing pages' heroes, so who the vet is reads as
+          its own section; the figures sit in one card beside the name on desktop. */}
+      <header data-no-reveal className={bandTone("blue")}>
+        <div className="container-page grid gap-6 pt-6 pb-8 md:pt-8 md:pb-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-x-10">
+          <nav className="lg:col-span-2">
             <Link
               href={localeHref(locale, ROUTES.vets)}
               className="inline-flex h-9 press items-center gap-1.5 rounded-full bg-card px-3.5 text-sm font-semibold text-muted-foreground shadow-(--shadow-control) transition-colors duration-(--motion-fast) hover:text-foreground"
@@ -311,18 +315,8 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
                   <span>{[vet.clinicName, place].filter(Boolean).join(", ")}</span>
                 </p>
               ) : null}
-              <div className="mt-1 flex flex-wrap gap-2 max-md:hidden">
-                <ButtonLink href={chatHref} size="lg">
-                  <MessageCircle aria-hidden="true" />
-                  {chatLabel}
-                </ButtonLink>
-                {vet.hasSchedule ? (
-                  <ButtonLink href={bookHref} size="lg" variant="soft">
-                    <CalendarDays aria-hidden="true" />
-                    {t("vets.book")}
-                  </ButtonLink>
-                ) : null}
-              </div>
+              {/* No chat or book buttons here: phones have the bottom bar, tablets and desktops the price
+                  cards (one blue action per screen). */}
               <VetContactButtons providerId={vet.id} phone={vet.phonePublic} lat={vet.lat} lon={vet.lon}>
                 <ShareButton
                   variant="ghost"
@@ -333,12 +327,14 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
             </div>
           </div>
           {stats.length > 0 ? (
-            <dl className="grid grid-cols-3 gap-2 sm:max-w-xl sm:gap-3">
+            <dl
+              className={cn(
+                "grid divide-x divide-border/60 rounded-(--radius-2xl) bg-card py-3 shadow-(--shadow-card) sm:max-w-xl lg:w-[26rem] rtl:divide-x-reverse",
+                STAT_COLS[stats.length] ?? "grid-cols-3",
+              )}
+            >
               {stats.map((s) => (
-                <div
-                  key={s.key}
-                  className="grid rv gap-0.5 rounded-(--radius-2xl) bg-card px-3 py-3 shadow-(--shadow-card) sm:px-4"
-                >
+                <div key={s.key} className="grid gap-0.5 px-3 sm:px-5">
                   <dt className="order-2 text-xs leading-snug text-pretty text-muted-foreground">
                     {s.label}
                   </dt>
@@ -573,9 +569,9 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
 function VetProfileSkeleton() {
   return (
     <div role="status">
-      <div>
-        <div className="container-page grid gap-6 pt-6 pb-10 md:pt-8 md:pb-14">
-          <Skeleton className="h-8 w-24 rounded-full" />
+      <div className={bandTone("blue")}>
+        <div className="container-page grid gap-6 pt-6 pb-8 md:pt-8 md:pb-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-x-10">
+          <Skeleton className="h-8 w-24 rounded-full lg:col-span-2" />
           <div className="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:gap-8">
             <Skeleton className="size-28 rounded-full md:size-36" />
             <div className="grid gap-3">
@@ -586,11 +582,7 @@ function VetProfileSkeleton() {
               <Skeleton className="h-(--control-h-lg) w-56 rounded-(--control-radius) max-md:hidden" />
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-2 sm:max-w-xl sm:gap-3">
-            {Array.from({ length: 3 }, (_, i) => (
-              <Skeleton key={i} className="h-17 rounded-(--radius-xl)" />
-            ))}
-          </div>
+          <Skeleton className="h-19 rounded-(--radius-2xl) sm:max-w-xl lg:w-[26rem]" />
         </div>
       </div>
       <div className="container-page grid gap-6 py-8 md:py-12 lg:grid-cols-[minmax(0,1fr)_21rem]">
