@@ -3,6 +3,7 @@ import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db, schema } from "@/infrastructure/db";
 import { mediaUrl } from "@/infrastructure/storage";
 import { roleIn, type ConsultRole } from "../rules";
+import { adminCanRead } from "./participant";
 
 const C = schema.consults;
 const M = schema.messages;
@@ -88,7 +89,11 @@ export const toChatMessage = (m: typeof M.$inferSelect): ChatMessage => ({
   createdAt: m.createdAt.toISOString(),
 });
 
-/** A consult for one of its two participants (or an admin, read-only). */
+/**
+ * A consult for one of its two participants, or for an admin (read-only)
+ * only during a read grant: after they gave a reason, logged as
+ * "consult.read" (see adminCanRead). Anyone else gets null.
+ */
 export async function getConsult(
   id: string,
   viewer: { id: string; role: string },
@@ -113,7 +118,7 @@ export async function getConsult(
     .limit(1);
   if (!row) return null;
   const role = roleIn({ ownerId: row.c.ownerId, providerProfileId: row.vetProfileId }, viewer.id);
-  if (!role && viewer.role !== "admin") return null;
+  if (!role && !(viewer.role === "admin" && (await adminCanRead(viewer.id, id)))) return null;
 
   const [messages, petRows, review, next] = await Promise.all([
     db().select().from(M).where(eq(M.consultId, id)).orderBy(asc(M.createdAt)),
