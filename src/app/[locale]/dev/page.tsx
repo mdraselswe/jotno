@@ -16,6 +16,7 @@ import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { cn } from "@/lib/utils";
 import { AcKit } from "./ac-kit";
 import { ComponentGallery } from "./component-gallery";
+import { EditorPreview } from "./editor-preview";
 import { CrashButton } from "./crash-button";
 
 /**
@@ -133,6 +134,11 @@ export default async function DevPage() {
         <section className="grid gap-4">
           <h2 className="text-xl font-semibold">Components</h2>
           <ComponentGallery />
+        </section>
+
+        <section id="editor" className="grid gap-4">
+          <h2 className="text-xl font-semibold">Guide editor</h2>
+          <EditorPreview />
         </section>
 
         <section className="grid gap-4">

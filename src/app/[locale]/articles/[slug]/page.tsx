@@ -17,6 +17,7 @@ import {
   ArticleCardSkeleton,
   articleHeadings,
   headingId,
+  plainText,
   readingMinutes,
 } from "@/features/articles";
 import { getArticle, listArticles } from "@/features/articles/server";
@@ -37,7 +38,7 @@ export async function generateMetadata({
   // Written in one language: every language's copy points at the page in that one.
   const alternates = contentAlternates(articlePath(slug), locale, a.lang);
   const url = alternates.canonical;
-  const description = a.excerpt ?? a.body.slice(0, 160);
+  const description = a.excerpt ?? plainText(a.body).slice(0, 160);
   return {
     title: a.title,
     description,
@@ -123,7 +124,7 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
           "@context": "https://schema.org",
           "@type": "Article",
           headline: a.title,
-          description: a.excerpt ?? a.body.slice(0, 160),
+          description: a.excerpt ?? plainText(a.body).slice(0, 160),
           image: `${site.url}${OG_IMAGE_PATH}`,
           mainEntityOfPage: absoluteUrl(articlePath(slug), isLocale(a.lang) ? a.lang : locale),
           datePublished: a.publishedAt?.toISOString(),
