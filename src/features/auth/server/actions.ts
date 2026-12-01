@@ -103,6 +103,7 @@ export type DemoRole = keyof typeof DEMO_ACCOUNTS;
 export async function demoSignIn(
   locale: string,
   role: DemoRole,
+  next?: string | null,
 ): Promise<{ ok: true; url: string } | { ok: false; error: MessageKey }> {
   if (
     !publicEnv.NEXT_PUBLIC_DEMO ||
@@ -120,7 +121,7 @@ export async function demoSignIn(
   });
   if (error) return { ok: false, error: "common.genericError" };
   const home = role === "admin" ? ROUTES.admin : role === "vet" ? ROUTES.dashboard : ROUTES.account;
-  return { ok: true, url: localeHref(locale, home) };
+  return { ok: true, url: safeNext(next, localeHref(locale, home), locale) };
 }
 
 export async function signOut(locale: string): Promise<void> {
