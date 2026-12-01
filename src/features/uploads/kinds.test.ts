@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { business } from "@/config";
-import { extFor, ownsUpload, UPLOAD_KINDS, VOICE_TYPES } from "./kinds";
+import {
+  extFor,
+  maxUploadBytes,
+  ownsUpload,
+  storedFileFits,
+  UPLOAD_KINDS,
+  uploadSpec,
+  VOICE_TYPES,
+  type UploadKind,
+} from "./kinds";
 
 const me = "6f1c3a52-1111-4222-8333-944455556666";
 
@@ -45,5 +54,45 @@ describe("voice uploads", () => {
   it("caps a voice file well under the bucket's limit", () => {
     expect(UPLOAD_KINDS.chatVoice.maxMb).toBe(business.consult.voice.maxMb);
     expect(UPLOAD_KINDS.chatVoice.maxMb).toBeLessThanOrEqual(10);
+  });
+});
+
+describe("uploadSpec", () => {
+  it("returns the rules for a known kind", () => {
+    expect(uploadSpec("pet")).toBe(UPLOAD_KINDS.pet);
+  });
+
+  it("returns null for prototype keys and unknown kinds instead of throwing", () => {
+    for (const kind of ["constructor", "__proto__", "toString", "hasOwnProperty", "nope", ""])
+      expect(uploadSpec(kind)).toBeNull();
+  });
+
+  it("makes ownsUpload refuse a prototype key", () => {
+    expect(ownsUpload(`constructor/${me}/a.jpg`, "constructor" as UploadKind, me)).toBe(false);
+  });
+});
+
+describe("storedFileFits", () => {
+  const voice = UPLOAD_KINDS.chatVoice;
+  const bucketMax = 10 * 1024 * 1024;
+  const limit = maxUploadBytes(voice, bucketMax);
+
+  it("accepts a stored voice file of an allowed type and size", () => {
+    expect(storedFileFits(voice, bucketMax, { size: 20_000, contentType: "audio/webm" })).toBe(true);
+    expect(storedFileFits(voice, bucketMax, { size: limit, contentType: "audio/mp4" })).toBe(true);
+  });
+
+  it("refuses a file larger than the kind allows, whatever the browser declared", () => {
+    expect(storedFileFits(voice, bucketMax, { size: limit + 1, contentType: "audio/webm" })).toBe(false);
+  });
+
+  it("refuses a stored file of another type, or an empty one", () => {
+    expect(storedFileFits(voice, bucketMax, { size: 20_000, contentType: "text/html" })).toBe(false);
+    expect(storedFileFits(voice, bucketMax, { size: 20_000, contentType: "" })).toBe(false);
+    expect(storedFileFits(voice, bucketMax, { size: 0, contentType: "audio/webm" })).toBe(false);
+  });
+
+  it("uses the bucket's limit when the kind has none", () => {
+    expect(maxUploadBytes(UPLOAD_KINDS.pet, 5 * 1024 * 1024)).toBe(5 * 1024 * 1024);
   });
 });

@@ -115,9 +115,12 @@ export async function toggleHelpful(
   if (voted) {
     await db().insert(schema.answerVotes).values({ answerId, userId: viewer.id }).onConflictDoNothing();
   }
+  // Recount from the votes themselves: a repeated or racing click can't
+  // inflate the number (an insert that hit the unique key added nothing).
+  const AV = schema.answerVotes;
   const [row] = await db()
     .update(AN)
-    .set({ helpfulCount: sql`greatest(0, ${AN.helpfulCount} + ${voted ? 1 : -1})` })
+    .set({ helpfulCount: sql`(select count(*)::int from ${AV} where ${AV.answerId} = ${answerId})` })
     .where(eq(AN.id, answerId))
     .returning({ count: AN.helpfulCount });
   return { ok: true, voted, count: row?.count ?? 0 };

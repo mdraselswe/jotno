@@ -9,7 +9,7 @@ import { adminVetPath, ROUTES, vetPath } from "@/config/routes";
 import { actionViewer } from "@/features/auth/server";
 import { notify, notifyAdmins } from "@/features/notifications/server";
 import { ownsUpload } from "@/features/uploads/server";
-import type { MessageKey } from "@/i18n";
+import { translator, type MessageKey } from "@/i18n";
 import { db, schema } from "@/infrastructure/db";
 import { audit } from "@/infrastructure/db/helpers";
 import { storage } from "@/infrastructure/storage";
@@ -17,8 +17,13 @@ import { hasBangla, nameKey } from "@/lib/bangla-name";
 import { localeHref } from "@/lib/locale-href";
 import { followUpSettingsError } from "@/features/consults";
 import { missingDocs } from "../checklist";
-import { payoutAccountSchema, type PayoutAccountInput } from "../payout-account";
-import { payoutAccountKey } from "./payout-account";
+import {
+  maskedPayoutAccount,
+  payoutAccountChanged,
+  payoutAccountSchema,
+  type PayoutAccountInput,
+} from "../payout-account";
+import { getPayoutAccount, payoutAccountKey } from "./payout-account";
 import { refreshCompleteness } from "./queries";
 
 const p = schema.providers;
@@ -332,6 +337,7 @@ export async function savePayoutAccount(input: PayoutAccountInput): Promise<VetR
   const parsed = payoutAccountSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "vet.invalid" };
   const key = payoutAccountKey(mine.id);
+  const before = await getPayoutAccount(mine.id);
   await db()
     .insert(schema.settings)
     .values({ key, value: parsed.data, updatedBy: viewer.id })
@@ -340,6 +346,17 @@ export async function savePayoutAccount(input: PayoutAccountInput): Promise<VetR
       set: { value: parsed.data, updatedBy: viewer.id, updatedAt: new Date() },
     });
   await audit(viewer.id, "provider.payout_account", "provider", mine.id, { method: parsed.data.method });
+  // Where the money goes is what an account takeover would change first, so
+  // the vet hears about every change on all their devices (push + in-app).
+  if (payoutAccountChanged(before, parsed.data)) {
+    const t = translator(viewer.locale);
+    await notify(viewer.id, "vet.payout_account", {
+      title: t("vetui.payout.changedTitle"),
+      body: t("vetui.payout.changedBody", { account: maskedPayoutAccount(parsed.data) }),
+      url: localeHref(viewer.locale, ROUTES.vetEarnings),
+      tag: "payout-account",
+    });
+  }
   revalidatePath("/[locale]/dashboard/earnings", "page");
   revalidatePath("/[locale]/admin/payouts", "page");
   return { ok: true };

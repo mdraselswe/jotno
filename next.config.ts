@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 import { buildCpus, isIndexable, isProduction, site } from "./src/config/index.ts";
 import { DEFAULT_LOCALE, PREFIXED_LOCALES } from "./src/config/locale.ts";
-import { SECURITY_HEADERS, SERVER_HEADERS } from "./src/config/security.ts";
+import { publicEnv } from "./src/config/env.ts";
+import { cspHeader, SECURITY_HEADERS, SERVER_HEADERS } from "./src/config/security.ts";
 
 /**
  * One codebase, two build modes (src/config/site.ts → `render`, or RENDER_MODE):
@@ -92,7 +93,12 @@ const config: NextConfig = {
         async headers() {
           // The demo site: noindex on every response (pages, files, API), whatever a page says.
           const noindex = isIndexable ? [] : [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }];
-          return [{ source: "/:path*", headers: [...SECURITY_HEADERS, ...SERVER_HEADERS, ...noindex] }];
+          const csp = cspHeader({
+            supabaseUrl: publicEnv.NEXT_PUBLIC_SUPABASE_URL,
+            sentryDsn: publicEnv.NEXT_PUBLIC_SENTRY_DSN,
+            dev,
+          });
+          return [{ source: "/:path*", headers: [...SECURITY_HEADERS, csp, ...SERVER_HEADERS, ...noindex] }];
         },
         // The unprefixed → default-locale rewrite lives in src/proxy.ts here: a
         // next.config rewrite drops the query from the router payload's

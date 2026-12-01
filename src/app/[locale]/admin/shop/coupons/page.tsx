@@ -50,6 +50,7 @@ async function Coupons() {
               minSubtotal: String(c.minSubtotal / 100),
               maxDiscount: c.maxDiscount == null ? "" : String(c.maxDiscount / 100),
               maxUses: c.maxUses == null ? "" : String(c.maxUses),
+              perUser: c.perUserLimit == null ? "" : String(c.perUserLimit),
               endsAt: c.endsAt ? dhakaDate(c.endsAt) : "",
               active: c.active,
             };

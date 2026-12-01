@@ -339,6 +339,8 @@ export interface CouponFormValues {
   minSubtotal: string;
   maxDiscount: string;
   maxUses: string;
+  /** Orders one customer may use it on; empty = no limit. */
+  perUser: string;
   endsAt: string;
   active: boolean;
 }
@@ -350,6 +352,7 @@ export const EMPTY_COUPON: CouponFormValues = {
   minSubtotal: "0",
   maxDiscount: "",
   maxUses: "",
+  perUser: "1",
   endsAt: "",
   active: true,
 };
@@ -385,6 +388,7 @@ export function CouponForm({ id, initial }: { id: string | null; initial: Coupon
               // The cap is for percent codes only (a flat code is its own cap).
               maxDiscount: v.kind === "percent" && v.maxDiscount ? toPoisha(v.maxDiscount) : null,
               maxUses: v.maxUses ? Number(v.maxUses) : null,
+              perUserLimit: v.perUser ? Number(v.perUser) : null,
               endsAt: v.endsAt || null,
               active: v.active,
             }),
@@ -430,8 +434,8 @@ export function CouponForm({ id, initial }: { id: string | null; initial: Coupon
           />
         </Field>
       </div>
-      <fieldset className="grid gap-4 rounded-(--radius-xl) bg-muted/40 p-3 sm:grid-cols-4 sm:p-4">
-        <legend className="float-left mb-1 w-full text-xs font-semibold text-muted-foreground sm:col-span-4">
+      <fieldset className="grid gap-4 rounded-(--radius-xl) bg-muted/40 p-3 sm:grid-cols-5 sm:p-4">
+        <legend className="float-left mb-1 w-full text-xs font-semibold text-muted-foreground sm:col-span-5">
           {t("shopui.admin.limits")}
         </legend>
         <Field id={p("min")} label={`${t("shopAdmin.minSubtotal")} (৳)`}>
@@ -458,6 +462,15 @@ export function CouponForm({ id, initial }: { id: string | null; initial: Coupon
             value={v.maxUses}
             placeholder="∞"
             onChange={(e) => set({ maxUses: e.target.value })}
+          />
+        </Field>
+        <Field id={p("per-user")} label={t("shopAdmin.perUser")}>
+          <Input
+            id={p("per-user")}
+            inputMode="numeric"
+            value={v.perUser}
+            placeholder="∞"
+            onChange={(e) => set({ perUser: e.target.value.replace(/\D/g, "") })}
           />
         </Field>
         <Field id={p("ends")} label={t("shopAdmin.endsAt")}>

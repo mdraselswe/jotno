@@ -1,6 +1,6 @@
 "use server";
 
-import { and, count, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { and, count, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -29,6 +29,7 @@ import {
   type PricedLine,
 } from "../cart";
 import { customerCanCancel, orderActions, type OrderAction, type OrderStatus } from "../status";
+import { couponProblemFor, CouponRefused, holdCoupon } from "./coupon-use";
 import { productsByIds, usableCoupon, type ProductCard } from "./queries";
 import { adjustStock, OutOfStock, PaymentInReview, releaseOrder, reserveStock, returnOrder } from "./stock";
 
@@ -65,6 +66,9 @@ export async function checkCoupon(code: string, sub: number): Promise<CouponChec
     return { ok: false, error: "common.tooMany" };
   const c = await usableCoupon(code);
   if (!c) return { ok: false, error: "shop.couponInvalid" };
+  const viewer = await actionViewer();
+  const problem = await couponProblemFor(c, viewer?.id ?? null);
+  if (problem) return { ok: false, error: problem === "mine" ? "shop.couponMine" : "shop.couponInvalid" };
   const discount = couponDiscount(Math.max(0, Math.floor(sub)), c);
   if (discount <= 0) return { ok: false, error: "shop.couponMin" };
   // The rule goes back too, so the cart can re-work the discount when quantities change.
@@ -173,19 +177,15 @@ export async function checkout(
         })),
       );
       await reserveStock(tx, priced, o.id, viewer.id);
-      if (coupon) {
-        const [used] = await tx
-          .update(C)
-          .set({ used: sql`${C.used} + 1` })
-          .where(and(eq(C.id, coupon.id), or(isNull(C.maxUses), lt(C.used, sql`${C.maxUses}`))))
-          .returning({ id: C.id });
-        if (!used) throw new OutOfStock("coupon");
-      }
+      // Held, not counted: the use counts once the order is paid or placed as
+      // cash on delivery, and comes back if it is cancelled or never paid.
+      if (coupon) await holdCoupon(tx, coupon.id, viewer.id, o.id);
       return o.id;
     });
   } catch (error) {
-    if (error instanceof OutOfStock)
-      return { ok: false, error: error.productId === "coupon" ? "shop.couponInvalid" : "shop.stockChanged" };
+    if (error instanceof CouponRefused)
+      return { ok: false, error: error.problem === "mine" ? "shop.couponMine" : "shop.couponInvalid" };
+    if (error instanceof OutOfStock) return { ok: false, error: "shop.stockChanged" };
     throw error;
   }
   if (wanted > 0 && !(await spendPoints(viewer.id, wanted, "order", orderId))) {
@@ -551,6 +551,8 @@ const couponSchema = z.object({
   minSubtotal: z.number().int().min(0).max(100_000_000),
   maxDiscount: z.number().int().min(0).max(100_000_000).nullable(),
   maxUses: z.number().int().min(1).max(1_000_000).nullable(),
+  /** Orders one account may use the code on; null = no limit. */
+  perUserLimit: z.number().int().min(1).max(1_000).nullable().default(1),
   endsAt: z.iso.date().nullable(),
   active: z.boolean(),
 });

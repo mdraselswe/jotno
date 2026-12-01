@@ -53,6 +53,16 @@ export const storage = {
     return (data ?? []).some((f) => f.name === name);
   },
 
+  /** Size and type of a stored file, as storage recorded them (null: no such file). */
+  async stat(bucket: Bucket, path: string): Promise<{ size: number; contentType: string } | null> {
+    const dir = path.split("/").slice(0, -1).join("/");
+    const name = path.split("/").pop() ?? "";
+    const { data } = await supabaseAdmin().storage.from(bucket).list(dir, { search: name, limit: 1 });
+    const file = (data ?? []).find((f) => f.name === name);
+    if (!file) return null;
+    return { size: Number(file.metadata?.size ?? 0) || 0, contentType: file.metadata?.mimetype ?? "" };
+  },
+
   async remove(bucket: Bucket, paths: string[]): Promise<void> {
     if (paths.length === 0) return;
     await supabaseAdmin().storage.from(bucket).remove(paths);

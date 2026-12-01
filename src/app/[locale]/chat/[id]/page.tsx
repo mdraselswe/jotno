@@ -19,7 +19,6 @@ import {
   ReviewForm,
 } from "@/features/consults";
 import {
-  adminCanRead,
   consultStartedAt,
   FollowUpCta,
   followUpsOf,
@@ -51,10 +50,14 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
   const fmt = await getFormatter();
   const viewer = await requireViewer(locale, localeHref(locale, chatPath(id)));
   const c = await getConsult(id, viewer);
-  if (!c) notFound();
-  // The team reads a conversation only after giving a reason (logged).
-  if (c.role === "admin" && !(await adminCanRead(viewer.id, c.id)))
-    redirect(localeHref(locale, adminConsultPath(c.id)) as never);
+  if (!c) {
+    // The team reads a conversation only after giving a reason (logged):
+    // without a current read grant getConsult returns nothing, so send an
+    // admin to the consult's admin page, where they can give one.
+    if (viewer.role === "admin" && /^[0-9a-f-]{36}$/.test(id))
+      redirect(localeHref(locale, adminConsultPath(id)) as never);
+    notFound();
+  }
 
   const now = new Date();
   const isVet = c.role === "vet";

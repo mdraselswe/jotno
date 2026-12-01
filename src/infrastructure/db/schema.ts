@@ -1008,12 +1008,48 @@ export const coupons = pgTable("coupons", {
   /** Cap for percent coupons (poisha); null = no cap. */
   maxDiscount: integer("max_discount"),
   maxUses: integer("max_uses"),
+  /** Paid or cash-on-delivery orders that used the code (coupon_redemptions with status "used"). */
   used: integer("used").notNull().default(0),
+  /** Orders one account may use the code on; null = no limit. */
+  perUserLimit: integer("per_user_limit").default(1),
   startsAt: tstz("starts_at"),
   endsAt: tstz("ends_at"),
   active: boolean("active").notNull().default(true),
   createdAt: createdAt(),
 }).enableRLS();
+
+/**
+ * One order's use of a shop coupon. "held" while the order waits for payment
+ * (it still counts against max_uses and the per-user limit, so the code can't
+ * be over-sold), "used" once paid or placed as cash on delivery (counted in
+ * coupons.used), "released" when the order is cancelled or its payment expires.
+ */
+export const couponRedemptions = pgTable(
+  "coupon_redemptions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    couponId: uuid("coupon_id")
+      .notNull()
+      .references(() => coupons.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    orderId: uuid("order_id")
+      .notNull()
+      .unique()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    status: text("status", { enum: ["held", "used", "released"] })
+      .notNull()
+      .default("held"),
+    createdAt: createdAt(),
+    usedAt: tstz("used_at"),
+    releasedAt: tstz("released_at"),
+  },
+  (t) => [
+    index("coupon_redemptions_coupon_idx").on(t.couponId, t.status),
+    index("coupon_redemptions_user_idx").on(t.couponId, t.userId),
+  ],
+).enableRLS();
 
 /** Every stock change with its reason, so the count can always be explained. */
 export const stockMovements = pgTable(

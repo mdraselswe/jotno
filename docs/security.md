@@ -11,7 +11,7 @@ What the starter does, and what each project adds.
 
 ## Per project
 
-- **Content-Security-Policy.** Start in report-only mode, list the origins you really use (analytics, payment, maps, video), then enforce. A strict CSP with nonces needs server mode (`proxy.ts`) and makes pages dynamic; a hash/allow-list CSP works for static.
+- **Content-Security-Policy.** Built by `contentSecurityPolicy()` in `src/config/security.ts` and sent from next.config.ts (server mode). It starts report-only (`CSP_REPORT_ONLY`): watch the devtools console on real pages, add any origin that is really needed, then switch it to enforce. An allow-list, not nonces (nonces make every page dynamic). TURN/STUN and web-push services are not governed by CSP, so they are not listed.
 - **Permissions-Policy.** Turn on what you use, e.g. `camera=(self), microphone=(self)` for video calls, `geolocation=(self)` for "near me".
 - **Auth.** Short sessions, rate limits on sign-in and OTP, re-auth for sensitive actions. Authorise on the server for every request (and in the database with row-level security where available), never only in the UI.
 - **Audit log** for sensitive data (health, money): who read or changed what, when.

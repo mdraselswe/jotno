@@ -8,7 +8,7 @@ import { chatPath, orderPath, payPath, ROUTES } from "@/config/routes";
 import { notify, notifyAdmins } from "@/features/notifications/server";
 import { openQuick } from "@/features/quick/server";
 import { givePointsBack, onFirstPayment } from "@/features/referrals/server";
-import { PaymentInReview, releaseOrder } from "@/features/shop/server";
+import { confirmCouponUse, PaymentInReview, releaseOrder } from "@/features/shop/server";
 import { db, schema } from "@/infrastructure/db";
 import { audit } from "@/infrastructure/db/helpers";
 import { payments as gateway, usesGateway, type VerifiedPayment } from "@/infrastructure/payments";
@@ -365,6 +365,8 @@ async function applyPaid(payment: PaymentRow, locale: string) {
         }),
       );
       if (moved) {
+        // Paid: the coupon use it held now counts.
+        await confirmCouponUse(moved.id);
         await notify(moved.userId, "order.paid", {
           title:
             locale === "bn"

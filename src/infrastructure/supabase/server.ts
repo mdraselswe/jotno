@@ -3,7 +3,9 @@ import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
+import { isProduction, site } from "@/config";
 import { publicEnv, serverEnv } from "@/config/env";
+import { sessionCookieOptions } from "./cookie-options";
 
 /**
  * Supabase for the signed-in person in Server Components, Server Actions and
@@ -15,6 +17,7 @@ export async function supabaseServer() {
   // which Next only allows once the render has reached request time.
   await connection();
   return createServerClient(publicEnv.NEXT_PUBLIC_SUPABASE_URL, publicEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+    cookieOptions: sessionCookieOptions(isProduction, site.url),
     cookies: {
       getAll: () => store.getAll(),
       setAll: (list) => {

@@ -8,6 +8,7 @@ import { actionViewer } from "@/features/auth/server";
 import { notify, notifyAdmins } from "@/features/notifications/server";
 import { availableMethods, trxIdSchema, walletFee, WALLETS } from "@/features/settings";
 import { getSettings } from "@/features/settings/server";
+import { confirmCouponUse } from "@/features/shop/server";
 import type { MessageKey } from "@/i18n";
 import { db, schema } from "@/infrastructure/db";
 import { audit, rateLimit } from "@/infrastructure/db/helpers";
@@ -108,6 +109,8 @@ export async function chooseCashOnDelivery(locale: string, paymentId: string): P
     .where(and(eq(schema.orders.id, p.refId), eq(schema.orders.status, "pending_payment")))
     .returning({ number: schema.orders.number });
   if (!order) return { ok: false, error: "pay.notOpen" };
+  // Placed as cash on delivery: the coupon use it held now counts.
+  await confirmCouponUse(p.refId);
   await db().update(P).set({ gateway: "cod" }).where(eq(P.id, p.id));
   await audit(viewer.id, "order.cod", "order", p.refId);
   await notifyAdmins("order.cod", {
