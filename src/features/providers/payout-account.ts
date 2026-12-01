@@ -41,3 +41,20 @@ export function readPayoutAccount(stored: unknown): PayoutAccount | null {
 export function payoutAccountLine(a: PayoutAccount): string {
   return a.method === "bank" ? [a.bankName, a.accountName, a.accountNumber, a.branch].join(" · ") : a.number;
 }
+
+const METHOD_NAME: Record<PayoutMethod, string> = { bkash: "bKash", nagad: "Nagad", bank: "Bank" };
+
+/**
+ * The account with only its last 4 digits, for a notice that may show on a
+ * lock screen: "bKash ••5678", "Bank (City Bank) ••4321".
+ */
+export function maskedPayoutAccount(a: PayoutAccount): string {
+  const digits = a.method === "bank" ? a.accountNumber : a.number;
+  const label = a.method === "bank" ? `${METHOD_NAME.bank} (${a.bankName})` : METHOD_NAME[a.method];
+  return `${label} ••${digits.slice(-4)}`;
+}
+
+/** Whether a save changes where the money goes (null: no account before). */
+export function payoutAccountChanged(before: PayoutAccount | null, after: PayoutAccount): boolean {
+  return !before || before.method !== after.method || payoutAccountLine(before) !== payoutAccountLine(after);
+}

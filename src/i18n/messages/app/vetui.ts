@@ -192,6 +192,9 @@ export const vetui = pack(
     "vetui.payout.branch": "Branch",
     "vetui.payout.save": "Save payout account",
     "vetui.payout.saved": "Payout account saved",
+    "vetui.payout.changedTitle": "Your payout account was changed",
+    "vetui.payout.changedBody":
+      "Your earnings will now go to {account}. If you didn't do this, contact Jotno right away.",
     "vetui.payout.errNumber": "Enter a Bangladeshi mobile number, 01XXXXXXXXX.",
     "vetui.payout.errAccount": "Enter the account number, 6 to 20 digits.",
     "vetui.payout.errText": "Fill this in.",
@@ -420,6 +423,9 @@ export const vetui = pack(
     "vetui.payout.branch": "শাখা",
     "vetui.payout.save": "পেআউট অ্যাকাউন্ট সেভ করুন",
     "vetui.payout.saved": "পেআউট অ্যাকাউন্ট সেভ হয়েছে",
+    "vetui.payout.changedTitle": "আপনার পেআউট অ্যাকাউন্ট বদলানো হয়েছে",
+    "vetui.payout.changedBody":
+      "এখন থেকে আপনার আয় যাবে {account}-এ। এটা আপনি না করে থাকলে এখনই Jotno-কে জানান।",
     "vetui.payout.errNumber": "বাংলাদেশি মোবাইল নম্বর দিন, 01XXXXXXXXX।",
     "vetui.payout.errAccount": "অ্যাকাউন্ট নম্বর দিন, ৬ থেকে ২০ অঙ্ক।",
     "vetui.payout.errText": "এটা পূরণ করুন।",

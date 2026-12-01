@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { payoutAccountLine, payoutAccountSchema, readPayoutAccount } from "./payout-account";
+import {
+  maskedPayoutAccount,
+  payoutAccountChanged,
+  payoutAccountLine,
+  payoutAccountSchema,
+  readPayoutAccount,
+} from "./payout-account";
 
 describe("payout account", () => {
   it("normalises a wallet number and rejects a non-mobile one", () => {
@@ -42,5 +48,35 @@ describe("payout account", () => {
         branch: "X",
       }),
     ).toBe("B · N · 123456 · X");
+  });
+});
+
+describe("payout account change notice", () => {
+  const bkash = { method: "bkash", number: "01712345678" } as const;
+  const bank = {
+    method: "bank",
+    bankName: "City Bank",
+    accountName: "Dr Nusrat",
+    accountNumber: "1234567890",
+    branch: "Gulshan",
+  } as const;
+
+  it("shows only the last 4 digits", () => {
+    expect(maskedPayoutAccount(bkash)).toBe("bKash ••5678");
+    expect(maskedPayoutAccount({ method: "nagad", number: "01812349999" })).toBe("Nagad ••9999");
+    expect(maskedPayoutAccount(bank)).toBe("Bank (City Bank) ••7890");
+    expect(maskedPayoutAccount(bank)).not.toContain("123456");
+  });
+
+  it("counts a first account and any different account as a change", () => {
+    expect(payoutAccountChanged(null, bkash)).toBe(true);
+    expect(payoutAccountChanged(bkash, { method: "bkash", number: "01712345679" })).toBe(true);
+    expect(payoutAccountChanged(bkash, { method: "nagad", number: "01712345678" })).toBe(true);
+    expect(payoutAccountChanged(bank, { ...bank, branch: "Banani" })).toBe(true);
+  });
+
+  it("does not count saving the same account again", () => {
+    expect(payoutAccountChanged(bkash, { ...bkash })).toBe(false);
+    expect(payoutAccountChanged(bank, { ...bank })).toBe(false);
   });
 });
