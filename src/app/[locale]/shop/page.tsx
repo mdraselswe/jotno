@@ -52,14 +52,21 @@ import { HeaderCart, shopCatalog, shopCategories } from "@/features/shop/server"
 import { format, pickLocale, type Formatter, type Translate } from "@/i18n";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
-import { pageMetadata } from "@/lib/metadata";
+import { pageMetadata, pageNumber } from "@/lib/metadata";
 import { taka } from "@/lib/money";
 import { faqLd } from "@/lib/structured-data";
 import { cn } from "@/lib/utils";
 
-export async function generateMetadata() {
+export async function generateMetadata({ searchParams }: PageProps<"/[locale]/shop">) {
   const t = await getT();
-  return pageMetadata(t("pubui.seo.shopTitle"), t("pubui.seo.shopDesc"), ROUTES.shop, await getLocale());
+  const { page } = await searchParams;
+  return pageMetadata(
+    t("pubui.seo.shopTitle"),
+    t("pubui.seo.shopDesc"),
+    ROUTES.shop,
+    await getLocale(),
+    pageNumber(page),
+  );
 }
 
 type SP = Record<string, string | string[] | undefined>;

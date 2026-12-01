@@ -3,7 +3,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { publicEnv } from "@/config/env";
 import { site } from "@/config";
 import { DEFAULT_LOCALE, isLocale, localePath, splitLocale } from "@/config/locale";
-import { ROUTES } from "@/config/routes";
+import { pageUrl, questionPath, ROUTES } from "@/config/routes";
+import { articleExists } from "@/features/articles/server";
+import { vetExists } from "@/features/providers/server";
+import { questionHead } from "@/features/questions/server";
+import { productExists } from "@/features/shop/server";
+import { pageToCheck, questionRoute, type PageCheck } from "@/lib/content-url";
 import { DEVICE_COOKIE, normalizeRef, REF_COOKIE, REF_COOKIE_DAYS, REF_PARAM } from "@/lib/ref";
 
 /**
@@ -17,7 +22,10 @@ import { DEVICE_COOKIE, normalizeRef, REF_COOKIE, REF_COOKIE_DAYS, REF_PARAM } f
  *    can't write cookies).
  * 2. Optimistic guard: private sections send signed-out people to sign-in.
  *    The real permission checks happen again on the server (requireRole).
- * 3. Invites: `?ref=CODE` is remembered for a month (httpOnly cookie) so the
+ * 3. Database pages (a vet, question, guide or product) that don't exist get
+ *    a real 404 here: once the page renders, its 200 is already sent. A
+ *    question's bare `/questions/<id>/` 301s to `/questions/<id>-<slug>/`.
+ * 4. Invites: `?ref=CODE` is remembered for a month (httpOnly cookie) so the
  *    sign-up that follows counts for the inviter, and sign-in pages get a
  *    random browser id (one browser can't invite itself).
  */
@@ -50,6 +58,74 @@ function unprefixedUrl(request: NextRequest): URL | null {
   const url = request.nextUrl.clone(); // keeps the query
   url.pathname = pathname.slice(prefix.length) || "/";
   return url;
+}
+
+/**
+ * Lookups for the page checks, kept a few minutes per process: a page found
+ * stays found for 5 minutes, a missing one for 30 seconds. The value is a
+ * question's title ("" for the other pages), or null when there is no such page.
+ */
+const LOOKUPS = new Map<string, { value: string | null; expires: number }>();
+
+async function lookUp(check: PageCheck): Promise<string | null> {
+  if (check.kind === "question" && check.id === null) return null;
+  const key = check.kind === "question" ? `question:${check.id}` : `${check.kind}:${check.key}`;
+  const now = Date.now();
+  const hit = LOOKUPS.get(key);
+  if (hit && hit.expires > now) return hit.value;
+  let value: string | null;
+  switch (check.kind) {
+    case "question":
+      value = check.id === null ? null : ((await questionHead(check.id))?.title ?? null);
+      break;
+    case "vet":
+      value = (await vetExists(check.key)) ? "" : null;
+      break;
+    case "article":
+      value = (await articleExists(check.key)) ? "" : null;
+      break;
+    case "product":
+      value = (await productExists(check.key)) ? "" : null;
+      break;
+  }
+  if (LOOKUPS.size >= 5000) LOOKUPS.clear();
+  LOOKUPS.set(key, { value, expires: now + (value === null ? 30_000 : 300_000) });
+  return value;
+}
+
+/**
+ * A 404 or a redirect for a database page, before it renders; null to render it.
+ * Only for full page loads: client navigations (RSC requests) show the page's own
+ * not-found view, and a lookup that fails lets the page decide as before.
+ */
+async function checkPage(request: NextRequest, locale: string, path: string): Promise<NextResponse | null> {
+  if (site.render !== "server") return null;
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  if (request.headers.has("rsc") || request.headers.has("next-router-prefetch")) return null;
+  const check = pageToCheck(path);
+  if (!check) return null;
+  let found: string | null;
+  try {
+    found = await lookUp(check);
+  } catch {
+    return null;
+  }
+  if (found === null) {
+    // Served by app/[locale]/[...missing] (the not-found page in this language), as a 404.
+    const url = request.nextUrl.clone();
+    url.pathname = `/${locale}/404/`;
+    url.search = "";
+    return NextResponse.rewrite(url, { status: 404 });
+  }
+  if (check.kind === "question" && check.id !== null) {
+    const route = questionRoute({ id: check.id, title: found });
+    if (route !== questionPath(check.segment)) {
+      const url = request.nextUrl.clone(); // keeps the query
+      url.pathname = pageUrl(localePath(locale, route));
+      return NextResponse.redirect(url, 301);
+    }
+  }
+  return null;
 }
 
 /** Pages where the browser id matters: signing up, signing in, the signed-in areas. */
@@ -86,8 +162,10 @@ export async function proxy(request: NextRequest) {
 async function route(request: NextRequest): Promise<NextResponse> {
   const unprefixed = unprefixedUrl(request);
   if (unprefixed) return NextResponse.redirect(unprefixed, 308);
-  const hasSession = request.cookies.getAll().some((c) => c.name.startsWith("sb-"));
   const { locale, path } = splitLocale(request.nextUrl.pathname);
+  const checked = await checkPage(request, locale, path);
+  if (checked) return checked;
+  const hasSession = request.cookies.getAll().some((c) => c.name.startsWith("sb-"));
   const guarded = GUARDED.some((p) => path === p || path.startsWith(`${p}/`));
   const target = defaultLocaleUrl(request);
   const pass = () => (target ? NextResponse.rewrite(target, { request }) : NextResponse.next({ request }));

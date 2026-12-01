@@ -8,6 +8,7 @@ export {
   listQuestions,
   myQuestions,
   PAGE_SIZE,
+  questionHead,
   questionsForVet,
   type AnswerView,
   type QuestionItem,

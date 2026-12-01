@@ -12,6 +12,7 @@ import { db, schema } from "@/infrastructure/db";
 import { rateLimit } from "@/infrastructure/db/helpers";
 import { announcePages } from "@/infrastructure/indexnow";
 import { localeHref } from "@/lib/locale-href";
+import { textLocale } from "@/lib/metadata";
 import { shortId, slugify } from "@/lib/slug";
 
 const AR = schema.articles;
@@ -53,6 +54,7 @@ export async function saveArticle(
     title: parsed.data.title,
     excerpt: parsed.data.excerpt || null,
     body: parsed.data.body,
+    lang: textLocale(`${parsed.data.title} ${parsed.data.body}`),
     speciesId: parsed.data.speciesId,
     status: parsed.data.publish ? ("published" as const) : ("draft" as const),
   };

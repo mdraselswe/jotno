@@ -23,11 +23,18 @@ import { listAdoptions, PAGE_SIZE, placeLabel } from "@/features/adoption/server
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
 import { cn } from "@/lib/utils";
-import { pageMetadata } from "@/lib/metadata";
+import { pageMetadata, pageNumber } from "@/lib/metadata";
 
-export async function generateMetadata() {
+export async function generateMetadata({ searchParams }: PageProps<"/[locale]/adopt">) {
   const t = await getT();
-  return pageMetadata(t("adopt.seo.title"), t("adopt.seo.desc"), ROUTES.adopt, await getLocale());
+  const { page } = await searchParams;
+  return pageMetadata(
+    t("adopt.seo.title"),
+    t("adopt.seo.desc"),
+    ROUTES.adopt,
+    await getLocale(),
+    pageNumber(page),
+  );
 }
 
 type Search = Record<string, string | string[] | undefined>;

@@ -531,6 +531,8 @@ export const questions = pgTable(
     title: text("title").notNull(),
     body: text("body").notNull(),
     photoPath: text("photo_path"),
+    /** The language it is written in (a site locale): only that language's page is indexed. */
+    lang: text("lang").notNull().default("bn"),
     status: questionStatus("status").notNull().default("open"),
     answerCount: integer("answer_count").notNull().default(0),
     reportCount: integer("report_count").notNull().default(0),
@@ -897,6 +899,8 @@ export const articles = pgTable(
     excerpt: text("excerpt"),
     body: text("body").notNull(),
     speciesId: integer("species_id").references(() => species.id),
+    /** The language it is written in (a site locale): only that language's page is indexed. */
+    lang: text("lang").notNull().default("bn"),
     status: articleStatus("status").notNull().default("draft"),
     publishedAt: tstz("published_at"),
     isDemo: boolean("is_demo").notNull().default(false),

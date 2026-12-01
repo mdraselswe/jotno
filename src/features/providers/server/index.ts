@@ -7,6 +7,7 @@ export {
   getProviderPhoto,
   liveStats,
   verifiedVetSlugs,
+  vetExists,
   vetCountsByDistrict,
   vetCountsBySpecies,
   myFeatured,

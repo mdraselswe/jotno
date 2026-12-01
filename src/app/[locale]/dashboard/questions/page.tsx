@@ -5,12 +5,13 @@ import { EmptyState, FilterPills, PageHeader, StatusBadge } from "@/components/l
 import { SuspenseReveal } from "@/components/motion/suspense-reveal";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Skeleton } from "@/components/ui/skeleton";
-import { questionPath, ROUTES } from "@/config/routes";
+import { ROUTES } from "@/config/routes";
 import { SPECIES } from "@/content/geo";
 import { speciesName } from "@/content/places";
 import { requireVet } from "@/features/providers/server";
 import { listQuestions, questionsForVet } from "@/features/questions/server";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
+import { questionRoute } from "@/lib/content-url";
 import { localeHref } from "@/lib/locale-href";
 import { cn } from "@/lib/utils";
 
@@ -98,7 +99,7 @@ async function Questions({ searchParams }: { searchParams: Promise<SP> }) {
         <ul className="grid gap-3">
           {items.map((q) => {
             const mine = q.speciesId != null && provider.speciesIds.includes(q.speciesId);
-            const href = localeHref(locale, questionPath(q.id));
+            const href = localeHref(locale, questionRoute(q));
             return (
               <li
                 key={q.id}

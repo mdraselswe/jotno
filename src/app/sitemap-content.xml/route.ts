@@ -1,12 +1,11 @@
 import { isIndexable, site } from "@/config";
-import { LOCALES, localePath } from "@/config/locale";
+import { isLocale, LOCALES, localePath } from "@/config/locale";
 import {
   adoptPath,
   articlePath,
   districtPath,
   pageUrl,
   productPath,
-  questionPath,
   speciesPath,
   vetPath,
 } from "@/config/routes";
@@ -18,10 +17,12 @@ import { publishedArticleSlugs } from "@/features/articles/server";
 import { vetCountsByDistrict, vetCountsBySpecies, verifiedVetSlugs } from "@/features/providers/server";
 import { answeredQuestionIds } from "@/features/questions/server";
 import { activeProductSlugs } from "@/features/shop/server";
+import { questionRoute } from "@/lib/content-url";
 
 /**
  * Database pages (vets, answered questions, guides, products, open adoption posts) in every
- * language. The static pages are in /sitemap.xml (scripts/generate-assets.ts);
+ * language; questions and guides only in the language they are written in. Demo rows
+ * are left out. The static pages are in /sitemap.xml (scripts/generate-assets.ts);
  * robots.txt lists both.
  */
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -38,7 +39,9 @@ export async function GET() {
     activeProductSlugs(),
     liveAdoptionIds(),
   ]);
-  const routes: { route: string; lastmod?: Date }[] = [
+  // `lang`: text written in one language (questions, guides) is listed only in that one,
+  // without hreflang links (the other language's copy is the same text, canonical to it).
+  const routes: { route: string; lastmod?: Date; lang?: string }[] = [
     ...vets.map((v) => ({ route: vetPath(v.slug), lastmod: v.updatedAt })),
     // District pages with at least one real vet (the others are noindex).
     ...districts.flatMap((row) => {
@@ -49,21 +52,23 @@ export async function GET() {
     ...species
       .filter((row) => (SPECIES_PAGE_SLUGS as readonly string[]).includes(row.slug))
       .map((row) => ({ route: speciesPath(row.slug), lastmod: row.updatedAt })),
-    ...questions.map((q) => ({ route: questionPath(q.id), lastmod: q.createdAt })),
-    ...articles.map((a) => ({ route: articlePath(a.slug), lastmod: a.updatedAt })),
+    ...questions.map((q) => ({ route: questionRoute(q), lastmod: q.createdAt, lang: q.lang })),
+    ...articles.map((a) => ({ route: articlePath(a.slug), lastmod: a.updatedAt, lang: a.lang })),
     ...products.map((p) => ({ route: productPath(p.slug) })),
     // Open adoption posts only: they end within 30 days and drop out again.
     ...adoptions.map((a) => ({ route: adoptPath(a.id), lastmod: a.updatedAt })),
   ];
   const base = site.url.replace(/\/$/, "");
-  const urls = routes.flatMap(({ route, lastmod }) =>
-    LOCALES.map((locale) => {
-      const alternates = [...LOCALES, "x-default"]
-        .map((l) => {
-          const href = base + pageUrl(localePath(l === "x-default" ? site.i18n.defaultLocale : l, route));
-          return `<xhtml:link rel="alternate" hreflang="${l}" href="${escape(href)}"/>`;
-        })
-        .join("");
+  const urls = routes.flatMap(({ route, lastmod, lang }) =>
+    (lang && isLocale(lang) ? [lang] : LOCALES).map((locale) => {
+      const alternates = lang
+        ? ""
+        : [...LOCALES, "x-default"]
+            .map((l) => {
+              const href = base + pageUrl(localePath(l === "x-default" ? site.i18n.defaultLocale : l, route));
+              return `<xhtml:link rel="alternate" hreflang="${l}" href="${escape(href)}"/>`;
+            })
+            .join("");
       return `<url><loc>${escape(base + pageUrl(localePath(locale, route)))}</loc>${lastmod ? `<lastmod>${lastmod.toISOString()}</lastmod>` : ""}${alternates}</url>`;
     }),
   );

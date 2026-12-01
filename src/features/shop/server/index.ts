@@ -15,6 +15,7 @@ export {
   myOrders,
   orderCounts,
   ordersForExport,
+  productExists,
   productsByIds,
   productThumbs,
   shopCatalog,

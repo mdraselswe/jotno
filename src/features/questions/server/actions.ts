@@ -5,7 +5,6 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
-import { questionPath } from "@/config/routes";
 import { actionViewer } from "@/features/auth/server";
 import { activateReferral } from "@/features/referrals/server";
 import { notify } from "@/features/notifications/server";
@@ -14,7 +13,9 @@ import type { MessageKey } from "@/i18n";
 import { db, schema } from "@/infrastructure/db";
 import { audit, rateLimit } from "@/infrastructure/db/helpers";
 import { announcePages } from "@/infrastructure/indexnow";
+import { questionRoute } from "@/lib/content-url";
 import { localeHref } from "@/lib/locale-href";
+import { textLocale } from "@/lib/metadata";
 import { answeringVet } from "./queries";
 
 const Q = schema.questions;
@@ -44,6 +45,7 @@ export async function askQuestion(locale: string, input: z.input<typeof askSchem
       authorId: viewer.id,
       title: parsed.data.title,
       body: parsed.data.body,
+      lang: textLocale(`${parsed.data.title} ${parsed.data.body}`),
       speciesId: parsed.data.speciesId,
       photoPath: parsed.data.photoPath,
     })
@@ -51,7 +53,7 @@ export async function askQuestion(locale: string, input: z.input<typeof askSchem
   if (!row) return { ok: false, error: "common.genericError" };
   await activateReferral(viewer.id);
   revalidatePath("/[locale]/questions", "page");
-  redirect(localeHref(locale, questionPath(row.id)));
+  redirect(localeHref(locale, questionRoute({ id: row.id, title: parsed.data.title })));
 }
 
 const answerSchema = z.object({ body: z.string().trim().min(30).max(4000) });
@@ -91,12 +93,12 @@ export async function answerQuestion(
   await notify(q.authorId, "question.answered", {
     title: locale === "bn" ? `${vet.name} উত্তর দিয়েছেন` : `${vet.name} answered your question`,
     body: q.title.slice(0, 120),
-    url: localeHref(locale, questionPath(q.id)),
+    url: localeHref(locale, questionRoute(q)),
     tag: `q-${q.id}`,
   });
   revalidatePath("/[locale]/questions/[id]", "page");
   // An answered question is a public, indexable page now.
-  after(() => announcePages([questionPath(q.id)]));
+  after(() => announcePages([questionRoute(q)]));
   return { ok: true };
 }
 

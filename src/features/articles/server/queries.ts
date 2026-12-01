@@ -52,6 +52,8 @@ export async function listArticles(input: {
 
 export interface ArticleView extends ArticleCard {
   body: string;
+  /** The language it is written in: the canonical page is in this one. */
+  lang: string;
   updatedAt: Date;
   vet: { slug: string; title: string | null; photoUrl: string | null; verified: boolean };
 }
@@ -62,6 +64,7 @@ export async function getArticle(slug: string): Promise<ArticleView | null> {
     .select({
       ...cardCols,
       body: AR.body,
+      lang: AR.lang,
       updatedAt: AR.updatedAt,
       vetSlug: P.slug,
       vetTitle: P.title,
@@ -99,11 +102,22 @@ export async function myArticle(providerId: string, id: string) {
   return row ?? null;
 }
 
-/** Slugs for the sitemap. */
+/** Slugs for the sitemap, with each guide's language (demo guides left out: they are not real). */
 export async function publishedArticleSlugs() {
   return db()
-    .select({ slug: AR.slug, updatedAt: AR.updatedAt })
+    .select({ slug: AR.slug, lang: AR.lang, updatedAt: AR.updatedAt })
     .from(AR)
-    .where(eq(AR.status, "published"))
+    .where(and(eq(AR.status, "published"), eq(AR.isDemo, false)))
     .limit(5000);
+}
+
+/** Whether a published guide has this slug (src/proxy.ts answers 404 before the page renders). */
+export async function articleExists(slug: string): Promise<boolean> {
+  if (!/^[a-z0-9-]{1,80}$/.test(slug)) return false;
+  const [row] = await db()
+    .select({ id: AR.id })
+    .from(AR)
+    .where(and(eq(AR.slug, slug), eq(AR.status, "published")))
+    .limit(1);
+  return Boolean(row);
 }

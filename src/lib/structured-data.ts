@@ -123,3 +123,81 @@ export function faqLd(items: readonly { q: string; a: string }[]): Ld {
     })),
   };
 }
+
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+/** Minutes after midnight → "17:30" (midnight at the end of a day is "23:59", as Google suggests). */
+const clockTime = (minute: number) =>
+  minute >= 1440
+    ? "23:59"
+    : `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+
+/**
+ * Weekly clinic hours (weekday 0 = Sunday, minutes after local midnight) as
+ * schema.org OpeningHoursSpecification: one entry per time block, with every
+ * day that has it.
+ */
+export function openingHoursLd(
+  hours: readonly { weekday: number; startMinute: number; endMinute: number }[],
+): Ld[] {
+  const blocks = new Map<string, { opens: string; closes: string; days: string[] }>();
+  for (const h of hours) {
+    const day = WEEKDAYS[h.weekday];
+    if (!day || h.endMinute <= h.startMinute) continue;
+    const opens = clockTime(h.startMinute);
+    const closes = clockTime(h.endMinute);
+    const key = `${opens}-${closes}`;
+    const block = blocks.get(key) ?? { opens, closes, days: [] };
+    if (!block.days.includes(day)) block.days.push(day);
+    blocks.set(key, block);
+  }
+  return [...blocks.values()].map((b) => ({
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: b.days.map((d) => `https://schema.org/${d}`),
+    opens: b.opens,
+    closes: b.closes,
+  }));
+}
+
+/** Prices in minor units → a schema.org priceRange such as "৳300–৳500" (Latin digits, site currency). */
+export function priceRangeLd(amounts: readonly number[]): string | undefined {
+  const values = amounts.filter((a) => Number.isFinite(a) && a > 0);
+  if (values.length === 0) return undefined;
+  const money = new Intl.NumberFormat("en", {
+    style: "currency",
+    currency: site.i18n.currency,
+    currencyDisplay: "narrowSymbol",
+    maximumFractionDigits: 0,
+  });
+  const low = money.format(Math.min(...values) / 100);
+  const high = money.format(Math.max(...values) / 100);
+  return low === high ? low : `${low}–${high}`;
+}
+
+/** Full names of the registration bodies vets list (the profile stores the short form). */
+const REGISTRATION_BODIES: Record<string, string> = { BVC: "Bangladesh Veterinary Council" };
+
+/** A vet's professional registration (BVC number) as a schema.org credential. */
+export function registrationLd(body: string, number: string, name: string): Ld {
+  return {
+    "@type": "EducationalOccupationalCredential",
+    credentialCategory: "license",
+    name,
+    identifier: number,
+    recognizedBy: { "@type": "Organization", name: REGISTRATION_BODIES[body] ?? body },
+  };
+}
+
+/** Reviews shown on the page, as schema.org Review items (`author` falls back to `anonymous`). */
+export function reviewsLd(
+  reviews: readonly { rating: number; body: string | null; createdAt: Date; ownerName: string | null }[],
+  anonymous: string,
+): Ld[] {
+  return reviews.map((r) => ({
+    "@type": "Review",
+    reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 },
+    author: { "@type": "Person", name: r.ownerName ?? anonymous },
+    datePublished: r.createdAt.toISOString().slice(0, 10),
+    ...(r.body ? { reviewBody: r.body } : {}),
+  }));
+}

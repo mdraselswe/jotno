@@ -221,6 +221,10 @@ for slug, en, bn, cat, sp, price, compare, stock in PRODUCTS:
         f"({q(uid('product', slug))}, {q(slug)}, {q(en)}, {q(bn)}, {q(en + '. Quality checked by our team.')}, {q(bn + '। আমাদের টিম যাচাই করেছে।')}, {q(cat)}, {sp_sql}, {price * 100}, {compare * 100 if compare else 'null'}, {stock}, true, true) on conflict (id) do nothing;"
     )
 
+# Demo questions and guides in English: the lang column defaults to Bangla.
+lines.append("update public.questions set lang = 'en' where is_demo and title ~ '^[A-Za-z]';")
+lines.append("update public.articles set lang = 'en' where is_demo and title ~ '^[A-Za-z]';")
+
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 print(f"wrote {OUT} ({len(lines)} lines)")
