@@ -81,12 +81,17 @@ async function Orders({
       key: "number",
       header: t("shopAdmin.order"),
       mobile: "title",
+      // The date sits under the number and the method under the total: as separate
+      // columns the table was 1056px wide beside the admin menu and hid its last columns.
       cell: (o) => (
-        <span className="flex flex-wrap items-center gap-2">
-          <span className="font-heading font-bold">#{o.number}</span>
-          <span className="md:hidden">
-            <OrderStatusBadge status={o.status} t={t} />
+        <span className="grid gap-0.5">
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="font-heading font-bold">#{o.number}</span>
+            <span className="md:hidden">
+              <OrderStatusBadge status={o.status} t={t} />
+            </span>
           </span>
+          <span className="text-xs whitespace-nowrap text-muted-foreground">{fmt.dateTime(o.createdAt)}</span>
         </span>
       ),
     },
@@ -118,30 +123,20 @@ async function Orders({
       key: "total",
       header: t("shopAdmin.total"),
       className: "text-end",
-      cell: (o) => <span className="font-semibold tabular-nums">{taka(fmt, o.total)}</span>,
-    },
-    {
-      key: "method",
-      header: t("admin.method"),
-      cell: (o) =>
-        o.paymentMethod === "bkash" || o.paymentMethod === "nagad" || o.paymentMethod === "cod" ? (
-          <WalletMark method={o.paymentMethod} label={t(`pay.method.${o.paymentMethod}`)} />
-        ) : (
-          <span className="text-muted-foreground">—</span>
-        ),
+      cell: (o) => (
+        <span className="inline-grid justify-items-end gap-1">
+          <span className="font-semibold tabular-nums">{taka(fmt, o.total)}</span>
+          {o.paymentMethod === "bkash" || o.paymentMethod === "nagad" || o.paymentMethod === "cod" ? (
+            <WalletMark method={o.paymentMethod} label={t(`pay.method.${o.paymentMethod}`)} />
+          ) : null}
+        </span>
+      ),
     },
     {
       key: "status",
       header: t("shopui.admin.status"),
       mobile: "hide",
       cell: (o) => <OrderStatusBadge status={o.status} t={t} />,
-    },
-    {
-      key: "when",
-      header: t("admin.when"),
-      cell: (o) => (
-        <span className="text-xs whitespace-nowrap text-muted-foreground">{fmt.dateTime(o.createdAt)}</span>
-      ),
     },
   ];
 

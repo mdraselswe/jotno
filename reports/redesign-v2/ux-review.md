@@ -129,6 +129,14 @@ Left as nits:
 | Admin search boxes were hard to see                            | `AdminSearch` (consults, vets, users, audit, BVC, shop, products) is white with the card shadow, like the public search bars. The default field fill was nearly the page colour.                                 |
 | Admin clinic visits: columns overlapped                        | The date and time are on two lines. Vet, owner and reason get minimum widths, and the fee pair keeps its own width.                                                                                              |
 
+## Round 3: found in the wide-screen check
+
+- **Admin clinic visits at 1280px:** seven columns were 970px in an 820px box, so the Cancel buttons sat out of view. The Cancel button is now under the status badge; the table fits.
+- **Admin shop orders at 1280px:** the table was 1056px and hid its last columns. The date is under the order number and the payment method under the total.
+- **Admin home money rail:** labels like "আয় হওয়া টাকা (৩০ দিন)" were cut off. `GroupedRow` has a `wrap` option, used in the admin rail.
+- **Admin payouts:** the method now starts at the vet's saved payout account, so a bank-paid vet isn't recorded as bKash.
+- **Chat:** production's emoji picker and voice messages are merged; the composer field and voice bar use the redesign's flat field.
+
 ## Security fixes made with this round
 
 From the security review (the full list is in the final report):
@@ -146,11 +154,9 @@ From the security review (the full list is in the final report):
 - **Admin**
   - List headers can't show totals: the list queries fetch one page plus one.
 - **Owner home**
-  - "Active chats" can say none while `/account/consults` shows an open chat. This is a status-filter mismatch to look at in the data layer.
+  - "Active chats" once said none while `/account/consults` showed an open chat. It showed correctly in the final check; watch for it.
 - **Vet home**
   - The "available now" switch shows off while the duty hours say available. The state is correct but reads as a contradiction.
-- **Admin payouts**
-  - A vet whose payout account is a bank (Dutch-Bangla) still gets bKash as the default method in the payout form. The default should follow the vet's account. It is form logic, so it was not changed blind.
 - **Demo data**
   - An open question advertises puppies with a phone number. It needs moderation.
 - **iOS**
@@ -158,4 +164,22 @@ From the security review (the full list is in the final report):
 
 ## Verification
 
-See the "Test" section below.
+Run on 1 December 2026 against a production build (server mode, the demo site's data) after merging production's emoji and voice work.
+
+- **Types and unit tests:** `tsc` passes; Vitest 73 files and 438 tests pass with no errors.
+- **e2e (Playwright, desktop and mobile):** 88 passed, 7 skipped. Of 8 failures:
+  - 3 desktop flows timed out on a cold server; all 9 desktop flows passed on a re-run.
+  - 4 smoke tests (robots, sitemap) fail because the build used the demo site's env, whose robots.txt blocks everything and has no sitemap on purpose.
+  - The emoji test needs the local Supabase stack with its mail catcher for sign-in codes, which wasn't running.
+- **Width check:** every admin, vet and owner list page was measured at 1280px. No page scrolls sideways, and every table fits its box. Clinic visits and shop orders didn't fit before round 3.
+- **Screenshots:** the vet profile (1536, 1880, phone, dark), the vet home with the notification card (1536, phone), the admin home, consult search, clinic visits, shop orders and payouts, and the chat composer with emoji and voice (phone, light and dark, owner and vet).
+- **Lighthouse:** interleaved A/B against production (9b91476), median of 5 runs.
+
+  | Page                     | Form factor | Perf (production → this) | Accessibility | Best practices | SEO     |
+  | ------------------------ | ----------- | ------------------------ | ------------- | -------------- | ------- |
+  | `/`                      | Mobile      | 46 → 48                  | 100 → 100     | 96 → 100       | 66 → 69 |
+  | `/vet/dr-arifur-rahman/` | Mobile      | 55 → 54                  | 100 → 100     | 96 → 100       | 63 → 66 |
+  | `/vet/dr-arifur-rahman/` | Desktop     | 94 → 95                  | 100 → 100     | 96 → 100       | 63 → 66 |
+  - The mobile vet profile runs overlap: 52–58 for production, 50–59 for this build. It matches the earlier A/B (57 → 57).
+  - Desktop `/` swings 66–85 on both sides on this machine.
+  - One run without `lang` coincided with a demo database connection reset, which sends Next's bare error document; the other runs scored 100.

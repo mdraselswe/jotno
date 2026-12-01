@@ -140,6 +140,7 @@ export function GroupedRow({
   trail,
   href,
   chevron = Boolean(href),
+  wrap = false,
   className,
   style,
 }: {
@@ -149,16 +150,19 @@ export function GroupedRow({
   trail?: ReactNode;
   href?: Route;
   chevron?: boolean;
+  /** Let the title and sub wrap instead of cutting them off (narrow rails, Bangla). */
+  wrap?: boolean;
   className?: string;
   style?: CSSProperties;
 }) {
+  const fit = wrap ? "text-pretty" : "truncate";
   const body = (
     <>
       {lead}
       <span className="grid min-w-0 flex-1 gap-0.5">
-        <span className="truncate text-[0.9375rem] leading-snug font-semibold">{title}</span>
+        <span className={cn(fit, "text-[0.9375rem] leading-snug font-semibold")}>{title}</span>
         {sub ? (
-          <span className="truncate text-[0.8125rem] leading-snug text-muted-foreground">{sub}</span>
+          <span className={cn(fit, "text-[0.8125rem] leading-snug text-muted-foreground")}>{sub}</span>
         ) : null}
       </span>
       {trail ? (

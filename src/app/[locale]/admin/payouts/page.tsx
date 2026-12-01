@@ -173,7 +173,12 @@ async function Payouts() {
                 <PayoutAccountView account={accounts.get(v.providerId) ?? null} name={v.name} />
                 {v.balance.available > 0 ? (
                   <div className="border-t pt-4">
-                    <PayoutForm providerId={v.providerId} max={v.balance.available} name={v.name} />
+                    <PayoutForm
+                      providerId={v.providerId}
+                      max={v.balance.available}
+                      name={v.name}
+                      defaultMethod={accounts.get(v.providerId)?.method}
+                    />
                   </div>
                 ) : null}
               </li>

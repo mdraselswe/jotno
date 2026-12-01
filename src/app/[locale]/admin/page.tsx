@@ -342,6 +342,7 @@ async function Overview() {
                 key={m.label}
                 href={m.href}
                 chevron={false}
+                wrap
                 lead={<IconTile icon={m.icon} tone={m.tone === "success" ? "green" : "gray"} />}
                 title={m.label}
                 sub={m.hint}
@@ -359,6 +360,7 @@ async function Overview() {
               <GroupedRow
                 key={title}
                 href={href}
+                wrap
                 lead={<IconTile icon={icon} tone={tone} />}
                 title={t(title)}
                 sub={t(body)}

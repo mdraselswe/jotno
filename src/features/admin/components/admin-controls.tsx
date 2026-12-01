@@ -450,14 +450,27 @@ const METHOD_LABEL: Record<PayoutMethod, MessageKey> = {
   bank: "adminui.payout.bank",
 };
 
-/** Record money sent by hand: amount (taka, up to what's ready), method, transaction id; confirms first. */
-export function PayoutForm({ providerId, max, name }: { providerId: string; max: number; name: string }) {
+/**
+ * Record money sent by hand: amount (taka, up to what's ready), method, transaction id; confirms first.
+ * The method starts at the vet's saved payout account, so a bank-paid vet isn't recorded as bKash.
+ */
+export function PayoutForm({
+  providerId,
+  max,
+  name,
+  defaultMethod = "bkash",
+}: {
+  providerId: string;
+  max: number;
+  name: string;
+  defaultMethod?: PayoutMethod;
+}) {
   const { pending, run, t } = useAction();
   const fmt = useFormatter();
   const id = useId();
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState(String(max / 100));
-  const [method, setMethod] = useState<PayoutMethod>("bkash");
+  const [method, setMethod] = useState<PayoutMethod>(defaultMethod);
   const [reference, setReference] = useState("");
   const poisha = toPoisha(amount);
   const amountOk = poisha !== null && poisha > 0 && poisha <= max;

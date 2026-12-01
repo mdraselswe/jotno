@@ -65,8 +65,16 @@ async function Appointments({ searchParams }: { searchParams: Promise<SP> }) {
     {
       key: "status",
       header: t("common.status"),
+      className: "min-w-40",
+      // The cancel button sits under the status, not in its own column: seven
+      // columns didn't fit beside the admin menu at 1280px and pushed it out of view.
       cell: (a) => (
-        <StatusBadge tone={appointmentTone(a.status)}>{t(`manage.visit.${a.status}`)}</StatusBadge>
+        <span className="grid justify-items-start gap-2">
+          <StatusBadge tone={appointmentTone(a.status)}>{t(`manage.visit.${a.status}`)}</StatusBadge>
+          {a.status === "confirmed" || a.status === "pending_payment" ? (
+            <CancelAppointmentButton id={a.id} when={fmt.dateTime(a.startsAt)} />
+          ) : null}
+        </span>
       ),
     },
     { key: "vet", header: t("admin.vet"), className: "min-w-32", cell: (a) => a.vet },
@@ -101,17 +109,8 @@ async function Appointments({ searchParams }: { searchParams: Promise<SP> }) {
     {
       key: "reason",
       header: t("adminui.visits.reason"),
-      className: "min-w-44 max-w-64",
+      className: "min-w-40 max-w-64",
       cell: (a) => <span className="line-clamp-2 text-pretty">{a.reason ?? "—"}</span>,
-    },
-    {
-      key: "actions",
-      header: <span className="sr-only">{t("common.actions")}</span>,
-      className: "text-end",
-      cell: (a) =>
-        a.status === "confirmed" || a.status === "pending_payment" ? (
-          <CancelAppointmentButton id={a.id} when={fmt.dateTime(a.startsAt)} />
-        ) : null,
     },
   ];
 
