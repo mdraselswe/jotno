@@ -197,7 +197,7 @@ async function route(request: NextRequest): Promise<NextResponse> {
   if (guarded && !signedIn) {
     const url = request.nextUrl.clone();
     url.pathname = `${localePath(locale, ROUTES.login)}/`;
-    url.search = `?next=${encodeURIComponent(request.nextUrl.pathname)}`;
+    url.search = `?next=${encodeURIComponent(request.nextUrl.pathname + request.nextUrl.search)}`;
     return NextResponse.redirect(url);
   }
   return response;

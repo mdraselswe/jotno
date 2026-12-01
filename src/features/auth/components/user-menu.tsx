@@ -35,6 +35,7 @@ import { loadSupabaseBrowser } from "@/infrastructure/supabase/browser-lazy";
 import { localeHref } from "@/lib/locale-href";
 import { cn } from "@/lib/utils";
 import { useAuthUser, type AuthUser } from "./use-auth-user";
+import { useSignInHref } from "./use-sign-in-href";
 import { UserAvatar } from "./user-avatar";
 
 export const ROLE_LABEL: Record<AuthUser["role"], MessageKey> = {
@@ -96,11 +97,12 @@ export function UserMenu() {
   const t = useT();
   const locale = useLocale();
   const signOut = useSignOut();
+  const signIn = useSignInHref();
 
   if (user === undefined) return <Skeleton className="size-10 rounded-full" />;
   if (!user)
     return (
-      <ButtonLink href={localeHref(locale, ROUTES.login)} size="sm" className="min-w-20">
+      <ButtonLink href={signIn} size="sm" className="min-w-20">
         {t("nav.signIn")}
       </ButtonLink>
     );
