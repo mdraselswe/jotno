@@ -11,9 +11,10 @@ import { notify, notifyAdmins } from "@/features/notifications/server";
 import { ownsUpload } from "@/features/uploads/server";
 import { translator, type MessageKey } from "@/i18n";
 import { db, schema } from "@/infrastructure/db";
-import { audit } from "@/infrastructure/db/helpers";
+import { audit, rateLimit } from "@/infrastructure/db/helpers";
 import { storage } from "@/infrastructure/storage";
 import { hasBangla, nameKey } from "@/lib/bangla-name";
+import { parseMapLocation, SHORT_MAP_LINK } from "@/lib/geo";
 import { localeHref } from "@/lib/locale-href";
 import { followUpSettingsError } from "@/features/consults";
 import { missingDocs } from "../checklist";
@@ -374,4 +375,39 @@ export async function viewMyDocument(id: string): Promise<string | null> {
     .limit(1);
   if (!row || (viewer.role !== "admin" && row.profileId !== viewer.id)) return null;
   return storage.signedUrl(row.path, 120);
+}
+
+/** Hosts a Google Maps short link may hop through on its way to the coordinates. */
+const MAP_HOSTS = new Set(["maps.app.goo.gl", "goo.gl", "www.google.com", "google.com", "maps.google.com"]);
+
+/**
+ * A Google Maps short link (maps.app.goo.gl/…, what the app's Share gives)
+ * → its point. The link is followed by hand, a hop at a time, and only
+ * through Google's own map hosts: nothing else is ever fetched.
+ */
+export async function resolveMapLink(
+  link: string,
+): Promise<{ ok: true; lat: number; lon: number } | { ok: false; error: MessageKey }> {
+  const viewer = await actionViewer(["vet", "admin"]);
+  if (!viewer) return { ok: false, error: "common.notAllowed" };
+  if (!SHORT_MAP_LINK.test(link.trim())) return { ok: false, error: "vet.pinNotFound" };
+  if (!(await rateLimit(`maplink:${viewer.id}`, 20, 15 * 60))) return { ok: false, error: "common.tooMany" };
+  let url = link.trim();
+  for (let hop = 0; hop < 4; hop++) {
+    const found = parseMapLocation(url);
+    if (found) return { ok: true, ...found };
+    let res: Response;
+    try {
+      res = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(5000), cache: "no-store" });
+    } catch {
+      return { ok: false, error: "vet.pinNotFound" };
+    }
+    const next = res.headers.get("location");
+    if (!next) break;
+    const to = new URL(next, url);
+    if (to.protocol !== "https:" || !MAP_HOSTS.has(to.hostname)) break;
+    url = to.toString();
+  }
+  const last = parseMapLocation(url);
+  return last ? { ok: true, ...last } : { ok: false, error: "vet.pinNotFound" };
 }

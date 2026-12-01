@@ -5,7 +5,6 @@ import {
   GraduationCap,
   HeartPulse,
   House,
-  LocateFixed,
   MapPin,
   PawPrint,
   Siren,
@@ -27,11 +26,11 @@ import { profileChanged } from "@/features/auth";
 import { followUpCommission, followUpFeeRange, followUpSettingsError } from "@/features/consults";
 import { ImageUpload } from "@/features/uploads";
 import { useFormatter, useLocale, useT } from "@/i18n/client";
-import { locate as findPosition, type LocateError } from "@/lib/geo";
 import { hasBangla } from "@/lib/bangla-name";
 import { taka, toPoisha } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { adminSaveVetProfile, saveVetProfile } from "../server/actions";
+import { VetLocationPin } from "./vet-location-pin";
 
 export interface VetProfileValues {
   displayName: string;
@@ -112,7 +111,6 @@ export function VetProfileForm({ initial, providerId }: { initial: VetProfileVal
   const [saved, setSaved] = useState(initial);
   const [tried, setTried] = useState(false);
   const [pending, start] = useTransition();
-  const [locating, setLocating] = useState(false);
   // A photo still uploading would be left out of the saved profile.
   const [uploading, setUploading] = useState(false);
   const set = <K extends keyof VetProfileValues>(k: K, value: VetProfileValues[K]) =>
@@ -163,17 +161,6 @@ export function VetProfileForm({ initial, providerId }: { initial: VetProfileVal
   const invalid = Object.values(errors).some(Boolean);
   const described = (id: string, error: string | null, hint = true) =>
     [shown(error) ? `${id}-error` : null, hint ? `${id}-hint` : null].filter(Boolean).join(" ") || undefined;
-
-  function locate() {
-    setLocating(true);
-    findPosition()
-      .then((pos) => {
-        setV((s) => ({ ...s, lat: pos.lat, lon: pos.lon }));
-        toast.success(t("vet.located"));
-      })
-      .catch((reason: LocateError) => toast.error(t(`vets.locate.${reason}`)))
-      .finally(() => setLocating(false));
-  }
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -373,34 +360,7 @@ export function VetProfileForm({ initial, providerId }: { initial: VetProfileVal
               areaId={v.areaId}
               onChange={(place) => setV((s) => ({ ...s, ...place }))}
             />
-            <div className="flex flex-wrap items-center gap-3 rounded-(--radius-xl) bg-secondary p-3">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "grid size-9 shrink-0 place-items-center rounded-full",
-                  v.lat != null ? "bg-soft-green text-ink-green" : "bg-card text-muted-foreground",
-                )}
-              >
-                {v.lat != null ? <Check className="size-4" /> : <MapPin className="size-4" />}
-              </span>
-              <p
-                className="min-w-0 flex-1 basis-48 text-xs text-pretty text-muted-foreground"
-                aria-live="polite"
-              >
-                {v.lat != null ? t("vet.locationSet") : t("vet.locationHint")}
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={locate}
-                disabled={locating}
-                className="max-sm:w-full"
-              >
-                <LocateFixed aria-hidden="true" />
-                {locating ? t("vets.locating") : t("vet.useLocation")}
-              </Button>
-            </div>
+            <VetLocationPin lat={v.lat} lon={v.lon} onChange={(point) => setV((s) => ({ ...s, ...point }))} />
           </div>
         </SectionCard>
       </div>
