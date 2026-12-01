@@ -74,6 +74,7 @@ export const store = pack(
     "shop.status.returned": "Returned",
     "shop.couponInvalid": "That code isn't valid or has expired.",
     "shop.couponMin": "Your order is below this code's minimum.",
+    "shop.couponMine": "You've already used this code as many times as it allows.",
     "shop.tooManyOpen": "You already have 3 orders waiting. Pay for or cancel one from My orders first.",
     "shop.paymentInReview":
       "We're checking your payment. You can cancel once it's confirmed; if it's approved we'll refund you.",
@@ -218,6 +219,7 @@ export const store = pack(
     "shop.status.returned": "রিটার্ন হয়েছে",
     "shop.couponInvalid": "এই কোডটি সঠিক নয় বা মেয়াদ শেষ।",
     "shop.couponMin": "এই কোডের জন্য আপনার অর্ডার সর্বনিম্ন পরিমাণের কম।",
+    "shop.couponMine": "এই কোডটা আপনি যতবার ব্যবহার করতে পারেন, ততবার করে ফেলেছেন।",
     "shop.tooManyOpen": "আপনার ৩টি অর্ডার অপেক্ষায় আছে। আগে আমার অর্ডার থেকে একটির পেমেন্ট করুন বা বাতিল করুন।",
     "shop.paymentInReview":
       "আপনার পেমেন্ট যাচাই হচ্ছে। নিশ্চিত হলে বাতিল করতে পারবেন; অনুমোদিত হলে টাকা ফেরত দেব।",

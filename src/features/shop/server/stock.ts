@@ -3,6 +3,7 @@ import { givePointsBack } from "@/features/referrals/server";
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import { db, schema } from "@/infrastructure/db";
 import { audit } from "@/infrastructure/db/helpers";
+import { releaseCouponUse } from "./coupon-use";
 
 const PR = schema.products;
 const O = schema.orders;
@@ -88,7 +89,8 @@ export const CANCELLABLE = ["pending_payment", "placed", "paid", "processing"] a
 /**
  * Cancels an order that hasn't shipped and puts its stock back. Payments still
  * waiting on it are cancelled too. Returns the order when it moved, null when
- * it was already past cancelling (or already cancelled). Throws PaymentInReview
+ * it was already past cancelling (or already cancelled). A coupon use it held
+ * or counted is given back. Throws PaymentInReview
  * while a TrxID is waiting for an admin. Refunding a paid order is the caller's
  * job (refundPlatform).
  */
@@ -113,6 +115,7 @@ export async function releaseOrder(orderId: string, reason: string, actorId: str
       .returning();
     if (!o) return null;
     await putBack(tx, orderId, "cancel", actorId);
+    await releaseCouponUse(tx, orderId);
     await tx
       .update(schema.payments)
       .set({ status: "cancelled" })

@@ -26,6 +26,7 @@ export {
   type ProductCard,
   type ProductThumbInfo,
 } from "./queries";
+export { confirmCouponUse } from "./coupon-use";
 export { HeaderCart, WhenShopOpen } from "./header-cart";
 export { notifyLowStock } from "./jobs";
 export {
