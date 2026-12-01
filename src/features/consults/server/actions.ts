@@ -10,7 +10,7 @@ import { adminConsultPath, chatPath } from "@/config/routes";
 import { actionViewer } from "@/features/auth/server";
 import { notify, notifyAdmins } from "@/features/notifications/server";
 import { beginPayment, quoteCoupon, releaseCoupon, reserveCoupon } from "@/features/payments/server";
-import { ownsUpload } from "@/features/uploads/server";
+import { ownsUpload, storedUploadFits } from "@/features/uploads/server";
 import { translator, type MessageKey } from "@/i18n";
 import { db, schema } from "@/infrastructure/db";
 import { audit, rateLimit } from "@/infrastructure/db/helpers";
@@ -296,6 +296,9 @@ export async function sendMessage(
   if (parsed.data.audio && !ownsUpload(parsed.data.audio.path, "chatVoice", viewer.id))
     return { ok: false, error: "common.notAllowed" };
   if (!(await rateLimit(`msg:${viewer.id}`, 120, 600))) return { ok: false, error: "common.tooMany" };
+  // The upload URL was signed for the type and size the browser declared; check what it stored.
+  if (parsed.data.audio && !(await storedUploadFits("chatVoice", parsed.data.audio.path)))
+    return { ok: false, error: "chatui.voice.failed" };
   // The vet's first reply claims the chat in one conditional update: it can't
   // land while the owner moves the chat to another vet (that needs no reply).
   if (p.role === "vet" && !p.c.firstReplyAt) {
