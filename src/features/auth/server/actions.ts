@@ -16,6 +16,7 @@ import { mediaUrl, storage } from "@/infrastructure/storage";
 import { supabaseAdmin, supabaseServer } from "@/infrastructure/supabase/server";
 import type { MessageKey } from "@/i18n";
 import { localeHref } from "@/lib/locale-href";
+import { isDemoHost } from "../demo-host";
 import { safeNext } from "../next-path";
 import { phoneSchema } from "../phone";
 import { getViewer, setRole } from "./session";
@@ -103,7 +104,12 @@ export async function demoSignIn(
   locale: string,
   role: DemoRole,
 ): Promise<{ ok: true; url: string } | { ok: false; error: MessageKey }> {
-  if (!publicEnv.NEXT_PUBLIC_DEMO || !publicEnv.NEXT_PUBLIC_DEMO_LOGIN || !Object.hasOwn(DEMO_ACCOUNTS, role))
+  if (
+    !publicEnv.NEXT_PUBLIC_DEMO ||
+    !publicEnv.NEXT_PUBLIC_DEMO_LOGIN ||
+    !isDemoHost(site.url, site.demoHost) ||
+    !Object.hasOwn(DEMO_ACCOUNTS, role)
+  )
     return { ok: false, error: "common.notAllowed" };
   if (!(await rateLimit(`demo:${await clientIp()}`, 30, 15 * 60)))
     return { ok: false, error: "common.tooMany" };

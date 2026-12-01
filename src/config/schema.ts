@@ -39,6 +39,11 @@ export const siteSchema = z.object({
   /** Production URL without a trailing slash. Can be overridden with NEXT_PUBLIC_SITE_URL. */
   url: z.url(),
   /**
+   * Host of the pre-launch demo deploy (its own database, seeded accounts).
+   * One-click demo sign-in works only when the site URL's host is this one.
+   */
+  demoHost: z.string().min(1).optional(),
+  /**
    * Languages. Set with `pnpm locales <default> [others…]`.
    * The default locale has no URL prefix (`/about/`); the others do (`/en/about/`).
    */

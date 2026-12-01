@@ -1,7 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { publicEnv } from "@/config/env";
-import { site } from "@/config";
+import { isProduction, site } from "@/config";
+import { sessionCookieOptions } from "@/infrastructure/supabase/cookie-options";
 import { DEFAULT_LOCALE, isLocale, localePath, splitLocale } from "@/config/locale";
 import { ROUTES } from "@/config/routes";
 import { DEVICE_COOKIE, normalizeRef, REF_COOKIE, REF_COOKIE_DAYS, REF_PARAM } from "@/lib/ref";
@@ -100,6 +101,7 @@ async function route(request: NextRequest): Promise<NextResponse> {
       publicEnv.NEXT_PUBLIC_SUPABASE_URL,
       publicEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY,
       {
+        cookieOptions: sessionCookieOptions(isProduction, site.url),
         cookies: {
           getAll: () => request.cookies.getAll(),
           setAll: (list) => {

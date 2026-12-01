@@ -12,6 +12,8 @@ const site: SiteConfig = {
   description: "Verified vets near you, answers to pet questions and paid chat with a vet, in Bangla.",
   // Until the domain is bought, the deploy sets NEXT_PUBLIC_SITE_URL to the workers.dev address.
   url: "https://jotnocare.com",
+  /** demo.jotnocare.com: the only deploy where one-click demo sign-in works. */
+  demoHost: "demo.jotnocare.com",
   i18n: {
     defaultLocale: "bn",
     locales: ["bn", "en"],

@@ -9,14 +9,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LinkedText } from "@/components/ui/linked-text";
 import { Skeleton } from "@/components/ui/skeleton";
+import { site } from "@/config";
 import { publicEnv } from "@/config/env";
 import { ROUTES } from "@/config/routes";
 import { useLocale, useT } from "@/i18n/client";
 import { supabaseBrowser } from "@/infrastructure/supabase/browser";
 import { localeHref } from "@/lib/locale-href";
+import { isDemoHost } from "../demo-host";
 import { demoSignIn, sendCode, verifyCode, type DemoRole } from "../server/actions";
 
 const RESEND_SECONDS = 30;
+
+/** The server refuses demo sign-in elsewhere (demoSignIn), so the buttons show only where it works. */
+const SHOW_DEMO_LOGIN =
+  publicEnv.NEXT_PUBLIC_DEMO && publicEnv.NEXT_PUBLIC_DEMO_LOGIN && isDemoHost(site.url, site.demoHost);
 
 const DEMO_ROLES = [
   ["owner", PawPrint, "auth.demoOwner", "ownerui.login.demoOwnerHint"],
@@ -166,7 +172,7 @@ export function LoginForm() {
             {errorLine}
           </div>
 
-          {publicEnv.NEXT_PUBLIC_DEMO && publicEnv.NEXT_PUBLIC_DEMO_LOGIN ? (
+          {SHOW_DEMO_LOGIN ? (
             <section
               aria-labelledby="demo-title"
               className="grid gap-3 rounded-(--radius-2xl) bg-highlight/15 p-4 ring-1 ring-highlight/40"
