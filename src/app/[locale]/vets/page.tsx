@@ -45,15 +45,22 @@ import { format, pickLocale, plural, type Translate } from "@/i18n";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { parseNear, parseRadius, widerRadius } from "@/lib/geo";
 import { localeHref } from "@/lib/locale-href";
-import { pageMetadata } from "@/lib/metadata";
+import { pageMetadata, pageNumber } from "@/lib/metadata";
 import { taka } from "@/lib/money";
 import { splitAccent } from "@/lib/rich-text";
 import { faqLd } from "@/lib/structured-data";
 import { cn } from "@/lib/utils";
 
-export async function generateMetadata() {
+export async function generateMetadata({ searchParams }: PageProps<"/[locale]/vets">) {
   const t = await getT();
-  return pageMetadata(t("pubui.seo.vetsTitle"), t("pubui.seo.vetsDesc"), ROUTES.vets, await getLocale());
+  const { page } = await searchParams;
+  return pageMetadata(
+    t("pubui.seo.vetsTitle"),
+    t("pubui.seo.vetsDesc"),
+    ROUTES.vets,
+    await getLocale(),
+    pageNumber(page),
+  );
 }
 
 type Search = Record<string, string | string[] | undefined>;

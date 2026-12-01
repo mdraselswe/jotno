@@ -27,6 +27,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { business, site } from "@/config";
 import { localePath } from "@/config/locale";
 import { bookPath, consultStartPath, pageUrl, ROUTES, vetPath } from "@/config/routes";
+import type { OpeningHours as Hours } from "@/features/appointments";
 import { getHours } from "@/features/appointments/server";
 import { offerFor } from "@/features/consults";
 import { speciesNames, VetContactButtons, VetOfflineNotice, VetPhoto, vetPlace } from "@/features/providers";
@@ -37,7 +38,14 @@ import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { dhakaDay, dhakaWeekday } from "@/lib/dhaka";
 import { localeHref } from "@/lib/locale-href";
 import { pageAlternates } from "@/lib/metadata";
-import { breadcrumbLd, ORGANIZATION_ID } from "@/lib/structured-data";
+import {
+  breadcrumbLd,
+  openingHoursLd,
+  ORGANIZATION_ID,
+  priceRangeLd,
+  registrationLd,
+  reviewsLd,
+} from "@/lib/structured-data";
 import { ogImages } from "@/lib/og";
 import { taka } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -104,8 +112,18 @@ function Stars({ value, className }: { value: number; className?: string }) {
   );
 }
 
-async function OpeningHours({ vet, t, fmt }: { vet: ProviderPublic; t: Translate; fmt: Formatter }) {
-  const hours = await getHours(vet.id);
+async function OpeningHours({
+  vet,
+  hoursPromise,
+  t,
+  fmt,
+}: {
+  vet: ProviderPublic;
+  hoursPromise: Promise<Hours[]>;
+  t: Translate;
+  fmt: Formatter;
+}) {
+  const hours = await hoursPromise;
   const today = dhakaWeekday(dhakaDay(new Date()));
   return (
     <SectionCard title={t("pubui.vet.hours")} description={t("pubui.vet.hoursNote")} icon={Clock}>
@@ -165,6 +183,18 @@ async function OpeningHours({ vet, t, fmt }: { vet: ProviderPublic; t: Translate
   );
 }
 
+/** The profile's JSON-LD, sent once the clinic hours are in (they share the page's one query). */
+async function VetJsonLd({
+  data,
+  hoursPromise,
+}: {
+  data: Record<string, unknown>;
+  hoursPromise: Promise<Hours[]>;
+}) {
+  const hours = openingHoursLd(await hoursPromise);
+  return <JsonLd data={hours.length > 0 ? { ...data, openingHoursSpecification: hours } : data} />;
+}
+
 function OpeningHoursSkeleton() {
   return <Skeleton className="h-80 rounded-(--radius-3xl)" />;
 }
@@ -179,6 +209,7 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
   const vet = await getProviderBySlug(slug);
   if (!vet) notFound();
   after(() => recordStat(vet.id, "views"));
+  const hoursPromise = getHours(vet.id);
 
   const place = vetPlace(vet, locale);
   const animals = speciesNames(vet.species, locale);
@@ -198,9 +229,17 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
     isPartOf: { "@id": ORGANIZATION_ID() },
     knowsLanguage: ["bn", "en"],
     telephone: vet.phonePublic ?? undefined,
-    address: vet.address
-      ? { "@type": "PostalAddress", streetAddress: vet.address, addressLocality: place, addressCountry: "BD" }
-      : undefined,
+    address:
+      vet.address || place
+        ? {
+            "@type": "PostalAddress",
+            streetAddress: vet.address ?? undefined,
+            addressLocality: place || undefined,
+            addressRegion: (locale === "bn" ? vet.districtBn : vet.districtEn) ?? undefined,
+            addressCountry: "BD",
+          }
+        : undefined,
+    priceRange: priceRangeLd([vet.consultFee, vet.visitFee]),
     geo:
       vet.lat !== null && vet.lon !== null
         ? { "@type": "GeoCoordinates", latitude: vet.lat, longitude: vet.lon }
@@ -209,6 +248,15 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
       "@type": "Person",
       name: vet.displayName,
       jobTitle: vet.title ?? t("pubui.vet.jobTitle"),
+      ...(vet.registrationNo
+        ? {
+            hasCredential: registrationLd(
+              vet.registrationBody,
+              vet.registrationNo,
+              t("vets.registration", { body: vet.registrationBody, no: vet.registrationNo }),
+            ),
+          }
+        : {}),
     },
     areaServed: place || "Bangladesh",
     ...(animals.length > 0 ? { knowsAbout: animals } : {}),
@@ -216,6 +264,7 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
       vet.ratingCount > 0 && vet.rating !== null
         ? { "@type": "AggregateRating", ratingValue: vet.rating, reviewCount: vet.ratingCount }
         : undefined,
+    ...(vet.reviews.length > 0 ? { review: reviewsLd(vet.reviews, t("menu.roleOwner")) } : {}),
   };
 
   const services = [
@@ -270,7 +319,9 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
 
   return (
     <article>
-      <JsonLd data={jsonLd} />
+      <Suspense fallback={null}>
+        <VetJsonLd data={jsonLd} hoursPromise={hoursPromise} />
+      </Suspense>
       <JsonLd data={crumbs} />
 
       {/* Profile hero: a full-width band like the listing pages' heroes, so who the vet is reads as
@@ -418,7 +469,7 @@ async function VetProfile({ params }: { params: Promise<{ slug: string }> }) {
             </section>
           </div>
           <Suspense fallback={<OpeningHoursSkeleton />}>
-            <OpeningHours vet={vet} t={t} fmt={fmt} />
+            <OpeningHours vet={vet} hoursPromise={hoursPromise} t={t} fmt={fmt} />
           </Suspense>
         </aside>
 

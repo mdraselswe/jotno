@@ -96,6 +96,8 @@ export interface AnswerView {
 
 export interface QuestionView extends QuestionItem {
   body: string;
+  /** The language it is written in: the canonical page is in this one. */
+  lang: string;
   photoUrl: string | null;
   mine: boolean;
   answers: AnswerView[];
@@ -141,6 +143,7 @@ export async function getQuestion(id: string, viewerId: string | null): Promise<
   return {
     ...toItem(q),
     body: q.body,
+    lang: q.lang,
     photoUrl: mediaUrl(q.photoPath),
     mine: viewerId === q.authorId,
     answers: answers.map((a) => ({
@@ -201,14 +204,24 @@ export async function myQuestions(userId: string): Promise<QuestionItem[]> {
   return rows.map(toItem);
 }
 
-/** Answered question ids for the sitemap (unanswered ones are noindex). */
+/** Answered questions for the sitemap (unanswered ones are noindex; demo ones are not real). */
 export async function answeredQuestionIds() {
   return db()
-    .select({ id: Q.id, createdAt: Q.createdAt })
+    .select({ id: Q.id, title: Q.title, lang: Q.lang, createdAt: Q.createdAt })
     .from(Q)
-    .where(eq(Q.status, "answered"))
+    .where(and(eq(Q.status, "answered"), eq(Q.isDemo, false)))
     .orderBy(desc(Q.createdAt))
     .limit(10_000);
+}
+
+/**
+ * What src/proxy.ts needs before a question page renders: its title (for the
+ * URL slug), or null when there is no such question (a real 404).
+ */
+export async function questionHead(id: string): Promise<{ title: string } | null> {
+  if (!/^[0-9a-f-]{36}$/.test(id)) return null;
+  const [q] = await db().select({ title: Q.title, status: Q.status }).from(Q).where(eq(Q.id, id)).limit(1);
+  return q && q.status !== "hidden" ? { title: q.title } : null;
 }
 
 /**

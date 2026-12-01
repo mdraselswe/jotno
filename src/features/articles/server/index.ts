@@ -2,6 +2,7 @@ import "server-only";
 
 export {
   ARTICLES_PAGE,
+  articleExists,
   getArticle,
   listArticles,
   myArticle,

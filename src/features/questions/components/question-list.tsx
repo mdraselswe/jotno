@@ -1,9 +1,9 @@
 import { BadgeCheck, Clock, MessageSquareText } from "lucide-react";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
-import { questionPath } from "@/config/routes";
 import { speciesName } from "@/content/places";
 import type { Formatter, Translate } from "@/i18n";
+import { questionRoute } from "@/lib/content-url";
 import { localeHref } from "@/lib/locale-href";
 import { cn } from "@/lib/utils";
 
@@ -62,7 +62,7 @@ export function QuestionList({
               </div>
               <h3 className="font-heading text-lg leading-snug font-semibold text-pretty">
                 <Link
-                  href={localeHref(locale, questionPath(q.id))}
+                  href={localeHref(locale, questionRoute(q))}
                   className="rounded-sm group-hover:text-primary after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
                 >
                   {q.title}

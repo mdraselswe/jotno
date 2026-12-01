@@ -17,11 +17,18 @@ import { listQuestions, PAGE_SIZE } from "@/features/questions/server";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
 import { cn } from "@/lib/utils";
-import { pageMetadata } from "@/lib/metadata";
+import { pageMetadata, pageNumber } from "@/lib/metadata";
 
-export async function generateMetadata() {
+export async function generateMetadata({ searchParams }: PageProps<"/[locale]/questions">) {
   const t = await getT();
-  return pageMetadata(t("pubui.seo.qaTitle"), t("pubui.seo.qaDesc"), ROUTES.questions, await getLocale());
+  const { page } = await searchParams;
+  return pageMetadata(
+    t("pubui.seo.qaTitle"),
+    t("pubui.seo.qaDesc"),
+    ROUTES.questions,
+    await getLocale(),
+    pageNumber(page),
+  );
 }
 
 type Search = Record<string, string | string[] | undefined>;

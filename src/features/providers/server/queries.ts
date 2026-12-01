@@ -639,6 +639,17 @@ export async function myFeatured(providerId: string) {
     .limit(20);
 }
 
+/** Whether a verified vet has this slug (src/proxy.ts answers 404 before the page renders). */
+export async function vetExists(slug: string): Promise<boolean> {
+  if (slug.length === 0 || slug.length > 100) return false;
+  const [row] = await db()
+    .select({ id: p.id })
+    .from(p)
+    .where(and(eq(p.slug, slug), eq(p.status, "verified")))
+    .limit(1);
+  return Boolean(row);
+}
+
 /** Verified vet slugs for the sitemap (demo profiles left out: they are not real vets). */
 export async function verifiedVetSlugs() {
   return db()

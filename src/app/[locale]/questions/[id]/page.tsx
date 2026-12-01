@@ -16,8 +16,7 @@ import { EmptyState, SectionCard, StatusBadge } from "@/components/layout/app-ui
 import { ButtonLink } from "@/components/ui/button-link";
 import { JsonLd } from "@/components/ui/json-ld";
 import { Skeleton } from "@/components/ui/skeleton";
-import { localePath } from "@/config/locale";
-import { consultStartPath, pageUrl, questionPath, ROUTES, vetPath } from "@/config/routes";
+import { consultStartPath, ROUTES, vetPath } from "@/config/routes";
 import { speciesName } from "@/content/places";
 import { getViewer } from "@/features/auth/server";
 import { AnswerForm, HelpfulButton, ReportButton } from "@/features/questions";
@@ -25,19 +24,22 @@ import { answeringVet, getQuestion } from "@/features/questions/server";
 import { ShareButton } from "@/features/share";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
-import { pageAlternates } from "@/lib/metadata";
+import { contentAlternates } from "@/lib/metadata";
+import { questionIdOf, questionRoute } from "@/lib/content-url";
 import { ogImages } from "@/lib/og";
 import { breadcrumbLd } from "@/lib/structured-data";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/questions/[id]">): Promise<Metadata> {
-  const { id, locale } = await params;
-  const q = await getQuestion(id, null);
+  const { id: segment, locale } = await params;
+  const q = await getQuestion(questionIdOf(segment) ?? "", null);
   if (!q) return { robots: { index: false } };
-  const url = pageUrl(localePath(locale, questionPath(id)));
+  // Written in one language: every language's copy points at the page in that one.
+  const alternates = contentAlternates(questionRoute(q), locale, q.lang);
+  const url = alternates.canonical;
   return {
     title: q.title,
     description: q.excerpt,
-    alternates: pageAlternates(questionPath(id), locale),
+    alternates,
     robots: q.answerCount > 0 ? undefined : { index: false },
     openGraph: { title: q.title, description: q.excerpt, url, type: "article", images: ogImages() },
   };
@@ -58,7 +60,7 @@ function VetAvatar({ photoUrl }: { photoUrl: string | null }) {
 }
 
 async function Question({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+  const id = questionIdOf((await params).id) ?? "";
   const locale = await getLocale();
   const t = await getT();
   const fmt = await getFormatter();
@@ -103,7 +105,7 @@ async function Question({ params }: { params: Promise<{ id: string }> }) {
         data={breadcrumbLd(locale, [
           { name: t("nav.home"), route: ROUTES.home },
           { name: t("qa.title"), route: ROUTES.questions },
-          { name: q.title, route: questionPath(q.id) },
+          { name: q.title, route: questionRoute(q) },
         ])}
       />
       <header data-no-reveal>

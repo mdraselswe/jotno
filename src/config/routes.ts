@@ -111,7 +111,11 @@ export const vetPath = (slug: string) => `/vet/${slug}`;
 export const districtPath = (slug: string) => `/vets/in/${slug}`;
 /** Vets for one animal ("বিড়ালের ডাক্তার", "cattle vet"). */
 export const speciesPath = (slug: string) => `/vets/for/${slug}`;
-export const questionPath = (id: string) => `/questions/${id}`;
+/**
+ * A question's page: `/questions/<id>-<slug>`, the slug made from its title
+ * (`questionRoute` in lib/content-url.ts). The bare `/questions/<id>` 301s there.
+ */
+export const questionPath = (id: string, slug = "") => `/questions/${slug ? `${id}-${slug}` : id}`;
 export const articlePath = (slug: string) => `/articles/${slug}`;
 export const productPath = (slug: string) => `/shop/${slug}`;
 export const chatPath = (consultId: string) => `/chat/${consultId}`;

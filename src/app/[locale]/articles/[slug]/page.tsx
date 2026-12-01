@@ -8,8 +8,8 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { JsonLd } from "@/components/ui/json-ld";
 import { Skeleton } from "@/components/ui/skeleton";
 import { site } from "@/config";
-import { localePath } from "@/config/locale";
-import { articlePath, consultStartPath, pageUrl, ROUTES, vetPath } from "@/config/routes";
+import { isLocale } from "@/config/locale";
+import { articlePath, consultStartPath, ROUTES, vetPath } from "@/config/routes";
 import { speciesName } from "@/content/places";
 import {
   ArticleBody,
@@ -23,7 +23,7 @@ import { getArticle, listArticles } from "@/features/articles/server";
 import { ShareButton } from "@/features/share";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
-import { pageAlternates } from "@/lib/metadata";
+import { contentAlternates } from "@/lib/metadata";
 import { OG_IMAGE_PATH, ogImages } from "@/lib/og";
 import { absoluteUrl, breadcrumbLd, ORGANIZATION_ID } from "@/lib/structured-data";
 import { cn } from "@/lib/utils";
@@ -34,12 +34,14 @@ export async function generateMetadata({
   const { slug, locale } = await params;
   const a = await getArticle(slug);
   if (!a) return { robots: { index: false } };
-  const url = pageUrl(localePath(locale, articlePath(slug)));
+  // Written in one language: every language's copy points at the page in that one.
+  const alternates = contentAlternates(articlePath(slug), locale, a.lang);
+  const url = alternates.canonical;
   const description = a.excerpt ?? a.body.slice(0, 160);
   return {
     title: a.title,
     description,
-    alternates: pageAlternates(articlePath(slug), locale),
+    alternates,
     openGraph: {
       title: a.title,
       description,
@@ -123,7 +125,7 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
           headline: a.title,
           description: a.excerpt ?? a.body.slice(0, 160),
           image: `${site.url}${OG_IMAGE_PATH}`,
-          mainEntityOfPage: absoluteUrl(articlePath(slug), locale),
+          mainEntityOfPage: absoluteUrl(articlePath(slug), isLocale(a.lang) ? a.lang : locale),
           datePublished: a.publishedAt?.toISOString(),
           dateModified: a.updatedAt.toISOString(),
           // Written by a vet: the author's credentials are what make a health guide trustworthy.

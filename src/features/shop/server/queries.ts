@@ -379,7 +379,22 @@ export async function shopIsOpen(): Promise<boolean> {
   return Boolean(row);
 }
 
-/** Active product slugs for the sitemap. */
+/** Active product slugs for the sitemap (demo products left out: they are not for sale). */
 export async function activeProductSlugs() {
-  return db().select({ slug: PR.slug }).from(PR).where(eq(PR.active, true)).limit(5000);
+  return db()
+    .select({ slug: PR.slug })
+    .from(PR)
+    .where(and(eq(PR.active, true), eq(PR.isDemo, false)))
+    .limit(5000);
+}
+
+/** Whether an active product has this slug (src/proxy.ts answers 404 before the page renders). */
+export async function productExists(slug: string): Promise<boolean> {
+  if (!/^[a-z0-9-]{1,80}$/.test(slug)) return false;
+  const [row] = await db()
+    .select({ id: PR.id })
+    .from(PR)
+    .where(and(eq(PR.slug, slug), eq(PR.active, true)))
+    .limit(1);
+  return Boolean(row);
 }
