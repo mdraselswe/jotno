@@ -154,3 +154,59 @@ export async function getPrescription(
     summary: row.c.summary,
   };
 }
+
+/** What the public check page shows: enough to match a printed prescription, nothing medical. */
+export interface PrescriptionCheck {
+  consultId: string;
+  updatedAt: Date;
+  items: { name: string; dose: string; frequency: string; days?: number | null }[];
+  vet: {
+    displayName: string;
+    qualifications: string | null;
+    registrationBody: string;
+    registrationNo: string | null;
+    /** Only while the vet is listed (verified), for a link to the profile. */
+    slug: string | null;
+  };
+  pet: { name: string; speciesId: number | null; breedId: number | null } | null;
+}
+
+/**
+ * The prescription behind a QR code, for anyone holding the paper (a pharmacy).
+ * The consult id is a random UUID, so the code can't be guessed; the diagnosis,
+ * advice and the owner are left out.
+ */
+export async function getPrescriptionCheck(consultId: string): Promise<PrescriptionCheck | null> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(consultId)) return null;
+  const [row] = await db()
+    .select({ x: schema.prescriptions, v: schema.providers })
+    .from(schema.prescriptions)
+    .innerJoin(schema.providers, eq(schema.providers.id, schema.prescriptions.providerId))
+    .where(eq(schema.prescriptions.consultId, consultId))
+    .limit(1);
+  if (!row) return null;
+  const [pet] = row.x.patientId
+    ? await db()
+        .select({
+          name: schema.patients.name,
+          speciesId: schema.patients.speciesId,
+          breedId: schema.patients.breedId,
+        })
+        .from(schema.patients)
+        .where(eq(schema.patients.id, row.x.patientId))
+        .limit(1)
+    : [];
+  return {
+    consultId,
+    updatedAt: row.x.updatedAt,
+    items: row.x.items.map((i) => ({ name: i.name, dose: i.dose, frequency: i.frequency, days: i.days })),
+    vet: {
+      displayName: row.v.displayName,
+      qualifications: row.v.qualifications,
+      registrationBody: row.v.registrationBody,
+      registrationNo: row.v.registrationNo,
+      slug: row.v.status === "verified" ? row.v.slug : null,
+    },
+    pet: pet ?? null,
+  };
+}

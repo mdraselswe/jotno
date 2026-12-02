@@ -1600,3 +1600,43 @@ body::before {
     --primary: oklch(0.205 0 0);
   }
 }
+
+/* Printed documents (DocSheet): A4 with no page margin, so the browser adds no
+   date/URL lines of its own; the sheet draws its own margins, and its frame
+   (letterhead, footer, watermark) repeats on every page. */
+@page doc {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  :root {
+    /* The footer's height on paper; the sheet's <tfoot> keeps the same room free. */
+    --doc-foot: 24mm;
+  }
+  .doc-sheet {
+    page: doc;
+  }
+  /* White A4 paper for the whole printout: the page around the sheet (a flex body
+     taller than its content) would otherwise spill onto a blank Letter-size page. */
+  html:has(.doc-sheet),
+  html:has(.doc-sheet) body {
+    page: doc;
+    background: var(--card);
+  }
+  html:has(.doc-sheet) body {
+    display: block;
+    min-height: 0;
+  }
+  #content {
+    min-height: 0;
+  }
+  /* Inside the document: keep a heading with what follows, and short blocks whole
+     (not the frame's own row, which holds the whole body and must break). */
+  .doc-body :is(h2, h3) {
+    break-after: avoid;
+  }
+  .doc-body :is(li, tr, dl, p) {
+    break-inside: avoid;
+  }
+}

@@ -5,8 +5,8 @@ import { Private } from "@/components/layout/private-page";
 import { orderInvoicePath, orderPath } from "@/config/routes";
 import { requireViewer } from "@/features/auth/server";
 import { WalletMark } from "@/features/payments";
-import { InvoiceSheet, PrintButton } from "@/features/shop";
-import { myOrder } from "@/features/shop/server";
+import { PrintButton } from "@/features/shop";
+import { InvoiceSheet, myOrder } from "@/features/shop/server";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
 

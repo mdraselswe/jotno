@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/logo";
-import { DocLabel, DocSheet } from "@/components/layout/doc-sheet";
+import { DocLabel, DocSheet, DocStrip } from "@/components/layout/doc-sheet";
 import { districtName } from "@/content/places";
 import type { Formatter, Translate } from "@/i18n";
 import { taka } from "@/lib/money";
@@ -77,30 +77,23 @@ export function InvoiceSheet({
           <p className="text-sm text-muted-foreground">{t("invoice.seller")}</p>
         </>
       }
+      strip={
+        <DocStrip
+          items={[
+            { label: t("invoice.billTo"), value: o.name },
+            { label: t("invoice.phone"), value: <span className="tabular-nums">{o.phone}</span> },
+            { label: t("invoice.address"), value: place },
+          ]}
+        />
+      }
       footer={t("invoice.thanks")}
+      docRef={`${t("invoice.no")} #${fmt.number(o.number, { useGrouping: false })}`}
     >
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="grid min-w-0 gap-1 text-sm">
-          <DocLabel>{t("invoice.billTo")}</DocLabel>
-          <p className="text-base font-semibold">{o.name}</p>
-          <p className="max-w-sm text-pretty">{place}</p>
-          <p className="tabular-nums">{o.phone}</p>
-        </div>
-        <p
-          className={cn(
-            "-rotate-3 rounded-(--radius-md) border-2 px-3 py-1 font-heading text-sm font-bold tracking-wider uppercase",
-            STAMP[standing],
-          )}
-        >
-          {t(`invoice.status.${standing}`)}
-        </p>
-      </div>
-
-      <div className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+      <div className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0 print:overflow-visible">
         <table className="w-full min-w-[18rem] text-sm">
           <caption className="sr-only">{t("shopAdmin.items")}</caption>
           <thead>
-            <tr className="border-y border-border bg-muted/50 text-xs text-muted-foreground print:bg-transparent">
+            <tr className="border-y-2 border-foreground/70 bg-muted/50 text-xs text-muted-foreground print:bg-transparent">
               <th scope="col" className="w-8 py-2.5 ps-3 text-start font-semibold">
                 #
               </th>
@@ -139,13 +132,22 @@ export function InvoiceSheet({
         </table>
       </div>
 
-      <div className="flex flex-wrap items-start justify-between gap-6">
-        <div className="grid max-w-sm min-w-0 flex-1 basis-56 gap-1 text-sm">
+      {/* Note, stamp and totals stay together on the last page. */}
+      <div className="flex break-inside-avoid flex-wrap items-start justify-between gap-6 print:flex-nowrap">
+        <div className="grid max-w-sm min-w-0 flex-1 basis-56 content-start justify-items-start gap-4 text-sm">
+          <p
+            className={cn(
+              "-rotate-3 rounded-(--radius-md) border-2 px-3 py-1 font-heading text-sm font-bold tracking-wider uppercase",
+              STAMP[standing],
+            )}
+          >
+            {t(`invoice.status.${standing}`)}
+          </p>
           {o.note ? (
-            <>
+            <div className="grid gap-1">
               <DocLabel>{t("invoice.note")}</DocLabel>
               <p className="text-pretty text-muted-foreground">“{o.note}”</p>
-            </>
+            </div>
           ) : null}
         </div>
         <dl className="grid w-full max-w-xs gap-1.5 text-sm">

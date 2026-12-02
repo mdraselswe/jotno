@@ -23,7 +23,7 @@ const site: SiteConfig = {
   render: "server",
   renderLocked: true,
   host: "cloudflare",
-  privatePaths: ["/account", "/dashboard", "/admin", "/chat", "/onboarding", "/pay", "/api", "/auth"],
+  privatePaths: ["/account", "/dashboard", "/admin", "/chat", "/onboarding", "/pay", "/api", "/auth", "/rx"],
   theme: {
     defaultMode: "light",
     // A+C (ADR 0017): one action blue (#3550D6, 6.4:1 with white) on a cool

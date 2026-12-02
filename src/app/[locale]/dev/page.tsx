@@ -19,7 +19,7 @@ import { AcKit } from "./ac-kit";
 import { ComponentGallery } from "./component-gallery";
 import { EditorPreview } from "./editor-preview";
 import { PersonArt } from "@/components/illustrations/person-art";
-import { InvoiceSheet } from "@/features/shop";
+import { InvoiceSheet } from "@/features/shop/server";
 import { CrashButton } from "./crash-button";
 
 /**

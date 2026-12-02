@@ -1,9 +1,19 @@
 import "server-only";
 
+// The printable prescription: server-rendered only, so its text stays out of the client bundle.
+export { PrescriptionSheet, type PrescriptionDoc } from "../components/rx/prescription-sheet";
+
 export { endCallAs } from "./call-end";
 export { runCallJobs } from "./call-store";
 export { adminCanRead, READ_GRANT_MINUTES } from "./participant";
-export { getPrescription, rxForVet, type PrescriptionView, type RxProduct } from "./rx-queries";
+export {
+  getPrescription,
+  getPrescriptionCheck,
+  rxForVet,
+  type PrescriptionCheck,
+  type PrescriptionView,
+  type RxProduct,
+} from "./rx-queries";
 export { runConsultJobs } from "./jobs";
 export {
   consultStartedAt,

@@ -78,6 +78,20 @@ export const rx = pack(
     "rx.err.dose": "Add the dose.",
     "rx.err.frequency": "Say how often.",
     "rx.fixErrors": "Please fix the marked fields.",
+    "rx.qr": "Scan to check it's real",
+    "rx.qrLabel": "QR code to check prescription {ref}",
+    "rx.check.title": "Check a prescription",
+    "rx.check.valid": "Real prescription",
+    "rx.check.validSub":
+      "Written by this vet in a consultation on Jotno. Match the medicines with the paper.",
+    "rx.check.matchDate":
+      "The date on the paper should be {date}. An older date means the vet changed it later: follow this list.",
+    "rx.check.vet": "Vet",
+    "rx.check.profile": "See the vet's profile",
+    "rx.check.private": "The diagnosis and advice are shown only to the owner and the vet.",
+    "rx.check.notFound": "No prescription found",
+    "rx.check.notFoundSub":
+      "This code doesn't match any prescription on Jotno. Don't give medicines on this paper; ask the owner to contact the vet.",
   },
   {
     "rx.write": "প্রেসক্রিপশন লিখুন",
@@ -154,5 +168,17 @@ export const rx = pack(
     "rx.err.dose": "ডোজ লিখুন।",
     "rx.err.frequency": "কতবার খাবে লিখুন।",
     "rx.fixErrors": "চিহ্নিত ঘরগুলো ঠিক করুন।",
+    "rx.qr": "স্ক্যান করে আসল কি না যাচাই করুন",
+    "rx.qrLabel": "প্রেসক্রিপশন {ref} যাচাইয়ের QR কোড",
+    "rx.check.title": "প্রেসক্রিপশন যাচাই",
+    "rx.check.valid": "আসল প্রেসক্রিপশন",
+    "rx.check.validSub": "যত্ন-এ এক পরামর্শে এই ভেট লিখেছেন। ওষুধগুলো কাগজের সাথে মিলিয়ে নিন।",
+    "rx.check.matchDate": "কাগজে তারিখ থাকার কথা {date}। তারিখ আগের হলে ভেট পরে বদলেছেন: এই তালিকা মেনে চলুন।",
+    "rx.check.vet": "ভেট",
+    "rx.check.profile": "ভেটের প্রোফাইল দেখুন",
+    "rx.check.private": "রোগনির্ণয় আর পরামর্শ শুধু মালিক ও ভেট দেখতে পান।",
+    "rx.check.notFound": "কোনো প্রেসক্রিপশন পাওয়া যায়নি",
+    "rx.check.notFoundSub":
+      "এই কোড যত্ন-এর কোনো প্রেসক্রিপশনের সাথে মেলে না। এই কাগজ দেখে ওষুধ দেবেন না; মালিককে ভেটের সাথে যোগাযোগ করতে বলুন।",
   },
 );
