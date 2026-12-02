@@ -1,6 +1,7 @@
 import { Heart } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
+import { Logo, LogoMark } from "@/components/brand/logo";
 import { EmptyBox } from "@/components/illustrations/empty-box";
 import { PageShell } from "@/components/layout/page-shell";
 import { NumberTicker } from "@/components/motion/number-ticker";
@@ -95,6 +96,38 @@ export default async function DevPage() {
             three looks for this project made of the design knobs (src/config/design.ts), side by side.
           </span>
         </a>
+        <section id="logo" className="grid gap-4">
+          <h2 className="text-xl font-semibold">Logo (components/brand/logo.tsx)</h2>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {(
+              [
+                ["Static", undefined],
+                ["intro (login panel)", "intro"],
+                ["header (intro + tap)", "header"],
+                ["loader (payment check)", "loader"],
+              ] as const
+            ).map(([label, motion]) => (
+              <li key={label} className="grid justify-items-center gap-3 rounded-lg border p-6 text-sm">
+                <LogoMark motion={motion} className="size-20" />
+                <span className="text-muted-foreground">{label}</span>
+              </li>
+            ))}
+            <li className="grid justify-items-center gap-3 rounded-lg border bg-primary p-6 text-sm text-primary-foreground">
+              <LogoMark className="size-20 text-primary-foreground" />
+              <span>On the brand colour</span>
+            </li>
+            <li className="grid content-center justify-items-center gap-3 rounded-lg border p-6 text-sm">
+              <Logo locale="en" />
+              <Logo locale="bn" />
+            </li>
+            <li className="flex items-end justify-center gap-4 rounded-lg border p-6">
+              {["size-4", "size-6", "size-8", "size-12"].map((size) => (
+                <LogoMark key={size} className={size} />
+              ))}
+            </li>
+          </ul>
+        </section>
+
         <section className="grid gap-4">
           <h2 className="text-xl font-semibold">Colours</h2>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
