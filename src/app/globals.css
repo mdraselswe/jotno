@@ -1641,9 +1641,9 @@ body::before {
 :root {
   /* The footer's height on paper; the room kept free for it on every page. */
   --doc-foot: 24mm;
-  /* A built page box: A4's width and US Letter's height, so it fits either paper
-     (iPhones save PDFs on Letter as well as A4). */
-  --doc-page-h: 279mm;
+  /* A built page box is laid out as a full A4 page, so it splits the content
+     where Chrome's A4 printout does (see .doc-pages below for Letter). */
+  --doc-page-h: 297mm;
 }
 
 /* The built page boxes: off screen, shown instead of the sheet when WebKit prints. */
@@ -1685,7 +1685,12 @@ body::before {
   html[data-print="paged"] body > :not(.doc-pages, .doc-measure) {
     display: none !important;
   }
+  /* Printed at 93% (276mm tall) and centred: an A4 page box then fits US Letter
+     paper too, which iPhones often print and save PDFs on. */
   html[data-print="paged"] .doc-pages {
     display: block;
+    zoom: 0.93;
+    width: fit-content;
+    margin-inline: auto;
   }
 }
