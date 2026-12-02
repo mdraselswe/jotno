@@ -20,7 +20,7 @@ import { translator } from "@/i18n";
 import { db, schema } from "@/infrastructure/db";
 import { audit, rateLimit } from "@/infrastructure/db/helpers";
 import { localeHref } from "@/lib/locale-href";
-import { mayHandOff, maySwitch } from "../rules";
+import { mayHandOff, maySwitch, nextWait } from "../rules";
 import { participant } from "./participant";
 import type { ConsultResult } from "./actions";
 
@@ -172,6 +172,53 @@ export async function refundNow(locale: string, consultId: string): Promise<Cons
   if (busy) return { ok: false, error: "switch.tooLate" };
   const done = await refundConsult(consultId, p.c.handoffAt ? "vet_handoff" : "owner_switch", viewer.id);
   if (!done) return { ok: false, error: "switch.tooLate" };
+  revalidatePath(localeHref(locale, chatPath(consultId)));
+  return { ok: true };
+}
+
+/**
+ * Owner, no reply yet: "I'll wait longer for this vet". The automatic refund
+ * moves an hour later (never past the cap), the vet is told the owner is still
+ * waiting, and the owner can still switch or take the money back any time.
+ */
+export async function waitLonger(locale: string, consultId: string): Promise<ConsultResult> {
+  const viewer = await actionViewer();
+  if (!viewer) return { ok: false, error: "common.signInFirst" };
+  const p = await participant(consultId, viewer.id);
+  if (!p || p.role !== "owner") return { ok: false, error: "common.notAllowed" };
+  if (!(await rateLimit(`wait-longer:${viewer.id}`, 10, 3600))) return { ok: false, error: "common.tooMany" };
+  const until = nextWait(p.c, new Date(), business.consult);
+  if (!until) return { ok: false, error: "switch.waitMaxed" };
+  const [done] = await db()
+    .update(C)
+    .set({ refundAfter: until })
+    .where(
+      and(
+        eq(C.id, consultId),
+        eq(C.status, "active"),
+        isNull(C.firstReplyAt),
+        isNull(C.handoffAt),
+        // Unchanged since it was read: two taps never add two hours by mistake.
+        p.c.refundAfter ? eq(C.refundAfter, p.c.refundAfter) : isNull(C.refundAfter),
+      ),
+    )
+    .returning({ id: C.id });
+  if (!done) return { ok: false, error: "switch.tooLate" };
+  await db().insert(schema.messages).values({ consultId, senderId: null, body: "system:waitLonger" });
+  const [vet] = await db()
+    .select({ locale: schema.profiles.locale })
+    .from(schema.profiles)
+    .where(eq(schema.profiles.id, p.vetProfileId))
+    .limit(1);
+  const vetLocale = vet?.locale ?? locale;
+  const t = translator(vetLocale);
+  await notify(p.vetProfileId, "consult.waiting", {
+    title: t("switch.waitPushTitle"),
+    body: t("switch.waitPushBody"),
+    url: localeHref(vetLocale, chatPath(consultId)),
+    tag: `consult-${consultId}`,
+  });
+  await audit(viewer.id, "consult.waitLonger", "consult", consultId, { until: until.toISOString() });
   revalidatePath(localeHref(locale, chatPath(consultId)));
   return { ok: true };
 }

@@ -4,6 +4,7 @@ import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { business } from "@/config";
 import { actionViewer } from "@/features/auth/server";
 import { db, schema } from "@/infrastructure/db";
+import { refundDeadline } from "../rules";
 
 const C = schema.consults;
 
@@ -23,7 +24,13 @@ export async function waitingChats(): Promise<WaitingChat[]> {
   const viewer = await actionViewer(["vet"]);
   if (!viewer || viewer.role !== "vet") return [];
   const rows = await db()
-    .select({ id: C.id, summary: C.summary, openedAt: C.openedAt, ownerName: schema.profiles.fullName })
+    .select({
+      id: C.id,
+      summary: C.summary,
+      openedAt: C.openedAt,
+      refundAfter: C.refundAfter,
+      ownerName: schema.profiles.fullName,
+    })
     .from(C)
     .innerJoin(schema.providers, eq(schema.providers.id, C.providerId))
     .leftJoin(schema.profiles, eq(schema.profiles.id, C.ownerId))
@@ -38,17 +45,10 @@ export async function waitingChats(): Promise<WaitingChat[]> {
     )
     .orderBy(asc(C.openedAt))
     .limit(10);
-  const window = business.consult.replyWindowMinutes * 60_000;
-  return rows.flatMap((r) =>
-    r.openedAt
-      ? [
-          {
-            id: r.id,
-            ownerName: r.ownerName,
-            summary: r.summary.slice(0, 120),
-            deadline: new Date(r.openedAt.getTime() + window).toISOString(),
-          },
-        ]
-      : [],
-  );
+  return rows.flatMap((r) => {
+    const due = refundDeadline(r, business.consult.replyWindowMinutes);
+    return due
+      ? [{ id: r.id, ownerName: r.ownerName, summary: r.summary.slice(0, 120), deadline: due.toISOString() }]
+      : [];
+  });
 }

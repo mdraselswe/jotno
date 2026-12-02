@@ -1,0 +1,1 @@
+ALTER TABLE "consults" ADD COLUMN "refund_after" timestamp with time zone;

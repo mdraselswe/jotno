@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightLeft, Hand, Loader2, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowRightLeft, Hand, Hourglass, Loader2, RotateCcw, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { useLocale, useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
-import { handOff, quickToChat, refundNow, switchVet } from "../server/switch-actions";
+import { handOff, quickToChat, refundNow, switchVet, waitLonger } from "../server/switch-actions";
 
 /** Re-reads the page at a moment (when the owner may start switching vets). */
 export function RefreshAt({ at }: { at: string }) {
@@ -124,6 +124,38 @@ export function SwitchVetList({ target, options }: { target: SwitchTarget; optio
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Owner: "I'll wait longer for this vet" (the automatic refund moves an hour later). */
+export function WaitLongerButton({ consultId }: { consultId: string }) {
+  const t = useT();
+  const locale = useLocale();
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className="w-fit"
+      disabled={pending}
+      aria-busy={pending}
+      onClick={() =>
+        start(async () => {
+          const r = await waitLonger(locale, consultId);
+          if (!r.ok) {
+            toast.error(t(r.error));
+            return;
+          }
+          toast.success(t("switch.waitedToast"));
+          router.refresh();
+        })
+      }
+    >
+      {pending ? <Loader2 aria-hidden="true" className="animate-spin" /> : <Hourglass aria-hidden="true" />}
+      {t("switch.waitMore")}
+    </Button>
   );
 }
 

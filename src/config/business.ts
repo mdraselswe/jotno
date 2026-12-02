@@ -15,6 +15,9 @@ const business: BusinessConfig = {
     replyWindowMinutes: REPLY_MINUTES,
     // No reply after 15 minutes: the owner may wait, pick another vet (the money moves) or take it back.
     switchAfterMinutes: 15,
+    // Or the owner waits longer for this vet: an hour at a time, the refund at most 4 hours after opening.
+    extraWaitMinutes: 60,
+    maxWaitMinutes: 240,
     transferHoldMinutes: 30,
     handoffGraceMinutes: 10,
     intakePhotos: 3,

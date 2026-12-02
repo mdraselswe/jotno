@@ -14,6 +14,7 @@ import {
   mayAskFollowUp,
   mayHandOff,
   maySwitch,
+  refundDeadline,
   RefreshAt,
   RequestFollowUpButton,
   ReviewForm,
@@ -94,10 +95,9 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
     locale,
     c.role === "vet" ? ROUTES.vetConsults : c.role === "admin" ? adminConsultPath(c.id) : ROUTES.consults,
   );
-  const deadline =
-    c.status === "active" && !c.firstReplyAt && c.openedAt
-      ? new Date(c.openedAt.getTime() + business.consult.replyWindowMinutes * 60_000).toISOString()
-      : null;
+  const due =
+    c.status === "active" && !c.firstReplyAt ? refundDeadline(c, business.consult.replyWindowMinutes) : null;
+  const deadline = due ? due.toISOString() : null;
 
   // No reply yet: the owner may switch vets or take the money back (after the wait, or
   // at once when the vet says they can't); the vet may say "can't now" until they reply.
@@ -250,6 +250,7 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
           openedAt={c.openedAt}
           handoffAt={c.handoffAt}
           handoffTo={c.handoffTo}
+          refundAfter={c.refundAfter}
         />
       ) : null}
       {switchFrom ? <RefreshAt at={switchFrom} /> : null}

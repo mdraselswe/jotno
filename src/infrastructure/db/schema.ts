@@ -634,6 +634,8 @@ export const consults = pgTable(
     autoTriedAt: tstz("auto_tried_at"),
     /** When the owner was told they may switch vets or take the money back. */
     switchOfferedAt: tstz("switch_offered_at"),
+    /** The owner chose to wait longer: the automatic refund waits until then (null: the usual window). */
+    refundAfter: tstz("refund_after"),
     summary: text("summary").notNull(),
     openedAt: tstz("opened_at"),
     firstReplyAt: tstz("first_reply_at"),
