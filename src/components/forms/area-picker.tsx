@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SearchSelect, type SearchOption } from "@/components/forms/search-select";
 import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
 import { DISTRICTS } from "@/content/geo";
 import type { Area } from "@/content/geo-areas";
 import { useLocale, useT } from "@/i18n/client";
@@ -44,45 +44,41 @@ export function AreaPicker({
   }, [districtId, areas]);
 
   const name = (x: { en: string; bn: string }) => (locale === "bn" ? x.bn : x.en);
-  const options = districtId && areas ? areas.filter((a) => a.d === districtId) : [];
+  // The other language's name finds it too ("Dhaka" on a Bangla page).
+  const option = (x: { id: number; en: string; bn: string }): SearchOption => ({
+    value: String(x.id),
+    label: name(x),
+    keywords: locale === "bn" ? x.en : x.bn,
+  });
+  const areaOptions = districtId && areas ? areas.filter((a) => a.d === districtId).map(option) : [];
+  const toId = (v: string | null) => (v ? Number(v) : null);
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <div className="grid gap-2">
         <Label htmlFor={`${idPrefix}-district`}>{t("common.district")}</Label>
-        <NativeSelect
+        <SearchSelect
           id={`${idPrefix}-district`}
           name={nameDistrict}
           required={required}
-          value={districtId ?? ""}
-          onChange={(e) =>
-            onChange({ districtId: e.target.value ? Number(e.target.value) : null, areaId: null })
-          }
-        >
-          <option value="">{t("common.chooseDistrict")}</option>
-          {DISTRICTS.map((d) => (
-            <option key={d.id} value={d.id}>
-              {name(d)}
-            </option>
-          ))}
-        </NativeSelect>
+          options={DISTRICTS.map(option)}
+          value={districtId ? String(districtId) : null}
+          placeholder={t("common.chooseDistrict")}
+          onChange={(v) => onChange({ districtId: toId(v), areaId: null })}
+        />
       </div>
       <div className="grid gap-2">
         <Label htmlFor={`${idPrefix}-area`}>{t("common.area")}</Label>
-        <NativeSelect
+        <SearchSelect
           id={`${idPrefix}-area`}
           name={nameArea}
-          value={areaId ?? ""}
+          options={areaOptions}
+          value={areaId ? String(areaId) : null}
           disabled={!districtId}
-          onChange={(e) => onChange({ districtId, areaId: e.target.value ? Number(e.target.value) : null })}
-        >
-          <option value="">{t("common.chooseArea")}</option>
-          {options.map((a) => (
-            <option key={a.id} value={a.id}>
-              {name(a)}
-            </option>
-          ))}
-        </NativeSelect>
+          clearable
+          placeholder={t("common.chooseArea")}
+          onChange={(v) => onChange({ districtId, areaId: toId(v) })}
+        />
       </div>
     </div>
   );

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { AreaPicker } from "@/components/forms/area-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SearchSelect } from "@/components/forms/search-select";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
@@ -220,19 +221,19 @@ export function AdoptionForm({
           </div>
           <div className="grid gap-2">
             <Label htmlFor={`${id}-breed`}>{t("pets.breed")}</Label>
-            <NativeSelect
+            <SearchSelect
               id={`${id}-breed`}
-              value={v.breedId ?? ""}
+              value={v.breedId ? String(v.breedId) : null}
               disabled={breeds.length === 0}
-              onChange={(e) => set("breedId", e.target.value ? Number(e.target.value) : null)}
-            >
-              <option value="">{t("adopt.form.breedUnknown")}</option>
-              {breeds.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {name(b)}
-                </option>
-              ))}
-            </NativeSelect>
+              onChange={(b) => set("breedId", b ? Number(b) : null)}
+              options={breeds.map((b) => ({
+                value: String(b.id),
+                label: name(b),
+                keywords: `${b.en} ${b.bn}`,
+              }))}
+              placeholder={t("adopt.form.breedUnknown")}
+              clearable
+            />
           </div>
         </div>
         <div className="grid gap-2">
