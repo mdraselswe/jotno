@@ -42,7 +42,7 @@ async function Poster() {
 
       {/* The sheet: high-contrast over a faint mark, so it prints well on A4, in colour or not. */}
       <DocSheet centered footer={t("promote.posterFooter")}>
-        <div className="grid justify-items-center gap-6 py-2 text-center sm:py-6">
+        <div data-doc-block className="grid justify-items-center gap-6 py-2 text-center sm:py-6">
           <Logo locale={locale} className="[&_svg]:size-10 [&>span:last-child]:text-3xl" />
           <h1 className="title-display text-3xl sm:text-4xl">
             {t("promote.posterTitle", { name: provider.displayName })}

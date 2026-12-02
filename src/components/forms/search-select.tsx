@@ -95,7 +95,7 @@ export function SearchSelect({
           aria-describedby={describedBy}
           autoComplete="off"
           className={cn(
-            "h-(--control-h) w-full min-w-0 rounded-(--control-radius) border-(length:--border-w) border-(--field-line) bg-(--field-bg) ps-(--control-px) text-base shadow-(--shadow-field) transition-[color,background-color,border-color,box-shadow] duration-(--motion-fast) outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:shadow-(--shadow-field-focus) focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:disabled:bg-input/80",
+            "h-(--control-h) w-full min-w-0 rounded-(--field-radius) border-(length:--border-w) border-(--field-line) bg-(--field-bg) ps-(--control-px) text-base shadow-(--shadow-field) transition-[color,background-color,border-color,box-shadow] duration-(--motion-fast) outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:shadow-(--shadow-field-focus) focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:disabled:bg-input/80",
             clearable && selected ? "pe-16" : "pe-9",
           )}
         />

@@ -280,7 +280,7 @@ export function LoginFormSkeleton() {
         <Skeleton className="h-4 w-72 max-w-full" />
       </div>
       <div className="grid gap-3">
-        <Skeleton className="h-(--control-h-lg) w-full rounded-(--control-radius)" />
+        <Skeleton className="h-(--control-h-lg) w-full rounded-(--field-radius)" />
         <Skeleton className="h-4 w-24" />
         <Skeleton className="h-(--control-h-lg) w-full rounded-(--control-radius)" />
         <Skeleton className="h-(--control-h-lg) w-full rounded-(--control-radius)" />

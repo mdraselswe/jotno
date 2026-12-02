@@ -1,7 +1,7 @@
 "use client";
 
 import { FileText, Globe, PenLine, Settings2, Trash2, Undo2 } from "lucide-react";
-import { useState, useTransition } from "react";
+import { Suspense, use, useState, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
 import { SectionCard, StatusBadge } from "@/components/layout/app-ui";
 import { Button } from "@/components/ui/button";
@@ -45,7 +45,8 @@ export function ArticleForm({
   id: string | null;
   initial: ArticleValues;
   published: boolean;
-  canPublish: boolean;
+  /** Verified vets publish; a promise while the page is still checking (the form shows at once). */
+  canPublish: boolean | Promise<boolean>;
 }) {
   const t = useT();
   const fmt = useFormatter();
@@ -201,11 +202,17 @@ export function ArticleForm({
                 {t("vetui.art.excerptHint")}
               </p>
             </div>
-            {!canPublish ? (
-              <p className="rounded-(--radius-lg) bg-soft-amber px-3 py-2 text-xs text-pretty">
-                {t("vetui.art.verifyFirst")}
-              </p>
-            ) : null}
+            <Suspense fallback={null}>
+              <Publishable canPublish={canPublish}>
+                {(ok) =>
+                  ok ? null : (
+                    <p className="rounded-(--radius-lg) bg-soft-amber px-3 py-2 text-xs text-pretty">
+                      {t("vetui.art.verifyFirst")}
+                    </p>
+                  )
+                }
+              </Publishable>
+            </Suspense>
             {id ? (
               <Button
                 type="button"
@@ -242,20 +249,39 @@ export function ArticleForm({
               {published ? <Undo2 aria-hidden="true" /> : <FileText aria-hidden="true" />}
               {published ? t("art.unpublish") : t("art.saveDraft")}
             </Button>
-            <Button
-              type="button"
-              variant="brand"
-              disabled={pending || !canPublish}
-              onClick={() => save(true)}
+            <Suspense
+              fallback={
+                <Button type="button" variant="brand" disabled onClick={() => save(true)}>
+                  <Globe aria-hidden="true" />
+                  {pending ? t("common.saving") : published ? t("common.save") : t("art.publish")}
+                </Button>
+              }
             >
-              <Globe aria-hidden="true" />
-              {pending ? t("common.saving") : published ? t("common.save") : t("art.publish")}
-            </Button>
+              <Publishable canPublish={canPublish}>
+                {(ok) => (
+                  <Button type="button" variant="brand" disabled={pending || !ok} onClick={() => save(true)}>
+                    <Globe aria-hidden="true" />
+                    {pending ? t("common.saving") : published ? t("common.save") : t("art.publish")}
+                  </Button>
+                )}
+              </Publishable>
+            </Suspense>
           </div>
         </div>
       </div>
     </form>
   );
+}
+
+/** Renders with the answer to "may this vet publish?", waiting for it if it is still a promise. */
+function Publishable({
+  canPublish,
+  children,
+}: {
+  canPublish: boolean | Promise<boolean>;
+  children: (ok: boolean) => ReactNode;
+}) {
+  return children(typeof canPublish === "boolean" ? canPublish : use(canPublish));
 }
 
 /** Loading twin of the editor page: header, writing card, details card. */
@@ -270,14 +296,14 @@ export function ArticleFormSkeleton() {
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="grid gap-5 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) sm:p-5">
           <Skeleton className="h-4 w-20" />
-          <Skeleton className="h-12 w-full rounded-(--control-radius)" />
+          <Skeleton className="h-12 w-full rounded-(--field-radius)" />
           <Skeleton className="h-4 w-16" />
-          <Skeleton className="h-80 w-full rounded-(--control-radius)" />
+          <Skeleton className="h-80 w-full rounded-(--field-radius)" />
         </div>
         <div className="grid gap-4 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) sm:p-5">
           <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-(--control-h) w-full rounded-(--control-radius)" />
-          <Skeleton className="h-20 w-full rounded-(--control-radius)" />
+          <Skeleton className="h-(--control-h) w-full rounded-(--field-radius)" />
+          <Skeleton className="h-20 w-full rounded-(--field-radius)" />
         </div>
       </div>
     </div>

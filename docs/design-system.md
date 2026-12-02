@@ -35,7 +35,7 @@ The starter gives quality (states, motion timing, accessibility) and **knobs**, 
 | Knob           | Values                                      | Changes                                                                           |
 | -------------- | ------------------------------------------- | --------------------------------------------------------------------------------- |
 | `radius`       | e.g. `"0.625rem"`                           | every corner (cards, menus, dialogs scale from it)                                |
-| `controlShape` | `rounded`, `pill`                           | buttons, inputs, selects, tabs                                                    |
+| `controlShape` | `rounded`, `pill`                           | buttons, inputs, selects, tabs (pill: fields stay rounded rectangles)             |
 | `border`       | `none`, `hairline`, `bold`                  | lines on controls, cards, menus (none: fills and shadows; bold: 2px, text colour) |
 | `elevation`    | `flat`, `soft`, `tactile`, `offset`, `glow` | shadows, hover lift, press (tactile: light from above; offset: sticker shadow)    |
 | `density`      | `compact`, `comfortable`, `airy`            | control heights, padding, card padding                                            |
@@ -43,7 +43,7 @@ The starter gives quality (states, motion timing, accessibility) and **knobs**, 
 | `texture`      | `none`, `grain`, `grid`, `dots`             | page background                                                                   |
 | `neutral`      | `{ hue, chroma }`                           | tint of every grey (warm, cool, or pure)                                          |
 
-How it works: `<html>` gets `data-elevation="tactile"` and friends (`brand-style.ts`); `globals.css` turns each into tokens (`--shadow-control`, `--control-h`, `--ease-press`…); `components/ui` read only those tokens. So a new shadcn component should use the tokens too: `rounded-(--control-radius)`, `h-(--control-h)`, `border-(length:--border-w) border-(--line)`, `shadow-(--shadow-card)`, `ease-(--ease-ui)`. Any element with `data-design` + the attributes previews another look inside the page (that is how `/dev/directions` works).
+How it works: `<html>` gets `data-elevation="tactile"` and friends (`brand-style.ts`); `globals.css` turns each into tokens (`--shadow-control`, `--control-h`, `--ease-press`…); `components/ui` read only those tokens. So a new shadcn component should use the tokens too: `rounded-(--control-radius)` (a field or text box: `rounded-(--field-radius)`, never a capsule), `h-(--control-h)`, `border-(length:--border-w) border-(--line)`, `shadow-(--shadow-card)`, `ease-(--ease-ui)`. Any element with `data-design` + the attributes previews another look inside the page (that is how `/dev/directions` works).
 
 **Opt-in effects** (work with any knobs): `<Button effect="shine">` (a light sweeps across), `<Button effect="beam">` (a light runs around the border), `<Card interactive>` (lifts on hover), the `edge` utility (a light layer on any element's border line, for your own glow effects), `animate-wiggle` / `animate-pop` / `animate-hop` / `animate-shake` for little reactions.
 

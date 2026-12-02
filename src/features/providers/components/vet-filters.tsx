@@ -129,7 +129,7 @@ function SearchForm({ initial, onSearch }: { initial: string; onSearch: (q: stri
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder={t("vets.searchPlaceholder")}
-        className="h-12 flex-1 bg-card ps-11 pe-26 text-base shadow-(--shadow-card) [&::-webkit-search-cancel-button]:hidden"
+        className="h-12 flex-1 rounded-(--control-radius) bg-card ps-11 pe-26 text-base shadow-(--shadow-card) [&::-webkit-search-cancel-button]:hidden"
       />
       {/* Sits inside the field, the same gap on every side, its corners following the field's. */}
       <Button

@@ -276,7 +276,7 @@ export function ArticleEditor({
   return (
     <div
       className={cn(
-        "rounded-(--control-radius) border-(length:--border-w) border-(--field-line) bg-(--field-bg) shadow-(--shadow-field) transition-[border-color,box-shadow] duration-(--motion-fast) focus-within:border-ring focus-within:shadow-(--shadow-field-focus) focus-within:ring-3 focus-within:ring-ring/50",
+        "rounded-(--field-radius) border-(length:--border-w) border-(--field-line) bg-(--field-bg) p-px shadow-(--shadow-field) transition-[border-color,box-shadow] duration-(--motion-fast) focus-within:border-ring focus-within:shadow-(--shadow-field-focus) focus-within:ring-3 focus-within:ring-ring/50",
         invalid && "border-destructive ring-3 ring-destructive/20",
       )}
     >
@@ -284,7 +284,7 @@ export function ArticleEditor({
         role="toolbar"
         aria-label={t("art.ed.toolbar")}
         aria-controls={id}
-        className="sticky top-[4.25rem] z-[1] flex flex-wrap items-center gap-0.5 rounded-t-(--control-radius) border-b border-border bg-card/95 p-1.5 backdrop-blur supports-[backdrop-filter]:bg-card/85"
+        className="sticky top-[4.25rem] z-[1] flex flex-wrap items-center gap-0.5 rounded-t-[calc(var(--field-radius)-1px)] border-b border-border bg-card/95 p-1.5 backdrop-blur supports-[backdrop-filter]:bg-card/85"
       >
         {tools.map((group, g) => (
           <span key={g} className="contents">
@@ -305,7 +305,7 @@ export function ArticleEditor({
           icon={Link2}
           label={t("art.ed.link")}
           active={state.link || linkOpen}
-          controls={linkId}
+          controls={linkOpen ? linkId : undefined}
           onClick={openLink}
         />
         {state.link ? (
