@@ -15,7 +15,7 @@ import { notFound } from "next/navigation";
 import { SectionCard } from "@/components/layout/app-ui";
 import { Private, PrivateHeading } from "@/components/layout/private-page";
 import { ButtonAnchor, ButtonLink } from "@/components/ui/button-link";
-import { orderPath, payPath, productPath, ROUTES } from "@/config/routes";
+import { orderInvoicePath, orderPath, payPath, productPath, ROUTES } from "@/config/routes";
 import { districtName } from "@/content/places";
 import { requireViewer } from "@/features/auth/server";
 import { WalletMark } from "@/features/payments";
@@ -26,7 +26,6 @@ import {
   customerCanCancel,
   OrderStatusBadge,
   OrderTimeline,
-  PrintButton,
   ProductThumb,
 } from "@/features/shop";
 import { myOrder, productThumbs } from "@/features/shop/server";
@@ -273,7 +272,10 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
           <div className="grid content-start gap-2 md:max-xl:col-span-2 print:hidden">
             <div className="flex flex-wrap items-center gap-2">
               {customerCanCancel(o.status) ? <CancelMyOrder id={o.id} /> : null}
-              <PrintButton label={t("shopAdmin.invoice")} />
+              <ButtonLink href={localeHref(locale, orderInvoicePath(o.id))} size="sm" variant="outline">
+                <Receipt aria-hidden="true" />
+                {t("invoice.view")}
+              </ButtonLink>
             </div>
             {settings.supportPhone ? (
               <a

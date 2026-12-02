@@ -1,7 +1,7 @@
 import { ArrowLeft, Repeat } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Logo } from "@/components/brand/logo";
+import { DocSheet } from "@/components/layout/doc-sheet";
 import { Private } from "@/components/layout/private-page";
 import { ButtonLink } from "@/components/ui/button-link";
 import { breedName, speciesName } from "@/content/places";
@@ -64,14 +64,15 @@ async function Prescription({ params }: { params: Promise<{ id: string }> }) {
         </div>
       </div>
 
-      {/* The sheet: plain, high-contrast, prints on one A4 page for a short prescription. */}
-      <article
-        data-no-reveal
-        aria-labelledby="rx-heading"
-        className="grid gap-6 rounded-(--radius-2xl) bg-card p-5 text-card-foreground shadow-(--shadow-card) sm:p-8 print:rounded-none print:p-0 print:shadow-none print:ring-0"
-      >
-        <header className="flex flex-wrap items-start justify-between gap-4 border-b pb-4">
-          <div className="grid gap-0.5">
+      {/* The sheet: the vet's letterhead, high-contrast text over a faint mark; one A4 page for a short prescription. */}
+      <DocSheet
+        kind={t("rx.title")}
+        meta={[
+          { label: t("rx.date"), value: fmt.date(rx.updatedAt, { dateStyle: "long" }) },
+          { label: t("rx.ref"), value: id.slice(0, 8).toUpperCase() },
+        ]}
+        head={
+          <>
             <h1 id="rx-heading" className="title-display text-xl">
               {rx.vet.displayName}
             </h1>
@@ -90,18 +91,17 @@ async function Prescription({ params }: { params: Promise<{ id: string }> }) {
               </p>
             ) : null}
             {rx.vet.phonePublic ? (
-              <p className="text-sm text-muted-foreground">{rx.vet.phonePublic}</p>
+              <p className="text-sm text-muted-foreground tabular-nums">{rx.vet.phonePublic}</p>
             ) : null}
-          </div>
-          <div className="grid justify-items-end gap-1 text-end">
-            <Logo locale={locale} />
-            <span className="text-xs text-muted-foreground">{t("rx.issuedOnline")}</span>
-          </div>
-        </header>
-
+          </>
+        }
+        footer={
+          <>
+            <span className="font-medium text-foreground">{t("rx.issuedOnline")}</span> · {t("rx.disclaimer")}
+          </>
+        }
+      >
         <dl className="grid gap-x-6 gap-y-1 rounded-(--radius-xl) bg-secondary p-4 text-sm sm:grid-cols-[auto_1fr] print:bg-transparent print:p-0">
-          <dt className="text-muted-foreground">{t("rx.date")}</dt>
-          <dd>{fmt.date(rx.updatedAt, { dateStyle: "long" })}</dd>
           {rx.ownerName ? (
             <>
               <dt className="text-muted-foreground">{t("rx.owner")}</dt>
@@ -194,15 +194,16 @@ async function Prescription({ params }: { params: Promise<{ id: string }> }) {
           </p>
         ) : null}
 
-        <footer className="grid gap-6 border-t pt-4">
-          <div className="justify-self-end text-center">
+        <div className="grid justify-items-end pt-4">
+          <div className="text-center">
             <div className="h-10" />
-            <div className="border-t px-8 pt-1 text-xs text-muted-foreground">{t("rx.signature")}</div>
-            <div className="text-sm">{rx.vet.displayName}</div>
+            <div className="border-t border-foreground/40 px-8 pt-1 text-xs text-muted-foreground">
+              {t("rx.signature")}
+            </div>
+            <div className="text-sm font-medium">{rx.vet.displayName}</div>
           </div>
-          <p className="text-xs text-muted-foreground">{t("rx.disclaimer")}</p>
-        </footer>
-      </article>
+        </div>
+      </DocSheet>
     </div>
   );
 }

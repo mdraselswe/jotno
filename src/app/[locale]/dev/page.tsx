@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { AcKit } from "./ac-kit";
 import { ComponentGallery } from "./component-gallery";
 import { EditorPreview } from "./editor-preview";
+import { InvoiceSheet } from "@/features/shop";
 import { CrashButton } from "./crash-button";
 
 /**
@@ -134,6 +135,38 @@ export default async function DevPage() {
         <section className="grid gap-4">
           <h2 className="text-xl font-semibold">Components</h2>
           <ComponentGallery />
+        </section>
+
+        <section id="invoice" className="grid gap-4">
+          <h2 className="text-xl font-semibold">Invoice sheet</h2>
+          <div className="mx-auto w-full max-w-3xl">
+            <InvoiceSheet
+              locale={locale}
+              t={t}
+              fmt={f}
+              order={{
+                number: 1042,
+                createdAt: new Date(Date.UTC(2026, 11, 1, 9, 30)),
+                status: "paid",
+                subtotal: 245000,
+                discount: 20000,
+                couponCode: "WELCOME",
+                deliveryFee: 6000,
+                total: 226000,
+                paymentMethod: "bkash",
+                name: "রাফিয়া ইসলাম",
+                phone: "01711-000000",
+                address: "বাড়ি ১২, রোড ৫, ধানমন্ডি",
+                districtId: 1,
+                note: "Please call before delivery.",
+                items: [
+                  { id: "a", name: "Royal Canin Kitten 2kg", price: 180000, qty: 1 },
+                  { id: "b", name: "Deworming tablet (cat)", price: 15000, qty: 3 },
+                  { id: "c", name: "Flea comb", price: 20000, qty: 1 },
+                ],
+              }}
+            />
+          </div>
         </section>
 
         <section id="editor" className="grid gap-4">

@@ -129,6 +129,7 @@ export const vetArticlePath = (id: string) => `/dashboard/articles/${id}`;
 export const adminProductPath = (id: string) => `/admin/shop/products/${id}`;
 export const adminOrderPath = (id: string) => `/admin/shop/orders/${id}`;
 export const orderPath = (id: string) => `/account/orders/${id}`;
+export const orderInvoicePath = (id: string) => `/account/orders/${id}/invoice`;
 export const payPath = (paymentId: string) => `/pay/${paymentId}`;
 export const quickRequestPath = (id: string) => `/account/quick/${id}`;
 export const adoptPath = (id: string) => `/adopt/${id}`;
