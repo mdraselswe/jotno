@@ -89,11 +89,11 @@ export function InvoiceSheet({
       footer={t("invoice.thanks")}
       docRef={`${t("invoice.no")} #${fmt.number(o.number, { useGrouping: false })}`}
     >
-      <div className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0 print:overflow-visible">
+      <div className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0 paper:mx-0 paper:overflow-visible paper:px-0">
         <table className="w-full min-w-[18rem] text-sm">
           <caption className="sr-only">{t("shopAdmin.items")}</caption>
           <thead>
-            <tr className="border-y-2 border-foreground/70 bg-muted/50 text-xs text-muted-foreground print:bg-transparent">
+            <tr className="border-y-2 border-foreground/70 bg-muted/50 text-xs text-muted-foreground paper:bg-transparent">
               <th scope="col" className="w-8 py-2.5 ps-3 text-start font-semibold">
                 #
               </th>
@@ -105,7 +105,7 @@ export function InvoiceSheet({
               </th>
               <th
                 scope="col"
-                className="hidden py-2.5 pe-3 text-end font-semibold sm:table-cell print:table-cell"
+                className="hidden py-2.5 pe-3 text-end font-semibold sm:table-cell paper:table-cell"
               >
                 {t("invoice.unit")}
               </th>
@@ -116,11 +116,11 @@ export function InvoiceSheet({
           </thead>
           <tbody className="divide-y divide-border">
             {o.items.map((i, n) => (
-              <tr key={i.id}>
+              <tr key={i.id} data-doc-block>
                 <td className="py-3 ps-3 text-muted-foreground tabular-nums">{fmt.number(n + 1)}</td>
                 <td className="py-3 pe-3 font-medium">{i.name}</td>
                 <td className="py-3 pe-3 text-end tabular-nums">{fmt.number(i.qty)}</td>
-                <td className="hidden py-3 pe-3 text-end whitespace-nowrap tabular-nums sm:table-cell print:table-cell">
+                <td className="hidden py-3 pe-3 text-end whitespace-nowrap tabular-nums sm:table-cell paper:table-cell">
                   {taka(fmt, i.price)}
                 </td>
                 <td className="py-3 pe-3 text-end font-semibold whitespace-nowrap tabular-nums">
@@ -133,7 +133,10 @@ export function InvoiceSheet({
       </div>
 
       {/* Note, stamp and totals stay together on the last page. */}
-      <div className="flex break-inside-avoid flex-wrap items-start justify-between gap-6 print:flex-nowrap">
+      <div
+        data-doc-block
+        className="flex break-inside-avoid flex-wrap items-start justify-between gap-6 paper:flex-nowrap"
+      >
         <div className="grid max-w-sm min-w-0 flex-1 basis-56 content-start justify-items-start gap-4 text-sm">
           <p
             className={cn(

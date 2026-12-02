@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { site } from "@/config";
 import { MARK_CROSS, MARK_PAD, MARK_TOES, MARK_VIEWBOX } from "@/config/brand-mark";
 import { cn } from "@/lib/utils";
+import { PagedPrint } from "./paged-print";
 
 /**
  * A printable document (invoice, prescription, poster) laid out like a
@@ -21,6 +22,14 @@ import { cn } from "@/lib/utils";
  * The marks are drawn by `SheetMark`, which Chrome repeats on every page.
  * Content blocks use `break-inside-avoid`, so a medicine or a line never
  * splits across two pages.
+ *
+ * WebKit (Safari, every browser on an iPhone) repeats neither the table header
+ * nor fixed boxes, so there `PagedPrint` builds the pages itself: it measures
+ * the `data-doc-block` pieces of the content and deals them into page boxes,
+ * each with its own letterhead, footer and watermark. Mark every piece that
+ * may start a new page with `data-doc-block` (`="keep"`: keep with the next).
+ * `paper:` styles apply on paper and inside those boxes; `frame:` only where
+ * the browser repeats the frame itself.
  */
 export function DocSheet({
   head,
@@ -55,93 +64,105 @@ export function DocSheet({
 }) {
   const host = new URL(site.url).host;
   return (
-    <article
-      data-no-reveal
-      aria-label={label}
-      className={cn(
-        "doc-sheet relative isolate overflow-hidden rounded-(--radius-2xl) bg-card text-card-foreground shadow-(--shadow-card) ring-1 ring-foreground/8 [print-color-adjust:exact] print:overflow-visible print:rounded-none print:bg-transparent print:shadow-none print:ring-0",
-        className,
-      )}
-    >
-      {/* The watermark: behind everything, faint enough that text over it reads as on plain paper. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 grid place-items-center print:fixed"
+    <>
+      <article
+        data-no-reveal
+        aria-label={label}
+        className={cn(
+          "doc-sheet relative isolate overflow-hidden rounded-(--radius-2xl) bg-card text-card-foreground shadow-(--shadow-card) ring-1 ring-foreground/8 [print-color-adjust:exact] print:overflow-visible print:rounded-none print:bg-transparent print:shadow-none print:ring-0",
+          className,
+        )}
       >
-        <SheetMark className="size-[min(78%,30rem)] -rotate-12 opacity-[0.055] dark:opacity-[0.07] print:size-[120mm] print:opacity-[0.05] dark:print:opacity-[0.04]" />
-      </div>
+        {/* The watermark: behind everything, faint enough that text over it reads as on plain paper. */}
+        <div
+          aria-hidden="true"
+          data-doc-mark
+          className="pointer-events-none absolute inset-0 -z-10 grid place-items-center frame:fixed"
+        >
+          <SheetMark className="size-[min(78%,30rem)] -rotate-12 opacity-[0.055] dark:opacity-[0.07] paper:size-[120mm] paper:opacity-[0.05] dark:paper:opacity-[0.04]" />
+        </div>
 
-      <table className="w-full border-collapse">
-        <thead>
-          <tr>
-            <td className="p-0">
-              <div className="print:max-h-[68mm] print:overflow-hidden print:pb-[5mm]">
-                <div aria-hidden="true" className="h-1.5 bg-primary" />
-                {centered ? null : (
-                  <div className="grid gap-4 px-5 pt-5 sm:px-8 sm:pt-8 md:px-10 md:pt-10 print:gap-3 print:px-[14mm] print:pt-[8mm]">
-                    <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4 border-b-2 border-foreground/80 pb-4 print:flex-nowrap print:pb-3">
-                      <div className="grid min-w-0 flex-1 basis-56 gap-0.5">{head}</div>
-                      {kind || meta ? (
-                        <div className="grid justify-items-start gap-2 sm:justify-items-end sm:text-end print:justify-items-end print:text-end">
-                          {kind ? (
-                            <p className="font-heading text-2xl leading-none font-bold tracking-tight text-primary uppercase sm:text-3xl">
-                              {kind}
-                            </p>
-                          ) : null}
-                          {meta && meta.length > 0 ? (
-                            <dl className="grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5 text-sm">
-                              {meta.map((m) => (
-                                <div key={m.label} className="contents">
-                                  <dt className="text-muted-foreground">{m.label}</dt>
-                                  <dd className="font-medium tabular-nums sm:text-end print:text-end">
-                                    {m.value}
-                                  </dd>
-                                </div>
-                              ))}
-                            </dl>
-                          ) : null}
-                        </div>
-                      ) : null}
-                    </header>
-                    {strip}
-                  </div>
-                )}
-              </div>
-            </td>
-          </tr>
-        </thead>
+        <table className="w-full border-collapse">
+          <thead>
+            <tr>
+              <td className="p-0">
+                <div data-doc-head className="paper:max-h-[68mm] paper:overflow-hidden paper:pb-[5mm]">
+                  <div aria-hidden="true" className="h-1.5 bg-primary" />
+                  {centered ? null : (
+                    <div className="grid gap-4 px-5 pt-5 sm:px-8 sm:pt-8 md:px-10 md:pt-10 paper:gap-3 paper:px-[14mm] paper:pt-[8mm]">
+                      <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4 border-b-2 border-foreground/80 pb-4 paper:flex-nowrap paper:pb-3">
+                        <div className="grid min-w-0 flex-1 basis-56 gap-0.5">{head}</div>
+                        {kind || meta ? (
+                          <div className="grid justify-items-start gap-2 sm:justify-items-end sm:text-end paper:justify-items-end paper:text-end">
+                            {kind ? (
+                              <p className="font-heading text-2xl leading-none font-bold tracking-tight text-primary uppercase sm:text-3xl paper:text-3xl">
+                                {kind}
+                              </p>
+                            ) : null}
+                            {meta && meta.length > 0 ? (
+                              <dl className="grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5 text-sm">
+                                {meta.map((m) => (
+                                  <div key={m.label} className="contents">
+                                    <dt className="text-muted-foreground">{m.label}</dt>
+                                    <dd className="font-medium tabular-nums sm:text-end paper:text-end">
+                                      {m.value}
+                                    </dd>
+                                  </div>
+                                ))}
+                              </dl>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </header>
+                      {strip}
+                    </div>
+                  )}
+                </div>
+              </td>
+            </tr>
+          </thead>
 
-        <tbody>
-          <tr>
-            <td className="p-0">
-              <div className="doc-body grid gap-6 p-5 sm:p-8 md:p-10 print:gap-5 print:px-[14mm] print:pt-0 print:pb-0 print:text-[10.5pt]">
-                {children}
-              </div>
-            </td>
-          </tr>
-        </tbody>
+          <tbody>
+            <tr>
+              <td className="p-0">
+                <div
+                  data-doc-body
+                  className="doc-body grid gap-6 p-5 sm:p-8 md:p-10 paper:gap-5 paper:px-[14mm] paper:pt-0 paper:pb-0 paper:text-[10.5pt]"
+                >
+                  {children}
+                </div>
+              </td>
+            </tr>
+          </tbody>
 
-        {/* Paper only: the room the fixed footer takes at the foot of every page. */}
-        <tfoot aria-hidden="true" className="hidden print:table-footer-group">
-          <tr>
-            <td className="h-(--doc-foot) p-0" />
-          </tr>
-        </tfoot>
-      </table>
+          {/* Paper only: the room the fixed footer takes at the foot of every page. */}
+          <tfoot aria-hidden="true" className="hidden frame:table-footer-group">
+            <tr>
+              <td className="h-(--doc-foot) p-0" />
+            </tr>
+          </tfoot>
+        </table>
 
-      <footer className="grid content-end gap-1.5 border-t border-border bg-muted/40 px-5 py-3.5 text-xs text-muted-foreground sm:px-8 md:px-10 print:fixed print:inset-x-0 print:bottom-0 print:h-(--doc-foot) print:bg-transparent print:px-[14mm] print:pt-[3mm] print:pb-[6mm]">
-        {footer ? <div className="text-pretty print:line-clamp-2">{footer}</div> : null}
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
-            <SheetMark className="size-4" />
-            {site.name}
-          </span>
-          <span>{host}</span>
-          <span>{site.contact.email}</span>
-          {docRef ? <span className="ms-auto font-medium text-foreground tabular-nums">{docRef}</span> : null}
-        </p>
-      </footer>
-    </article>
+        <footer
+          data-doc-foot
+          className="grid content-end gap-1.5 border-t border-border bg-muted/40 px-5 py-3.5 text-xs text-muted-foreground sm:px-8 md:px-10 paper:inset-x-0 paper:bottom-0 paper:h-(--doc-foot) paper:bg-transparent paper:px-[14mm] paper:pt-[3mm] paper:pb-[6mm] frame:fixed paged:absolute"
+        >
+          {footer ? <div className="text-pretty paper:line-clamp-2">{footer}</div> : null}
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
+              <SheetMark className="size-4" />
+              {site.name}
+            </span>
+            <span>{host}</span>
+            <span>{site.contact.email}</span>
+            {docRef ? (
+              <span className="ms-auto font-medium text-foreground tabular-nums">{docRef}</span>
+            ) : null}
+          </p>
+        </footer>
+      </article>
+      <PagedPrint />
+    </>
   );
 }
 
@@ -205,7 +226,7 @@ export function DocLabel({ children, className }: { children: ReactNode; classNa
  */
 export function DocStrip({ items }: { items: readonly { label: string; value: ReactNode }[] }) {
   return (
-    <dl className="grid grid-cols-2 gap-x-5 gap-y-2 rounded-(--radius-md) border border-border px-4 py-3 text-sm sm:grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] print:grid-cols-[repeat(auto-fit,minmax(24mm,1fr))] print:gap-x-4 print:rounded-sm print:py-2">
+    <dl className="grid grid-cols-2 gap-x-5 gap-y-2 rounded-(--radius-md) border border-border px-4 py-3 text-sm sm:grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] paper:grid-cols-[repeat(auto-fit,minmax(24mm,1fr))] paper:gap-x-4 paper:rounded-sm paper:py-2">
       {items.map((it) => (
         <div key={it.label} className="grid min-w-0 gap-0.5">
           <dt className="text-[0.6875rem] font-semibold tracking-wide text-muted-foreground uppercase">

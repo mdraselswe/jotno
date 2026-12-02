@@ -58,7 +58,7 @@ async function Prescription({ params }: { params: Promise<{ id: string }> }) {
         itemExtra={(it) =>
           rx.role === "owner" && it.product ? (
             it.product.inStock ? (
-              <span className="flex items-center gap-2 print:hidden">
+              <span className="flex items-center gap-2 paper:hidden">
                 <Link
                   href={localeHref(locale, productPath(it.product.slug))}
                   className="text-xs text-primary hover:underline"
@@ -68,7 +68,7 @@ async function Prescription({ params }: { params: Promise<{ id: string }> }) {
                 <RxBuyButton productIds={[it.product.id]} />
               </span>
             ) : (
-              <span className="text-xs text-muted-foreground print:hidden">{t("rx.outOfStock")}</span>
+              <span className="text-xs text-muted-foreground paper:hidden">{t("rx.outOfStock")}</span>
             )
           ) : null
         }

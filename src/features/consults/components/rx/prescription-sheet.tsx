@@ -129,9 +129,9 @@ export function PrescriptionSheet<Item extends PrescriptionDoc["items"][number]>
             {rx.vet.displayName}
           </h1>
           {rx.vet.qualifications ? (
-            <p className="text-sm font-medium print:line-clamp-1">{rx.vet.qualifications}</p>
+            <p className="text-sm font-medium paper:line-clamp-1">{rx.vet.qualifications}</p>
           ) : null}
-          <p className="text-sm print:line-clamp-1">
+          <p className="text-sm paper:line-clamp-1">
             {rx.vet.title && rx.vet.title !== rx.vet.qualifications ? (
               <span className="text-muted-foreground">{rx.vet.title} · </span>
             ) : null}
@@ -140,7 +140,7 @@ export function PrescriptionSheet<Item extends PrescriptionDoc["items"][number]>
               : t("rx.noReg")}
           </p>
           {rx.vet.clinicName || rx.vet.address || rx.vet.phonePublic ? (
-            <p className="text-sm text-muted-foreground print:line-clamp-2">
+            <p className="text-sm text-muted-foreground paper:line-clamp-2">
               {[rx.vet.clinicName, rx.vet.address].filter(Boolean).join(", ")}
               {rx.vet.phonePublic ? (
                 <span className="tabular-nums">
@@ -160,7 +160,7 @@ export function PrescriptionSheet<Item extends PrescriptionDoc["items"][number]>
       }
       docRef={`${t("rx.ref")} ${ref}`}
     >
-      <div className="grid gap-5 sm:grid-cols-2 print:grid-cols-2">
+      <div data-doc-block className="grid gap-5 sm:grid-cols-2 paper:grid-cols-2">
         <section className="grid content-start gap-1">
           <DocLabel>{t("rx.complaint")}</DocLabel>
           <p className="whitespace-pre-wrap">{rx.summary}</p>
@@ -172,7 +172,7 @@ export function PrescriptionSheet<Item extends PrescriptionDoc["items"][number]>
       </div>
 
       <section className="grid gap-3">
-        <h2 className="flex items-baseline gap-2 border-b border-border pb-2">
+        <h2 data-doc-block="keep" className="flex items-baseline gap-2 border-b border-border pb-2">
           <span aria-hidden="true" className="font-heading text-3xl leading-none font-semibold">
             ℞
           </span>
@@ -181,13 +181,16 @@ export function PrescriptionSheet<Item extends PrescriptionDoc["items"][number]>
           </span>
         </h2>
         {items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("rx.noMedicines")}</p>
+          <p data-doc-block className="text-sm text-muted-foreground">
+            {t("rx.noMedicines")}
+          </p>
         ) : (
           <ol className="grid">
             {items.map((it, i) => (
               <li
                 key={`${it.name}-${i}`}
-                className="grid break-inside-avoid grid-cols-[1.75rem_1fr] gap-x-2 gap-y-0.5 border-b border-dashed border-border py-3 first:pt-1 last:border-0 print:py-2"
+                data-doc-block
+                className="grid break-inside-avoid grid-cols-[1.75rem_1fr] gap-x-2 gap-y-0.5 border-b border-dashed border-border py-3 first:pt-1 last:border-0 paper:py-2"
               >
                 <span aria-hidden="true" className="pt-px font-semibold text-muted-foreground tabular-nums">
                   {fmt.number(i + 1)}.
@@ -197,7 +200,7 @@ export function PrescriptionSheet<Item extends PrescriptionDoc["items"][number]>
                     <span className="font-semibold break-words">{it.name}</span>
                     {itemExtra?.(it)}
                   </div>
-                  <p className="text-sm print:text-[10pt]">
+                  <p className="text-sm paper:text-[10pt]">
                     {it.dose} · {it.frequency}
                     {it.days ? ` · ${t("rx.forDays", { n: fmt.number(it.days) })}` : ""}
                   </p>
@@ -212,23 +215,25 @@ export function PrescriptionSheet<Item extends PrescriptionDoc["items"][number]>
       {firstAdvice ? (
         <section className="grid gap-1">
           {/* The caption never ends a page alone: it stays with the first line. */}
-          <div className="grid break-inside-avoid gap-1">
+          <div data-doc-block className="grid break-inside-avoid gap-1">
             <DocLabel>{t("rx.advice")}</DocLabel>
             <p>{firstAdvice}</p>
           </div>
           {moreAdvice.map((line, i) => (
-            <p key={i}>{line}</p>
+            <p key={i} data-doc-block>
+              {line}
+            </p>
           ))}
         </section>
       ) : null}
 
       {/* QR code, follow-up and signature stay together at the end, on one page. */}
-      <div className="flex break-inside-avoid flex-wrap items-end justify-between gap-6 pt-2">
+      <div data-doc-block className="flex break-inside-avoid flex-wrap items-end justify-between gap-6 pt-2">
         <div className="flex min-w-0 items-end gap-3">
           <QrCode
             value={check.toString()}
             label={t("rx.qrLabel", { ref })}
-            className="size-24 shrink-0 p-1 ring-1 ring-foreground/10 print:size-[24mm]"
+            className="size-24 shrink-0 p-1 ring-1 ring-foreground/10 paper:size-[24mm]"
           />
           <div className="grid min-w-0 gap-2">
             {follow ? (
@@ -247,7 +252,7 @@ export function PrescriptionSheet<Item extends PrescriptionDoc["items"][number]>
           </div>
         </div>
         <div className="ms-auto grid justify-items-center text-center">
-          <div className="h-12 print:h-10" />
+          <div className="h-12 paper:h-10" />
           <div className="w-52 border-t border-foreground/50 pt-1 text-xs text-muted-foreground">
             {t("rx.signature")}
           </div>

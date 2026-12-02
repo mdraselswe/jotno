@@ -5,6 +5,26 @@
 @import "../styles/a-plus-c.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Printed documents (DocSheet). `paper:` is the look on paper: when printing, and
+   inside the page boxes PagedPrint builds (measured on screen, so they must
+   look the same there). `frame:` is Chrome's and Firefox's repeating frame
+   (fixed footer, table header); `paged:` is the frame inside a built page box. */
+@custom-variant paper {
+  @media print {
+    @slot;
+  }
+  &:where(.doc-paper, .doc-paper *) {
+    @slot;
+  }
+}
+@custom-variant frame {
+  @media print {
+    &:where(:root:not([data-print="paged"]) *) {
+      @slot;
+    }
+  }
+}
+@custom-variant paged (&:where(.doc-page *));
 
 @theme inline {
   --color-background: var(--background);
@@ -1603,17 +1623,30 @@ body::before {
 
 /* Printed documents (DocSheet): A4 with no page margin, so the browser adds no
    date/URL lines of its own; the sheet draws its own margins, and its frame
-   (letterhead, footer, watermark) repeats on every page. */
+   (letterhead, footer, watermark) repeats on every page.
+   Chrome and Firefox repeat it themselves (table header, fixed footer). WebKit
+   (Safari, every iPhone browser) repeats neither and lays the page out wider
+   than the paper, so there PagedPrint marks <html data-print="paged"> and the
+   sheet prints as page boxes it builds, each with its own frame. */
 @page doc {
   size: A4;
   margin: 0;
 }
 
+:root {
+  /* The footer's height on paper; the room kept free for it on every page. */
+  --doc-foot: 24mm;
+  /* A built page box: A4's width and US Letter's height, so it fits either paper
+     (iPhones save PDFs on Letter as well as A4). */
+  --doc-page-h: 279mm;
+}
+
+/* The built page boxes: off screen, shown instead of the sheet when WebKit prints. */
+.doc-pages {
+  display: none;
+}
+
 @media print {
-  :root {
-    /* The footer's height on paper; the sheet's <tfoot> keeps the same room free. */
-    --doc-foot: 24mm;
-  }
   .doc-sheet {
     page: doc;
   }
@@ -1638,5 +1671,16 @@ body::before {
   }
   .doc-body :is(li, tr, dl, p) {
     break-inside: avoid;
+  }
+  /* WebKit: exactly the paper's width (it would scale a wider layout down), and
+     only the page boxes (a child of <body>), not the page around them. */
+  html[data-print="paged"] body {
+    width: 210mm;
+  }
+  html[data-print="paged"] body > :not(.doc-pages, .doc-measure) {
+    display: none !important;
+  }
+  html[data-print="paged"] .doc-pages {
+    display: block;
   }
 }
