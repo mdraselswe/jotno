@@ -83,7 +83,7 @@ export function SortSelect({
           if (form instanceof HTMLFormElement) form.requestSubmit();
           else e.currentTarget.form?.submit();
         }}
-        className="h-(--control-h) max-w-[11rem] min-w-0 truncate rounded-(--control-radius) border-(length:--border-w) border-(--field-line) bg-(--field-bg) ps-3 pe-8 font-medium shadow-(--shadow-field) focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:max-w-none"
+        className="h-(--control-h) max-w-[11rem] min-w-0 truncate rounded-(--field-radius) border-(length:--border-w) border-(--field-line) bg-(--field-bg) ps-3 pe-8 font-medium shadow-(--shadow-field) focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:max-w-none"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>

@@ -1,4 +1,5 @@
 import { ArrowLeft, PenLine } from "lucide-react";
+import { Suspense } from "react";
 import { PageHeader } from "@/components/layout/app-ui";
 import { SuspenseReveal } from "@/components/motion/suspense-reveal";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -16,7 +17,13 @@ export async function generateMetadata() {
 async function NewArticle() {
   const locale = await getLocale();
   const t = await getT();
-  const { provider } = await requireVet(locale, localeHref(locale, ROUTES.vetNewArticle));
+  // The vet check is a database round trip: the empty form shows at once and only
+  // the publish button waits for it (a non-vet is still sent away, by VetOnly).
+  const vet = requireVet(locale, localeHref(locale, ROUTES.vetNewArticle));
+  const canPublish = vet.then(
+    ({ provider }) => provider.status === "verified",
+    () => false,
+  );
   return (
     <div className="grid gap-6">
       <PageHeader
@@ -35,14 +42,18 @@ async function NewArticle() {
         title={t("art.new")}
         sub={t("vetui.art.editorSub")}
       />
-      <ArticleForm
-        id={null}
-        initial={EMPTY_ARTICLE}
-        published={false}
-        canPublish={provider.status === "verified"}
-      />
+      <Suspense fallback={null}>
+        <VetOnly vet={vet} />
+      </Suspense>
+      <ArticleForm id={null} initial={EMPTY_ARTICLE} published={false} canPublish={canPublish} />
     </div>
   );
+}
+
+/** Waits for the vet check; its redirect (signed out, not a vet) happens here. */
+async function VetOnly({ vet }: { vet: Promise<unknown> }) {
+  await vet;
+  return null;
 }
 
 export default function NewArticlePage() {

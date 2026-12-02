@@ -3,7 +3,7 @@ export function EditorSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="rounded-(--control-radius) border-(length:--border-w) border-(--field-line) bg-(--field-bg) shadow-(--shadow-field)"
+      className="rounded-(--field-radius) border-(length:--border-w) border-(--field-line) bg-(--field-bg) shadow-(--shadow-field)"
     >
       <div className="flex gap-1 border-b border-border p-1.5">
         {Array.from({ length: 7 }, (_, i) => (

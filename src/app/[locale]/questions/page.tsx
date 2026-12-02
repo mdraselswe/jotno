@@ -67,7 +67,7 @@ async function QuestionSearch({ searchParams }: { searchParams: Promise<Search> 
         defaultValue={q}
         maxLength={80}
         placeholder={t("pubui.qa.searchPlaceholder")}
-        className="h-12 bg-card ps-11 pe-24 text-base shadow-(--shadow-card) [&::-webkit-search-cancel-button]:hidden"
+        className="h-12 rounded-(--control-radius) bg-card ps-11 pe-24 text-base shadow-(--shadow-card) [&::-webkit-search-cancel-button]:hidden"
       />
       {species ? <input type="hidden" name="species" value={species} /> : null}
       {show ? <input type="hidden" name="show" value={show} /> : null}

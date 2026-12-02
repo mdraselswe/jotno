@@ -304,6 +304,9 @@
 :root,
 [data-design] {
   --control-radius: var(--radius);
+  /* Fields (inputs, text boxes, selects, the guide editor): a pill only when
+     controls are not, since text in a capsule runs into its round ends. */
+  --field-radius: var(--control-radius);
   /* border */
   --border-w: 1px;
   --line: var(--border);
@@ -352,6 +355,7 @@
 
 [data-shape="pill"] {
   --control-radius: 9999px;
+  --field-radius: calc(var(--radius) + 0.125rem);
 }
 
 [data-border="none"] {
@@ -359,6 +363,7 @@
   /* Fields sit on the card colour with a hairline ring, so they never melt
      into the page or a muted panel. */
   --field-bg: color-mix(in oklch, var(--muted) 55%, var(--card));
+  --shadow-field: inset 0 0 0 1px color-mix(in oklch, var(--foreground) 20%, transparent);
 }
 [data-border="bold"] {
   --border-w: 2px;

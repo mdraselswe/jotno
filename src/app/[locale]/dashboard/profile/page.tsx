@@ -139,7 +139,7 @@ function ProfileSkeleton() {
               </div>
               <div className="grid gap-3 p-5">
                 <Skeleton className="h-4 w-28" />
-                <Skeleton className={cn("w-full rounded-(--control-radius)", h)} />
+                <Skeleton className={cn("w-full rounded-(--field-radius)", h)} />
               </div>
             </div>
           ))}
