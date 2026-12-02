@@ -67,6 +67,11 @@ export const work = pack(
     "featured.verifiedOnly": "Only verified vets with a district set can be featured.",
     "featured.needDistrict": "Set your district in your profile first.",
     "featured.note": "At most {n} featured vets per district, so the spot stays worth it.",
+    "featured.queued":
+      "{district} already has {n} featured vets. You can still buy: your listing starts on {date}, when a place frees, and runs its full days.",
+    "featured.extendFrom":
+      "You're featured now. A new pack adds on after this one: it would start on {date}.",
+    "featured.fullLong": "This district is booked for the next two months. Please try again later.",
   },
   {
     "appt.sun": "রবিবার",
@@ -131,5 +136,9 @@ export const work = pack(
     "featured.verifiedOnly": "শুধু যাচাইকৃত এবং জেলা দেওয়া ভেটরা ফিচার্ড হতে পারেন।",
     "featured.needDistrict": "আগে প্রোফাইলে আপনার জেলা দিন।",
     "featured.note": "প্রতি জেলায় সর্বোচ্চ {n} জন ফিচার্ড ভেট, যাতে জায়গাটার মূল্য থাকে।",
+    "featured.queued":
+      "{district}-এ এখন {n} জন ফিচার্ড ভেট আছেন। তবুও কিনতে পারবেন: জায়গা খালি হলে {date} থেকে আপনার লিস্টিং শুরু হবে এবং পুরো দিনগুলো চলবে।",
+    "featured.extendFrom": "আপনি এখন ফিচার্ড আছেন। নতুন প্যাক এটার পরে যোগ হবে: শুরু হবে {date} থেকে।",
+    "featured.fullLong": "এই জেলায় আগামী দুই মাস জায়গা বুক হয়ে আছে। পরে আবার চেষ্টা করুন।",
   },
 );

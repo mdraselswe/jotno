@@ -7,6 +7,7 @@ import { SectionCard } from "@/components/layout/app-ui";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Input } from "@/components/ui/input";
+import { SearchSelect } from "@/components/forms/search-select";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
@@ -188,19 +189,19 @@ export function PetForm({
             </div>
             <div className="grid gap-2">
               <Label htmlFor="pet-breed">{t("pets.breed")}</Label>
-              <NativeSelect
+              <SearchSelect
                 id="pet-breed"
                 disabled={breeds.length === 0}
-                value={v.breedId ?? ""}
-                onChange={(e) => set("breedId", Number(e.target.value) || null)}
-              >
-                <option value="">{t("pets.breedUnknown")}</option>
-                {breeds.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {label(b)}
-                  </option>
-                ))}
-              </NativeSelect>
+                value={v.breedId ? String(v.breedId) : null}
+                onChange={(id) => set("breedId", id ? Number(id) : null)}
+                options={breeds.map((b) => ({
+                  value: String(b.id),
+                  label: label(b),
+                  keywords: `${b.en} ${b.bn}`,
+                }))}
+                placeholder={t("pets.breedUnknown")}
+                clearable
+              />
             </div>
           </div>
           <fieldset className="grid gap-2">

@@ -42,3 +42,4 @@ export {
   type UserRoleFilter,
 } from "./queries";
 export { adminMetadata } from "./meta";
+export { adminTeam, type TeamMember } from "./team";

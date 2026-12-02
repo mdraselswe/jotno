@@ -192,6 +192,10 @@ export const businessSchema = z.object({
     replyWindowMinutes: z.number().int().min(1),
     /** After this long with no reply the owner may switch vets or take the money back. */
     switchAfterMinutes: z.number().int().min(1),
+    /** "I'll wait longer": each tap moves the automatic refund this much later. */
+    extraWaitMinutes: z.number().int().min(1),
+    /** The latest the automatic refund can be pushed to, counted from when the chat opened. */
+    maxWaitMinutes: z.number().int().min(1),
     /** A switch waiting for the difference to be paid holds the automatic refund this long. */
     transferHoldMinutes: z.number().int().min(1),
     /** A vet who hands a chat off within this is "on time" in the admin report (never a penalty). */
@@ -252,6 +256,8 @@ export const businessSchema = z.object({
     packs: z.array(z.object({ days: z.number().int().min(1), price: poisha })).min(1),
     /** At most this many sponsored vets per district at once. */
     maxPerDistrict: z.number().int().min(1),
+    /** A full district: vets may still buy, starting when a place frees, at most this many days ahead. */
+    bookAheadDays: z.number().int().min(1),
   }),
   shop: z.object({
     deliveryInside: poisha,

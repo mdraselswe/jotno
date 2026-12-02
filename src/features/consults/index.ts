@@ -25,6 +25,8 @@ export {
   handoffLate,
   mayHandOff,
   maySwitch,
+  nextWait,
+  refundDeadline,
   needsAutoRefund,
   needsClose,
   replyMinutesLeft,

@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonArt } from "@/components/illustrations/person-art";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import type { AuthUser } from "./use-auth-user";
@@ -11,13 +12,14 @@ export function initialOf(user: Pick<AuthUser, "name" | "email">) {
 
 /**
  * The signed-in person's photo, cropped to a circle and centred (object-cover
- * on a square box), with their initial while it loads or if it fails.
+ * on a square box), with a friendly picture for their role while it loads or
+ * when there is none.
  */
 export function UserAvatar({
   user,
   className,
 }: {
-  user: Pick<AuthUser, "name" | "email" | "avatarUrl">;
+  user: Pick<AuthUser, "name" | "email" | "avatarUrl" | "role" | "gender">;
   className?: string;
 }) {
   return (
@@ -30,8 +32,8 @@ export function UserAvatar({
           className="object-cover object-center"
         />
       ) : null}
-      <AvatarFallback className="bg-primary font-semibold text-primary-foreground">
-        {initialOf(user)}
+      <AvatarFallback className="bg-secondary">
+        <PersonArt role={user.role} gender={user.gender ?? null} />
       </AvatarFallback>
     </Avatar>
   );

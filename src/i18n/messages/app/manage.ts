@@ -67,6 +67,11 @@ export const manage = pack(
     "common.addPhoto": "Add a photo",
     "common.removePhotoN": "Remove photo {n}",
     "settings.photo": "Your photo",
+    "settings.gender": "Picture without a photo",
+    "settings.gender.none": "Don't say",
+    "settings.gender.female": "Woman",
+    "settings.gender.male": "Man",
+    "settings.genderHint": "Only picks the drawing shown when you have no photo.",
   },
   {
     "manage.users": "ব্যবহারকারী",
@@ -133,5 +138,10 @@ export const manage = pack(
     "common.addPhoto": "ছবি দিন",
     "common.removePhotoN": "{n} নম্বর ছবি সরান",
     "settings.photo": "আপনার ছবি",
+    "settings.gender": "ছবি না থাকলে যে আঁকা ছবি দেখাবে",
+    "settings.gender.none": "বলতে চাই না",
+    "settings.gender.female": "নারী",
+    "settings.gender.male": "পুরুষ",
+    "settings.genderHint": "শুধু ছবি না থাকলে কোন আঁকা ছবি দেখাবে তা ঠিক করে।",
   },
 );

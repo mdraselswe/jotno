@@ -158,6 +158,10 @@ export const profiles = pgTable("profiles", {
   homeAreaId: integer("home_area_id"),
   onboarded: boolean("onboarded").notNull().default(false),
   isDemo: boolean("is_demo").notNull().default(false),
+  /** "female" | "male", only if they chose to say (it picks their stand-in picture). */
+  gender: text("gender"),
+  /** An admin who may do everything and decides what other admins may do (admin_grants). */
+  superAdmin: boolean("super_admin").notNull().default(false),
   createdAt: createdAt(),
 }).enableRLS();
 
@@ -634,6 +638,8 @@ export const consults = pgTable(
     autoTriedAt: tstz("auto_tried_at"),
     /** When the owner was told they may switch vets or take the money back. */
     switchOfferedAt: tstz("switch_offered_at"),
+    /** The owner chose to wait longer: the automatic refund waits until then (null: the usual window). */
+    refundAfter: tstz("refund_after"),
     summary: text("summary").notNull(),
     openedAt: tstz("opened_at"),
     firstReplyAt: tstz("first_reply_at"),
@@ -1232,6 +1238,75 @@ export const auditLog = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("audit_entity_idx").on(t.entity, t.entityId)],
+).enableRLS();
+
+/**
+ * What a (non-super) admin may work on: one row per area, for good or until
+ * `expires_at`. Given and taken back by super admins; each change is in the
+ * audit log. Server only.
+ */
+export const adminGrants = pgTable(
+  "admin_grants",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    adminId: uuid("admin_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    area: text("area").notNull(),
+    expiresAt: tstz("expires_at"),
+    grantedBy: uuid("granted_by").references(() => profiles.id, { onDelete: "set null" }),
+    note: text("note"),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("admin_grants_admin_area_uq").on(t.adminId, t.area)],
+).enableRLS();
+
+// ── Help & feedback ─────────────────────────────────────────────────────────
+/**
+ * A problem or idea an owner or vet wrote to the Jotno team. `status`: open
+ * (waiting for the team), answered (the team replied), resolved. Server only:
+ * pages read it for the asker or an admin with the help area.
+ */
+export const helpTickets = pgTable(
+  "help_tickets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    /** The asker's role when they wrote (their own section shows it). */
+    role: text("role").notNull(),
+    kind: text("kind").notNull(),
+    subject: text("subject").notNull(),
+    status: text("status").notNull().default("open"),
+    /** The page they came from (path only) and a short device line, to find the problem. */
+    pagePath: text("page_path"),
+    device: text("device"),
+    assignedTo: uuid("assigned_to").references(() => profiles.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: tstz("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("help_tickets_user_idx").on(t.userId, t.updatedAt),
+    index("help_tickets_status_idx").on(t.status, t.updatedAt),
+  ],
+).enableRLS();
+
+/** The messages of a help request. `internal` notes are for admins only. Server only. */
+export const helpMessages = pgTable(
+  "help_messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ticketId: uuid("ticket_id")
+      .notNull()
+      .references(() => helpTickets.id, { onDelete: "cascade" }),
+    senderId: uuid("sender_id").references(() => profiles.id, { onDelete: "set null" }),
+    fromTeam: boolean("from_team").notNull().default(false),
+    internal: boolean("internal").notNull().default(false),
+    body: text("body").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("help_messages_ticket_idx").on(t.ticketId, t.createdAt)],
 ).enableRLS();
 
 export const rateLimits = pgTable("rate_limits", {

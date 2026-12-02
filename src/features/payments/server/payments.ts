@@ -9,6 +9,7 @@ import { notify, notifyAdmins } from "@/features/notifications/server";
 import { openQuick } from "@/features/quick/server";
 import { givePointsBack, onFirstPayment } from "@/features/referrals/server";
 import { confirmCouponUse, PaymentInReview, releaseOrder } from "@/features/shop/server";
+import { featuredStart } from "@/features/providers/server";
 import { db, schema } from "@/infrastructure/db";
 import { audit } from "@/infrastructure/db/helpers";
 import { payments as gateway, usesGateway, type VerifiedPayment } from "@/infrastructure/payments";
@@ -339,9 +340,23 @@ async function applyPaid(payment: PaymentRow, locale: string) {
         .limit(1);
       if (!slot) return;
       const days = Math.round((slot.endsAt.getTime() - slot.startsAt.getTime()) / 86_400_000);
+      // Starts now, or (district full) on the first day a place frees for the whole pack.
+      const start = slot.districtId
+        ? await featuredStart({
+            providerId: slot.providerId,
+            districtId: slot.districtId,
+            days,
+            exceptSlotId: slot.id,
+            now,
+          })
+        : now;
       await db()
         .update(schema.featuredSlots)
-        .set({ startsAt: now, endsAt: new Date(now.getTime() + days * 86_400_000), paymentId: payment.id })
+        .set({
+          startsAt: start,
+          endsAt: new Date(start.getTime() + days * 86_400_000),
+          paymentId: payment.id,
+        })
         .where(eq(schema.featuredSlots.id, slot.id));
       await writeLedger(
         platformRows({ amount: payment.amount, paymentId: payment.id, refId: slot.id, memo: "featured" }),

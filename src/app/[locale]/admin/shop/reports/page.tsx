@@ -20,7 +20,7 @@ import {
 } from "@/components/layout/app-ui";
 import { Private, PrivateHeading } from "@/components/layout/private-page";
 import { ROUTES } from "@/config/routes";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import { WalletMark } from "@/features/payments";
 import { shopReport } from "@/features/shop/server";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
@@ -43,7 +43,7 @@ async function Reports({
   const locale = await getLocale();
   const t = await getT();
   const fmt = await getFormatter();
-  await requireRole(["admin"], locale, localeHref(locale, ROUTES.adminShopReports));
+  await requireArea("shop", locale, localeHref(locale, ROUTES.adminShopReports));
   const asked = Number(Array.isArray(sp.days) ? sp.days[0] : sp.days);
   const days = (RANGES as readonly number[]).includes(asked) ? asked : 30;
   const r = await shopReport(days);

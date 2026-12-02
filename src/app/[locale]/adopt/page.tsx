@@ -8,7 +8,7 @@ import { bandTone } from "@/components/layout/section-band";
 import { PageTransition } from "@/components/motion/page-transition";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
-import { NativeSelect } from "@/components/ui/native-select";
+import { SearchSelect } from "@/components/forms/search-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { features } from "@/config";
 import { ROUTES } from "@/config/routes";
@@ -90,20 +90,20 @@ async function Results({ searchParams }: { searchParams: Promise<Search> }) {
           <label htmlFor="adopt-district" className="sr-only">
             {t("common.district")}
           </label>
-          <NativeSelect
+          <SearchSelect
             key={district?.id ?? "all"}
             id="adopt-district"
             name="district"
-            defaultValue={district?.id ?? ""}
-            className="h-9 min-w-40"
-          >
-            <option value="">{t("adopt.allDistricts")}</option>
-            {DISTRICTS.map((d) => (
-              <option key={d.id} value={d.id}>
-                {name(d)}
-              </option>
-            ))}
-          </NativeSelect>
+            defaultValue={district ? String(district.id) : null}
+            options={DISTRICTS.map((d) => ({
+              value: String(d.id),
+              label: name(d),
+              keywords: locale === "bn" ? d.en : d.bn,
+            }))}
+            placeholder={t("adopt.allDistricts")}
+            clearable
+            className="min-w-48"
+          />
           <Button type="submit" variant="outline" size="sm">
             {t("adopt.filter")}
           </Button>

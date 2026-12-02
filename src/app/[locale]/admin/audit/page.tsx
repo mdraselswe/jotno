@@ -26,7 +26,7 @@ import {
   type AuditGroup,
 } from "@/features/admin";
 import { adminMetadata, AUDIT_PAGE, auditEntries, restoredHides } from "@/features/admin/server";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
 
@@ -39,7 +39,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 async function Audit({ searchParams }: { searchParams: Promise<SP> }) {
   const [sp, locale, t, fmt] = await Promise.all([searchParams, getLocale(), getT(), getFormatter()]);
-  await requireRole(["admin"], locale, localeHref(locale, ROUTES.adminAudit));
+  await requireArea("audit", locale, localeHref(locale, ROUTES.adminAudit));
   const q = one(sp.q).trim().slice(0, 60);
   const group: AuditGroup = (AUDIT_GROUP_KEYS as string[]).includes(one(sp.area))
     ? (one(sp.area) as AuditGroup)

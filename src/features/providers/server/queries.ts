@@ -26,6 +26,8 @@ export interface ProviderCard {
   displayName: string;
   title: string | null;
   photoUrl: string | null;
+  /** For the stand-in picture when there is no photo (only if the vet chose to say). */
+  gender: "female" | "male" | null;
   clinicName: string | null;
   areaBn: string | null;
   areaEn: string | null;
@@ -59,6 +61,7 @@ const cardColumns = {
   displayName: p.displayName,
   title: p.title,
   photoPath: p.photoPath,
+  gender: sql<string | null>`(select pf.gender from profiles pf where pf.id = "providers"."profile_id")`,
   clinicName: p.clinicName,
   areaId: p.areaId,
   areaBn: a.nameBn,
@@ -91,6 +94,7 @@ function toCard(row: Record<string, unknown>, distanceKm: number | null, feature
     displayName: string;
     title: string | null;
     photoPath: string | null;
+    gender: string | null;
     clinicName: string | null;
     areaBn: string | null;
     areaEn: string | null;
@@ -118,6 +122,7 @@ function toCard(row: Record<string, unknown>, distanceKm: number | null, feature
     displayName: r.displayName,
     title: r.title,
     photoUrl: mediaUrl(r.photoPath),
+    gender: r.gender === "female" || r.gender === "male" ? r.gender : null,
     clinicName: r.clinicName,
     areaBn: r.areaBn,
     areaEn: r.areaEn,

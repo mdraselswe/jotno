@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { safeNext } from "./next-path";
+import { safeNext, signInHref } from "./next-path";
 
 describe("safeNext", () => {
   const fallback = "/account";
@@ -25,5 +25,24 @@ describe("safeNext", () => {
     ]) {
       expect(safeNext(bad, fallback, "bn"), String(bad)).toBe(fallback);
     }
+  });
+});
+
+describe("signInHref", () => {
+  it("carries the page the person is on", () => {
+    expect(signInHref("bn", "/vets/dr-x/")).toBe(`/login?next=${encodeURIComponent("/vets/dr-x/")}`);
+    expect(signInHref("en", "/en/vets/dr-x/", "?tab=a")).toBe(
+      `/en/login?next=${encodeURIComponent("/en/vets/dr-x/?tab=a")}`,
+    );
+  });
+
+  it("drops the internal default-locale prefix", () => {
+    expect(signInHref("bn", "/bn/questions/")).toBe(`/login?next=${encodeURIComponent("/questions/")}`);
+  });
+
+  it("adds nothing on the home page or the sign-in pages", () => {
+    expect(signInHref("bn", "/")).toBe("/login");
+    expect(signInHref("en", "/en")).toBe("/en/login");
+    expect(signInHref("bn", "/login/")).toBe("/login");
   });
 });

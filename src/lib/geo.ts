@@ -54,3 +54,40 @@ export function locate(): Promise<{ lat: number; lon: number; accuracy: number }
     );
   });
 }
+
+/** Short share links that only say where they lead once followed (resolved on the server). */
+export const SHORT_MAP_LINK = /^https:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps)\/[\w-]+\/?(?:\?[\w=&%-]*)?$/i;
+
+/**
+ * A point typed or pasted by hand: "23.78, 90.41", or a Google / Apple /
+ * OpenStreetMap link that carries the coordinates. Null when there are none
+ * or they're outside Bangladesh. Short links (maps.app.goo.gl) carry none:
+ * see `SHORT_MAP_LINK`.
+ */
+export function parseMapLocation(input: string): { lat: number; lon: number } | null {
+  const text = decodeURIComponentSafe(input.trim());
+  const num = String.raw`(-?\d{1,3}(?:\.\d+)?)`;
+  const patterns = [
+    // Google's place data: the pin itself, more exact than the camera's "@".
+    new RegExp(String.raw`!3d${num}!4d${num}`),
+    new RegExp(String.raw`@${num},${num}`),
+    new RegExp(String.raw`[?&](?:q|query|ll|destination|daddr|center)=(?:loc:)?${num},\s*${num}`),
+    new RegExp(String.raw`[?&]mlat=${num}&mlon=${num}`),
+    new RegExp(String.raw`#map=\d+/${num}/${num}`),
+    // Plain "lat, lon" (also "lat lon").
+    new RegExp(String.raw`^${num}\s*[,\s]\s*${num}$`),
+  ];
+  for (const re of patterns) {
+    const m = re.exec(text);
+    if (m) return parseNear(`${m[1]},${m[2]}`);
+  }
+  return null;
+}
+
+function decodeURIComponentSafe(s: string): string {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}

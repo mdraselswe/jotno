@@ -7,6 +7,7 @@ import {
   maySwitch,
   needsAutoRefund,
   needsClose,
+  nextWait,
   nudgeStep,
   replyMinutesLeft,
   roleIn,
@@ -99,5 +100,32 @@ describe("nudgeStep", () => {
     expect(nudgeStep(opened, at(19), 30)).toBe(1);
     expect(nudgeStep(opened, at(20), 30)).toBe(2);
     expect(nudgeStep(opened, at(30), 30)).toBe(0);
+  });
+});
+
+describe("waiting longer", () => {
+  const wait = { replyWindowMinutes: 60, extraWaitMinutes: 60, maxWaitMinutes: 240 };
+  const chat = { ...active, kind: "full" as const, handoffAt: null };
+
+  it("pushes the refund an hour later each time, up to the cap", () => {
+    const first = nextWait(chat, at(20), wait);
+    expect(first?.toISOString()).toBe(at(120).toISOString());
+    const third = nextWait({ ...chat, refundAfter: at(180) }, at(100), wait);
+    expect(third?.toISOString()).toBe(at(240).toISOString());
+    expect(nextWait({ ...chat, refundAfter: at(240) }, at(200), wait)).toBeNull();
+  });
+
+  it("not once the vet replied or said they can't, nor after the refund time", () => {
+    expect(nextWait({ ...chat, firstReplyAt: at(5) }, at(20), wait)).toBeNull();
+    expect(nextWait({ ...chat, handoffAt: at(5) }, at(20), wait)).toBeNull();
+    expect(nextWait(chat, at(60), wait)).toBeNull();
+  });
+
+  it("the automatic refund waits for the owner's new time", () => {
+    const p = { openHours: 24, replyWindowMinutes: 60 };
+    const longer = { ...active, refundAfter: at(120) };
+    expect(needsAutoRefund(longer, at(90), p)).toBe(false);
+    expect(needsAutoRefund(longer, at(120), p)).toBe(true);
+    expect(replyMinutesLeft(longer, at(90), p)).toBe(30);
   });
 });

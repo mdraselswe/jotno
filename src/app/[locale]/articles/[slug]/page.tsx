@@ -1,4 +1,4 @@
-import { ArrowLeft, BadgeCheck, Clock, MessageCircle, Stethoscope } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Clock, MessageCircle } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -17,6 +17,7 @@ import {
   ArticleCardSkeleton,
   articleHeadings,
   headingId,
+  plainText,
   readingMinutes,
 } from "@/features/articles";
 import { getArticle, listArticles } from "@/features/articles/server";
@@ -27,6 +28,7 @@ import { contentAlternates } from "@/lib/metadata";
 import { OG_IMAGE_PATH, ogImages } from "@/lib/og";
 import { absoluteUrl, breadcrumbLd, ORGANIZATION_ID } from "@/lib/structured-data";
 import { cn } from "@/lib/utils";
+import { PersonArt } from "@/components/illustrations/person-art";
 
 export async function generateMetadata({
   params,
@@ -37,7 +39,7 @@ export async function generateMetadata({
   // Written in one language: every language's copy points at the page in that one.
   const alternates = contentAlternates(articlePath(slug), locale, a.lang);
   const url = alternates.canonical;
-  const description = a.excerpt ?? a.body.slice(0, 160);
+  const description = a.excerpt ?? plainText(a.body).slice(0, 160);
   return {
     title: a.title,
     description,
@@ -60,12 +62,9 @@ function VetAvatar({ photoUrl, className }: { photoUrl: string | null; className
   ) : (
     <span
       aria-hidden="true"
-      className={cn(
-        "grid shrink-0 place-items-center rounded-full bg-accent text-accent-foreground",
-        className,
-      )}
+      className={cn("grid shrink-0 place-items-center rounded-full bg-secondary", className)}
     >
-      <Stethoscope className="size-1/2" />
+      <PersonArt role="vet" />
     </span>
   );
 }
@@ -123,7 +122,7 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
           "@context": "https://schema.org",
           "@type": "Article",
           headline: a.title,
-          description: a.excerpt ?? a.body.slice(0, 160),
+          description: a.excerpt ?? plainText(a.body).slice(0, 160),
           image: `${site.url}${OG_IMAGE_PATH}`,
           mainEntityOfPage: absoluteUrl(articlePath(slug), isLocale(a.lang) ? a.lang : locale),
           datePublished: a.publishedAt?.toISOString(),

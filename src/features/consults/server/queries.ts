@@ -48,6 +48,8 @@ export interface ConsultView {
   movedTo: { id: string; vetName: string } | null;
   openedAt: Date | null;
   firstReplyAt: Date | null;
+  /** The owner chose to wait longer for the first reply (no refund before this). */
+  refundAfter: Date | null;
   closesAt: Date | null;
   closedAt: Date | null;
   createdAt: Date;
@@ -156,6 +158,7 @@ export async function getConsult(
     movedTo: next[0] ?? null,
     openedAt: row.c.openedAt,
     firstReplyAt: row.c.firstReplyAt,
+    refundAfter: row.c.refundAfter,
     closesAt: row.c.closesAt,
     closedAt: row.c.closedAt,
     createdAt: row.c.createdAt,

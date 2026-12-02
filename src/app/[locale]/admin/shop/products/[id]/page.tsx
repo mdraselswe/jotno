@@ -5,7 +5,7 @@ import { Private, PrivateHeading } from "@/components/layout/private-page";
 import { ButtonLink } from "@/components/ui/button-link";
 import { business } from "@/config";
 import { adminProductPath, productPath, ROUTES } from "@/config/routes";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import { DeleteProductButton, EMPTY_PRODUCT, ProductForm, StockAdjust } from "@/features/shop";
 import { adminProduct, shopCategories } from "@/features/shop/server";
 import type { MessageKey } from "@/i18n";
@@ -34,7 +34,7 @@ async function Product({ params }: { params: Promise<{ id: string }> }) {
   const locale = await getLocale();
   const t = await getT();
   const fmt = await getFormatter();
-  await requireRole(["admin"], locale, localeHref(locale, adminProductPath(id)));
+  await requireArea("shop", locale, localeHref(locale, adminProductPath(id)));
   const categories = await shopCategories(true);
   const galleryMax = business.shop.galleryMax;
   const back = <BackLink href={localeHref(locale, ROUTES.adminProducts)}>{t("shopAdmin.products")}</BackLink>;

@@ -3,7 +3,7 @@
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { actionViewer } from "@/features/auth/server";
+import { actionArea } from "@/features/auth/server";
 import { db, schema } from "@/infrastructure/db";
 import { audit } from "@/infrastructure/db/helpers";
 import { hasBangla, nameKey } from "@/lib/bangla-name";
@@ -38,7 +38,7 @@ async function manualSource(): Promise<string> {
  * row: the number decides which. The link to the notice goes in the audit log.
  */
 export async function saveBvcEntry(input: BvcEntryInput): Promise<AdminResult> {
-  const me = await actionViewer(["admin"]);
+  const me = await actionArea("vets");
   const parsed = entrySchema.safeParse(input);
   if (!me || !parsed.success) return { ok: false, error: "common.notAllowed" };
   const v = parsed.data;
@@ -72,7 +72,7 @@ export async function saveBvcEntry(input: BvcEntryInput): Promise<AdminResult> {
 
 /** Take a row out of the register (typed in by mistake); the audit log keeps what it was. */
 export async function removeBvcEntry(regKey: string): Promise<AdminResult> {
-  const me = await actionViewer(["admin"]);
+  const me = await actionArea("vets");
   if (!me || !/^\d{1,8}$/.test(regKey)) return { ok: false, error: "common.notAllowed" };
   const [gone] = await db()
     .delete(R)

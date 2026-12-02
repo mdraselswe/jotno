@@ -28,7 +28,7 @@ import {
   type ConsultFilter,
   type ConsultRow,
 } from "@/features/admin/server";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import { clock } from "@/features/consults";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
@@ -43,7 +43,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 async function Consults({ searchParams }: { searchParams: Promise<SP> }) {
   const [sp, locale, t, fmt] = await Promise.all([searchParams, getLocale(), getT(), getFormatter()]);
-  await requireRole(["admin"], locale, localeHref(locale, ROUTES.adminConsults));
+  await requireArea("consults", locale, localeHref(locale, ROUTES.adminConsults));
   const q = one(sp.q).trim().slice(0, 60);
   const show = (CONSULT_FILTERS as readonly string[]).includes(one(sp.show))
     ? (one(sp.show) as ConsultFilter)

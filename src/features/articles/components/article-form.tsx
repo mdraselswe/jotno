@@ -13,7 +13,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { SPECIES } from "@/content/geo";
 import { useFormatter, useLocale, useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
-import { readingMinutes } from "../blocks";
+import { plainText, readingMinutes } from "../blocks";
+import { ArticleEditorLazy as ArticleEditor } from "./article-editor-lazy";
 import { deleteArticle, saveArticle } from "../server/actions";
 
 export interface ArticleValues {
@@ -55,7 +56,7 @@ export function ArticleForm({
   const set = (patch: Partial<ArticleValues>) => setV((x) => ({ ...x, ...patch }));
 
   const titleLen = v.title.trim().length;
-  const bodyLen = v.body.trim().length;
+  const bodyLen = plainText(v.body).trim().length;
   const titleShort = titleLen < TITLE_MIN;
   const bodyShort = bodyLen < BODY_MIN;
   const dirty = JSON.stringify(v) !== JSON.stringify(saved);
@@ -117,17 +118,15 @@ export function ArticleForm({
             />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="ar-body">{t("art.body")}</Label>
-            <Textarea
+            <Label id="ar-body-label" htmlFor="ar-body">
+              {t("art.body")}
+            </Label>
+            <ArticleEditor
               id="ar-body"
-              value={v.body}
-              onChange={(e) => set({ body: e.target.value })}
-              rows={18}
-              minLength={BODY_MIN}
-              maxLength={20_000}
-              required
-              aria-describedby="ar-body-count ar-body-hint"
-              className="min-h-80 text-base leading-relaxed"
+              labelledBy="ar-body-label"
+              describedBy="ar-body-count ar-body-hint"
+              initial={initial.body}
+              onChange={(body) => set({ body })}
             />
             <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 text-xs">
               <p id="ar-body-hint" className="max-w-prose text-pretty text-muted-foreground">

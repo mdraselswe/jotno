@@ -28,7 +28,7 @@ import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/com
 import { features, THEME_MODES, type ThemeMode } from "@/config";
 import { FOOTER_LINKS } from "@/config/navigation";
 import { ROUTES, type AppRoute } from "@/config/routes";
-import { ROLE_LABEL, UserAvatar, useAuthUser } from "@/features/auth";
+import { ROLE_LABEL, UserAvatar, SignInLink, useAuthUser } from "@/features/auth";
 import { useTheme } from "@/hooks/use-theme";
 import type { MessageKey } from "@/i18n";
 import { useLocale, useT } from "@/i18n/client";
@@ -188,10 +188,10 @@ export function MobileMenu() {
                   {t("menu.account")}
                 </p>
                 <p className="text-xs text-pretty text-muted-foreground">{t("menu.signInSub")}</p>
-                <ButtonLink href={localeHref(locale, ROUTES.login)} variant="brand" className="w-full">
+                <SignInLink variant="brand" className="w-full">
                   <LogIn aria-hidden="true" />
                   {t("nav.signIn")}
-                </ButtonLink>
+                </SignInLink>
               </div>
             ) : null}
 

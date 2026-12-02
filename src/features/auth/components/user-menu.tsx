@@ -4,6 +4,7 @@ import {
   CalendarDays,
   ChevronRight,
   LayoutDashboard,
+  LifeBuoy,
   LogOut,
   MessagesSquare,
   Package,
@@ -15,8 +16,8 @@ import {
 } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ButtonLink } from "@/components/ui/button-link";
+import { usePathname, useRouter } from "next/navigation";
+import { Suspense } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -35,6 +36,7 @@ import { loadSupabaseBrowser } from "@/infrastructure/supabase/browser-lazy";
 import { localeHref } from "@/lib/locale-href";
 import { cn } from "@/lib/utils";
 import { useAuthUser, type AuthUser } from "./use-auth-user";
+import { SignInLink } from "./sign-in-link";
 import { UserAvatar } from "./user-avatar";
 
 export const ROLE_LABEL: Record<AuthUser["role"], MessageKey> = {
@@ -90,6 +92,17 @@ function MenuLink({
   );
 }
 
+/**
+ * Help, with the page the person is on as `?from=` (URL data, so it streams in
+ * under Suspense and the menu still prerenders on pages with unknown paths).
+ */
+function HelpLink({ href, label }: { href: string; label: string }) {
+  const pathname = usePathname();
+  return (
+    <MenuLink href={`${href}/?from=${encodeURIComponent(pathname)}` as Route} icon={LifeBuoy} label={label} />
+  );
+}
+
 /** Header account control: "Sign in", or the avatar with the account menu. */
 export function UserMenu() {
   const user = useAuthUser();
@@ -100,12 +113,13 @@ export function UserMenu() {
   if (user === undefined) return <Skeleton className="size-10 rounded-full" />;
   if (!user)
     return (
-      <ButtonLink href={localeHref(locale, ROUTES.login)} size="sm" className="min-w-20">
+      <SignInLink size="sm" className="min-w-20">
         {t("nav.signIn")}
-      </ButtonLink>
+      </SignInLink>
     );
 
   const href = (r: AppRoute) => localeHref(locale, r);
+  const help = href(user.role === "vet" ? ROUTES.vetHelp : ROUTES.help);
 
   return (
     <DropdownMenu>
@@ -155,6 +169,9 @@ export function UserMenu() {
         <DropdownMenuSeparator className="my-2" />
         <DropdownMenuGroup className="grid gap-0.5">
           <MenuLink href={href(ROUTES.settings)} icon={Settings} label={t("account.settings")} />
+          <Suspense fallback={<MenuLink href={help} icon={LifeBuoy} label={t("help.nav")} />}>
+            <HelpLink href={help} label={t("help.nav")} />
+          </Suspense>
           <DropdownMenuItem
             variant="destructive"
             onClick={() => void signOut()}

@@ -85,7 +85,7 @@ export function LoginForm() {
   function demo(role: DemoRole) {
     setError(null);
     start(async () => {
-      const result = await demoSignIn(locale, role);
+      const result = await demoSignIn(locale, role, next);
       if (!result.ok) {
         setError(t(result.error));
         return;

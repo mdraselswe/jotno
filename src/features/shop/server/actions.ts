@@ -6,7 +6,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { business } from "@/config";
 import { adminOrderPath, orderPath, ROUTES } from "@/config/routes";
-import { actionViewer } from "@/features/auth/server";
+import type { AdminScope } from "@/features/auth";
+import { actionArea, actionViewer } from "@/features/auth/server";
 import { notify, notifyAdmins } from "@/features/notifications/server";
 import { beginPayment, markPaid, refundPlatform } from "@/features/payments/server";
 import { maxPointsFor } from "@/features/referrals";
@@ -240,8 +241,8 @@ export async function cancelMyOrder(locale: string, id: string): Promise<ShopRes
   return { ok: true };
 }
 
-async function admin() {
-  return actionViewer(["admin"]);
+async function admin(scope: AdminScope) {
+  return actionArea(scope);
 }
 
 const shipSchema = z.object({
@@ -275,7 +276,7 @@ export async function updateOrder(
   action: OrderAction,
   data: { courier?: string; trackingCode?: string; trackingUrl?: string; reason?: string } = {},
 ): Promise<ShopResult> {
-  const me = await admin();
+  const me = await admin("shop");
   if (!me || !uuid.safeParse(id).success) return { ok: false, error: "common.notAllowed" };
   const [o] = await db().select().from(O).where(eq(O.id, id)).limit(1);
   if (!o || !orderActions(o.status).includes(action)) return { ok: false, error: "shop.cantMove" };
@@ -353,7 +354,7 @@ export async function updateOrder(
 
 /** Admin: private note on an order (call notes, address fixes). */
 export async function saveOrderNote(id: string, note: string): Promise<ShopResult> {
-  const me = await admin();
+  const me = await admin("shop");
   if (!me || !uuid.safeParse(id).success) return { ok: false, error: "common.notAllowed" };
   await db()
     .update(O)
@@ -364,7 +365,7 @@ export async function saveOrderNote(id: string, note: string): Promise<ShopResul
 
 /** Admin: stock arrived (+) or a count correction (−). */
 export async function changeStock(productId: string, delta: number, note: string): Promise<ShopResult> {
-  const me = await admin();
+  const me = await admin("shop");
   if (
     !me ||
     !uuid.safeParse(productId).success ||
@@ -407,7 +408,7 @@ export async function saveProduct(
   id: string | null,
   input: ProductInput,
 ): Promise<ShopResult> {
-  const me = await admin();
+  const me = await admin("shop");
   if (!me) return { ok: false, error: "common.notAllowed" };
   const parsed = productSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "shop.productInvalid" };
@@ -472,7 +473,7 @@ export async function saveProduct(
 
 /** Admin: delete a product nobody ordered (orders point at it otherwise: turn it off instead). */
 export async function deleteProduct(locale: string, id: string): Promise<ShopResult> {
-  const me = await admin();
+  const me = await admin("shop");
   if (!me || !z.uuid().safeParse(id).success) return { ok: false, error: "common.notAllowed" };
   const [ordered] = await db()
     .select({ id: schema.orderItems.id })
@@ -508,7 +509,7 @@ export type CategoryInput = z.input<typeof categorySchema>;
 
 /** Admin: add a category (`isNew`) or rename/reorder/hide one (the slug stays: products point at it). */
 export async function saveCategory(isNew: boolean, input: CategoryInput): Promise<ShopResult> {
-  const me = await admin();
+  const me = await admin("shop");
   const parsed = categorySchema.safeParse(input);
   if (!me) return { ok: false, error: "common.notAllowed" };
   if (!parsed.success) return { ok: false, error: "shopAdmin.categoryInvalid" };
@@ -529,7 +530,7 @@ export async function saveCategory(isNew: boolean, input: CategoryInput): Promis
 
 /** Admin: delete a category no product uses. */
 export async function deleteCategory(slug: string): Promise<ShopResult> {
-  const me = await admin();
+  const me = await admin("shop");
   if (!me || !/^[a-z0-9-]{2,30}$/.test(slug)) return { ok: false, error: "common.notAllowed" };
   const [used] = await db().select({ id: PR.id }).from(PR).where(eq(PR.category, slug)).limit(1);
   if (used) return { ok: false, error: "shopAdmin.categoryInUse" };
@@ -560,7 +561,7 @@ export type CouponInput = z.input<typeof couponSchema>;
 
 /** Admin: create or update a discount code. */
 export async function saveCoupon(id: string | null, input: CouponInput): Promise<ShopResult> {
-  const me = await admin();
+  const me = await admin("shop");
   if (!me) return { ok: false, error: "common.notAllowed" };
   const parsed = couponSchema.safeParse(input);
   if (!parsed.success || (parsed.data.kind === "percent" && parsed.data.value > 10_000))

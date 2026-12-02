@@ -11,7 +11,7 @@ import {
 } from "@/components/layout/app-ui";
 import { Private, PrivateHeading } from "@/components/layout/private-page";
 import { ROUTES } from "@/config/routes";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import { AutoRefresh, refundReasonKey, RefundSent, ReviewPayment, WalletMark } from "@/features/payments";
 import { paymentQueues, type QueuedPayment } from "@/features/payments/server";
 import { getSettings } from "@/features/settings/server";
@@ -55,7 +55,7 @@ async function Payments() {
   const locale = await getLocale();
   const t = await getT();
   const fmt = await getFormatter();
-  await requireRole(["admin"], locale, localeHref(locale, ROUTES.adminPayments));
+  await requireArea("payments", locale, localeHref(locale, ROUTES.adminPayments));
   const [{ review, refunds, recent }, settings] = await Promise.all([paymentQueues(locale), getSettings()]);
   const toCheck = review.reduce((n, p) => n + p.amount + p.fee, 0);
   const toRefund = refunds.reduce((n, p) => n + p.amount + p.fee, 0);

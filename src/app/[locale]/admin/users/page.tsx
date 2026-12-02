@@ -25,7 +25,7 @@ import {
 import { listUsers, USERS_PAGE, type UserRoleFilter, adminMetadata } from "@/features/admin/server";
 import { UserAvatar } from "@/features/auth";
 import { mediaUrl } from "@/infrastructure/storage";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
 
@@ -39,7 +39,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 async function Users({ searchParams }: { searchParams: Promise<SP> }) {
   const [sp, locale, t, fmt] = await Promise.all([searchParams, getLocale(), getT(), getFormatter()]);
-  const me = await requireRole(["admin"], locale, localeHref(locale, ROUTES.adminUsers));
+  const me = await requireArea("users", locale, localeHref(locale, ROUTES.adminUsers));
   const q = one(sp.q).trim().slice(0, 60);
   const role = (FILTERS as string[]).includes(one(sp.role)) ? (one(sp.role) as UserRoleFilter) : "all";
   const page = pageParam(one(sp.page));
@@ -66,7 +66,13 @@ async function Users({ searchParams }: { searchParams: Promise<SP> }) {
       cell: (u) => (
         <span className="flex min-w-0 items-center gap-3">
           <UserAvatar
-            user={{ name: u.fullName, email: u.email, avatarUrl: mediaUrl(u.avatarPath) }}
+            user={{
+              name: u.fullName,
+              email: u.email,
+              avatarUrl: mediaUrl(u.avatarPath),
+              role: u.role,
+              gender: u.gender === "female" || u.gender === "male" ? u.gender : null,
+            }}
             className="size-9"
           />
           <span className="grid min-w-0">

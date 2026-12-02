@@ -45,6 +45,8 @@ export async function runConsultJobs(): Promise<{
         eq(C.status, "active"),
         isNull(C.firstReplyAt),
         sql`${C.openedAt} <= now() - make_interval(mins => ${window})`,
+        // The owner chose to wait longer for this vet.
+        sql`(${C.refundAfter} is null or ${C.refundAfter} <= now())`,
         // Never refund in the middle of a call: it may become the reply when it ends.
         sql`not exists (select 1 from calls k where k.consult_id = ${C.id} and k.status = 'active')`,
         // Nor while the owner is paying to move it to another vet (the new vet gets a fresh window).
@@ -100,6 +102,8 @@ async function autoMove(): Promise<number> {
         stillWaiting,
         eq(C.autoReassign, true),
         isNull(C.autoTriedAt),
+        // The owner said they'd rather wait for this vet.
+        isNull(C.refundAfter),
         sql`(${C.handoffAt} is not null or ${switchAfter})`,
       ),
     )

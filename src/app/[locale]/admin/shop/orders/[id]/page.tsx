@@ -14,13 +14,13 @@ import { notFound } from "next/navigation";
 import { SectionCard, StatusBadge } from "@/components/layout/app-ui";
 import { Private, PrivateHeading } from "@/components/layout/private-page";
 import { ButtonAnchor, ButtonLink } from "@/components/ui/button-link";
-import { site } from "@/config";
 import { adminOrderPath, ROUTES } from "@/config/routes";
 import { districtName } from "@/content/places";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import { WalletMark } from "@/features/payments";
 import {
   cancelReasonText,
+  InvoiceSheet,
   OrderControls,
   OrderNote,
   OrderStatusBadge,
@@ -53,7 +53,7 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
   const locale = await getLocale();
   const t = await getT();
   const fmt = await getFormatter();
-  await requireRole(["admin"], locale, localeHref(locale, adminOrderPath(id)));
+  await requireArea("shop", locale, localeHref(locale, adminOrderPath(id)));
   const o = await adminOrder(id);
   if (!o) notFound();
   const cod = o.paymentMethod === "cod";
@@ -137,86 +137,13 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
             </div>
           </SectionCard>
 
-          {/* The invoice: also what prints. */}
-          <section className="grid gap-5 rounded-(--radius-2xl) bg-card p-4 shadow-(--shadow-card) sm:p-6 print:p-0 print:shadow-none print:ring-0">
-            <header className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <p className="font-heading text-lg font-bold">{site.name}</p>
-                <p className="text-sm text-muted-foreground">
-                  {t("shopAdmin.invoice")} #{o.number} · {fmt.date(o.createdAt)}
-                </p>
-              </div>
+          {/* The invoice: also what prints (everything else on the page is print:hidden). */}
+          <div className="grid gap-2">
+            <div className="flex justify-end print:hidden">
               <PrintButton label={t("shopAdmin.print")} />
-            </header>
-            <div className="grid gap-1 text-sm">
-              <p className="font-semibold">{o.name}</p>
-              <p className="text-pretty">
-                {o.address}, {districtName(o.districtId, locale) ?? ""}
-              </p>
-              <p className="tabular-nums">{o.phone}</p>
-              {o.note ? (
-                <p className="mt-1 rounded-(--radius-md) bg-muted/60 px-3 py-2 text-muted-foreground">
-                  “{o.note}”
-                </p>
-              ) : null}
             </div>
-            <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-              <table className="w-full min-w-[20rem] text-sm">
-                <thead className="text-start text-xs text-muted-foreground">
-                  <tr className="border-b">
-                    <th scope="col" className="py-2 pe-3 text-start font-semibold">
-                      {t("shopAdmin.items")}
-                    </th>
-                    <th scope="col" className="py-2 pe-3 text-end font-semibold">
-                      {t("shopAdmin.qty")}
-                    </th>
-                    <th scope="col" className="py-2 text-end font-semibold">
-                      {t("shopAdmin.total")}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {o.items.map((i) => (
-                    <tr key={i.id}>
-                      <td className="py-2.5 pe-3">{i.name}</td>
-                      <td className="py-2.5 pe-3 text-end whitespace-nowrap tabular-nums">
-                        {fmt.number(i.qty)} × {taka(fmt, i.price)}
-                      </td>
-                      <td className="py-2.5 text-end font-medium tabular-nums">
-                        {taka(fmt, i.price * i.qty)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <dl className="ms-auto grid w-full max-w-xs gap-1.5 text-sm">
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted-foreground">{t("shop.subtotal")}</dt>
-                <dd className="tabular-nums">{taka(fmt, o.subtotal)}</dd>
-              </div>
-              {o.discount > 0 ? (
-                <div className="flex justify-between gap-3">
-                  <dt className="text-muted-foreground">
-                    {t("shop.discount")} {o.couponCode ? `(${o.couponCode})` : ""}
-                  </dt>
-                  <dd className="tabular-nums">−{taka(fmt, o.discount)}</dd>
-                </div>
-              ) : null}
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted-foreground">{t("shop.deliveryFee")}</dt>
-                <dd className="tabular-nums">{taka(fmt, o.deliveryFee)}</dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-3 border-t pt-2">
-                <dt className="font-semibold">{t("shop.total")}</dt>
-                <dd className="font-heading text-xl font-bold tabular-nums">{taka(fmt, o.total)}</dd>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-muted-foreground">{t("shop.payBy")}</dt>
-                <dd>{mark(o.paymentMethod)}</dd>
-              </div>
-            </dl>
-          </section>
+            <InvoiceSheet order={o} locale={locale} t={t} fmt={fmt} payment={mark(o.paymentMethod)} />
+          </div>
         </div>
 
         <aside className="grid content-start gap-4 print:hidden">

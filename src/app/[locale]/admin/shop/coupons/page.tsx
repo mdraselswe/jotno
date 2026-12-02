@@ -2,7 +2,7 @@ import { ChevronDown, TicketPercent, TicketPlus } from "lucide-react";
 import { EmptyState, SectionCard, StatusBadge, type BadgeTone } from "@/components/layout/app-ui";
 import { Private, PrivateHeading } from "@/components/layout/private-page";
 import { ROUTES } from "@/config/routes";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import { CouponForm, EMPTY_COUPON, type CouponFormValues } from "@/features/shop";
 import { listCoupons } from "@/features/shop/server";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
@@ -20,7 +20,7 @@ async function Coupons() {
   const locale = await getLocale();
   const t = await getT();
   const fmt = await getFormatter();
-  await requireRole(["admin"], locale, localeHref(locale, ROUTES.adminCoupons));
+  await requireArea("shop", locale, localeHref(locale, ROUTES.adminCoupons));
   const coupons = await listCoupons();
   const now = new Date();
   return (

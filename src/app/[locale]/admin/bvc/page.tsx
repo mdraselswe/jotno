@@ -13,7 +13,7 @@ import { SuspenseReveal } from "@/components/motion/suspense-reveal";
 import { ROUTES } from "@/config/routes";
 import { AdminListSkeleton, AdminSearch, BvcEntryForm, listHref, RemoveBvcButton } from "@/features/admin";
 import { adminMetadata, bvcOverview, bvcSearch } from "@/features/admin/server";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
 
@@ -26,7 +26,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 async function Register({ searchParams }: { searchParams: Promise<SP> }) {
   const [sp, locale, t, fmt] = await Promise.all([searchParams, getLocale(), getT(), getFormatter()]);
-  await requireRole(["admin"], locale, localeHref(locale, ROUTES.adminBvc));
+  await requireArea("vets", locale, localeHref(locale, ROUTES.adminBvc));
   const q = one(sp.q).trim().slice(0, 60);
   const [overview, rows] = await Promise.all([bvcOverview(), bvcSearch(q)]);
   const base = localeHref(locale, ROUTES.adminBvc);

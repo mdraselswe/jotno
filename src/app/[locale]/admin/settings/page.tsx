@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/layout/app-ui";
 import { SuspenseReveal } from "@/components/motion/suspense-reveal";
 import { ROUTES } from "@/config/routes";
 import { AdminFormSkeleton } from "@/features/admin";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import { SettingsForm } from "@/features/settings";
 import { getSettings } from "@/features/settings/server";
 import { getLocale, getT } from "@/i18n/server";
@@ -16,7 +16,7 @@ export async function generateMetadata() {
 
 async function Settings() {
   const [locale, t] = await Promise.all([getLocale(), getT()]);
-  await requireRole(["admin"], locale, localeHref(locale, ROUTES.adminSettings));
+  await requireArea("settings", locale, localeHref(locale, ROUTES.adminSettings));
   const settings = await getSettings();
   return (
     <div className="grid max-w-6xl gap-6">

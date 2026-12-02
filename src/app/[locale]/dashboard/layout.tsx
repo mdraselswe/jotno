@@ -14,6 +14,7 @@ const LINKS: readonly SectionLink[] = [
   { href: ROUTES.vetFeatured, label: "vet.featured", icon: "featured" },
   { href: ROUTES.vetPromote, label: "grow.nav.promote", icon: "promote" },
   { href: ROUTES.vetProfile, label: "vet.profile", icon: "profile", group: "section.group.setup" },
+  { href: ROUTES.vetHelp, label: "help.nav", icon: "help" },
 ];
 
 export default function DashboardLayout({ children }: LayoutProps<"/[locale]/dashboard">) {

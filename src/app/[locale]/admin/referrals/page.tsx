@@ -15,7 +15,7 @@ import { business } from "@/config";
 import { ROUTES } from "@/config/routes";
 import { AdminListSkeleton } from "@/features/admin";
 import { adminMetadata } from "@/features/admin/server";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import { InviteStatusButton, levelFor, LevelBadge } from "@/features/referrals";
 import { inviteOverview, type InviteLeader, type InviteRow } from "@/features/referrals/server";
 import type { MessageKey } from "@/i18n";
@@ -35,7 +35,7 @@ const FLAG: Record<string, MessageKey> = {
 
 async function Referrals({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
   const [locale, t, fmt, sp] = await Promise.all([getLocale(), getT(), getFormatter(), searchParams]);
-  await requireRole(["admin"], locale, localeHref(locale, ROUTES.adminReferrals));
+  await requireArea("referrals", locale, localeHref(locale, ROUTES.adminReferrals));
   const filter = sp.show === "flagged" ? "flagged" : "all";
   const data = await inviteOverview(filter);
   const base = localeHref(locale, ROUTES.adminReferrals);

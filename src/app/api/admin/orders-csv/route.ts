@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getViewer } from "@/features/auth/server";
+import { actionArea } from "@/features/auth/server";
 import { ordersForExport } from "@/features/shop/server";
 
 /** Admin: orders as CSV for accounting (default the last 31 days; ?from=YYYY-MM-DD&to=YYYY-MM-DD). */
 export async function GET(request: NextRequest) {
-  const viewer = await getViewer();
-  if (viewer?.role !== "admin") return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  const viewer = await actionArea("shop");
+  if (!viewer) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   const day = /^\d{4}-\d{2}-\d{2}$/;
   const from = request.nextUrl.searchParams.get("from");
   const to = request.nextUrl.searchParams.get("to");

@@ -19,7 +19,7 @@ import {
   pageParam,
 } from "@/features/admin";
 import { ADMIN_PAGE, adminMetadata, listAppointments, type AppointmentFilter } from "@/features/admin/server";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
 import { taka } from "@/lib/money";
@@ -34,7 +34,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 async function Appointments({ searchParams }: { searchParams: Promise<SP> }) {
   const [sp, locale, t, fmt] = await Promise.all([searchParams, getLocale(), getT(), getFormatter()]);
-  await requireRole(["admin"], locale, localeHref(locale, ROUTES.adminAppointments));
+  await requireArea("appointments", locale, localeHref(locale, ROUTES.adminAppointments));
   const raw = one(sp.show);
   const show = (FILTERS as string[]).includes(raw) ? (raw as AppointmentFilter) : "upcoming";
   const page = pageParam(one(sp.page));

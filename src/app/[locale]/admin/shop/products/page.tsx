@@ -12,7 +12,7 @@ import {
 import { Private, PrivateHeading } from "@/components/layout/private-page";
 import { ButtonLink } from "@/components/ui/button-link";
 import { adminProductPath, ROUTES } from "@/config/routes";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import { categoryLabel, ProductThumb } from "@/features/shop";
 import { adminProducts, shopCategories } from "@/features/shop/server";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
@@ -38,7 +38,7 @@ async function Products({
   const locale = await getLocale();
   const t = await getT();
   const fmt = await getFormatter();
-  await requireRole(["admin"], locale, localeHref(locale, ROUTES.adminProducts));
+  await requireArea("shop", locale, localeHref(locale, ROUTES.adminProducts));
   const [products, categories] = await Promise.all([adminProducts(), shopCategories(true)]);
   const raw = one(sp.view);
   const view: View = (VIEWS as readonly string[]).includes(raw ?? "") ? (raw as View) : "all";

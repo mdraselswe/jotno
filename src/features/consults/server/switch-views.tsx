@@ -10,7 +10,14 @@ import { usesGateway } from "@/infrastructure/payments";
 import { mediaUrl } from "@/infrastructure/storage";
 import { localeHref } from "@/lib/locale-href";
 import { taka } from "@/lib/money";
-import { HandOffButton, RefundNowButton, SwitchVetList, type SwitchOption } from "../components/switch-vet";
+import {
+  HandOffButton,
+  RefundNowButton,
+  SwitchVetList,
+  WaitLongerButton,
+  type SwitchOption,
+} from "../components/switch-vet";
+import { nextWait, refundDeadline } from "../rules";
 
 type T = Awaited<ReturnType<typeof getT>>;
 type Fmt = Awaited<ReturnType<typeof getFormatter>>;
@@ -50,6 +57,7 @@ export async function SwitchVetPanel({
   openedAt,
   handoffAt,
   handoffTo,
+  refundAfter = null,
 }: {
   consultId: string;
   ownerId: string;
@@ -59,6 +67,8 @@ export async function SwitchVetPanel({
   openedAt: Date;
   handoffAt: Date | null;
   handoffTo: string[];
+  /** The owner already chose to wait longer (the refund moved to then). */
+  refundAfter?: Date | null;
 }) {
   const [t, fmt] = await Promise.all([getT(), getFormatter()]);
   const vets = orderChoices(
@@ -67,7 +77,22 @@ export async function SwitchVetPanel({
     handoffTo,
   ).slice(0, 6);
   const options = vets.map((v) => optionFor(v, paid, t, fmt, vetName));
-  const refundBy = new Date(openedAt.getTime() + business.consult.replyWindowMinutes * 60_000);
+  const refundBy = refundDeadline({ openedAt, refundAfter }, business.consult.replyWindowMinutes) ?? openedAt;
+  // The vet said they can't: waiting longer for them makes no sense.
+  const canWait =
+    nextWait(
+      {
+        status: "active",
+        kind: "full",
+        openedAt,
+        refundAfter,
+        handoffAt,
+        firstReplyAt: null,
+        closesAt: null,
+      },
+      new Date(),
+      business.consult,
+    ) !== null;
   const anyDue = options.some((o) => !o.free);
 
   return (
@@ -88,6 +113,12 @@ export async function SwitchVetPanel({
           })}
         </span>
       </p>
+      {canWait ? (
+        <div className="grid gap-1.5 ps-6">
+          <WaitLongerButton consultId={consultId} />
+          <p className="text-xs text-pretty text-muted-foreground">{t("switch.waitMoreHint")}</p>
+        </div>
+      ) : null}
       <div className="grid gap-2">
         <h3 className="text-sm font-semibold">{t("switch.other")}</h3>
         {options.length > 0 ? (

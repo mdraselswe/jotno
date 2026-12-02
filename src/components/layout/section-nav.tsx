@@ -13,6 +13,7 @@ import {
   Gauge,
   Gift,
   HandCoins,
+  LifeBuoy,
   HeartHandshake,
   LayoutDashboard,
   MessageCircleQuestion,
@@ -72,6 +73,7 @@ export const SECTION_ICONS = {
   promote: Share2,
   quick: Siren,
   adoption: HeartHandshake,
+  help: LifeBuoy,
 } satisfies Record<string, LucideIcon>;
 
 export type SectionIcon = keyof typeof SECTION_ICONS;
@@ -84,6 +86,8 @@ export interface SectionLink {
   group?: MessageKey;
   /** Only this exact page counts as current (for the section's home). */
   exact?: boolean;
+  /** The admin area it belongs to (admin menu only; hidden from admins without it). */
+  area?: string;
 }
 
 /**

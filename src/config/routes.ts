@@ -40,6 +40,7 @@ export const ROUTES = {
   settings: "/account/settings",
   invite: "/account/invite",
   myAdoptions: "/account/adoption",
+  help: "/account/help",
   newAdoption: "/account/adoption/new",
   chat: "/chat",
   // Vet
@@ -56,6 +57,7 @@ export const ROUTES = {
   vetPromote: "/dashboard/promote",
   vetPoster: "/dashboard/promote/poster",
   vetQuick: "/dashboard/quick",
+  vetHelp: "/dashboard/help",
   // Admin
   admin: "/admin",
   adminVets: "/admin/vets",
@@ -76,6 +78,8 @@ export const ROUTES = {
   adminConsults: "/admin/consults",
   adminReferrals: "/admin/referrals",
   adminBvc: "/admin/bvc",
+  adminHelp: "/admin/help",
+  adminTeam: "/admin/team",
   /** Design-system preview, development only (not in the sitemap; robots.txt disallows it). */
   dev: "/dev",
 } as const;
@@ -124,11 +128,15 @@ export const consultStartPath = (slug: string) => `/vet/${slug}/consult`;
 export const bookPath = (slug: string) => `/vet/${slug}/book`;
 export const adminVetPath = (id: string) => `/admin/vets/${id}`;
 export const adminConsultPath = (id: string) => `/admin/consults/${id}`;
+export const adminHelpPath = (id: string) => `/admin/help/${id}`;
+/** One help request, in the asker's own section (owners: account, vets: dashboard). */
+export const helpTicketPath = (id: string, vet = false) => `${vet ? "/dashboard" : "/account"}/help/${id}`;
 export const prescriptionPath = (consultId: string) => `/chat/${consultId}/prescription`;
 export const vetArticlePath = (id: string) => `/dashboard/articles/${id}`;
 export const adminProductPath = (id: string) => `/admin/shop/products/${id}`;
 export const adminOrderPath = (id: string) => `/admin/shop/orders/${id}`;
 export const orderPath = (id: string) => `/account/orders/${id}`;
+export const orderInvoicePath = (id: string) => `/account/orders/${id}/invoice`;
 export const payPath = (paymentId: string) => `/pay/${paymentId}`;
 export const quickRequestPath = (id: string) => `/account/quick/${id}`;
 export const adoptPath = (id: string) => `/adopt/${id}`;

@@ -116,6 +116,8 @@ export const AUDIT_GROUPS = {
   money: ["payment.", "payout."],
   shop: ["order.", "product.", "stock.", "coupon.", "category."],
   content: ["article.", "settings."],
+  team: ["admin."],
+  help: ["help."],
 } as const satisfies Record<string, readonly string[]>;
 export type AuditGroup = keyof typeof AUDIT_GROUPS;
 export const AUDIT_GROUP_KEYS = Object.keys(AUDIT_GROUPS) as AuditGroup[];

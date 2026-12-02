@@ -13,7 +13,7 @@ import { business } from "@/config";
 import { adminConsultPath, adminVetPath, ROUTES } from "@/config/routes";
 import { AdminListSkeleton, PayoutForm, RefundButton } from "@/features/admin";
 import { payoutQueue, recentPayouts, recentRefundable } from "@/features/admin/server";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import { PayoutAccountView } from "@/features/providers";
 import { payoutAccountsFor } from "@/features/providers/server";
 import { plural, type MessageKey } from "@/i18n";
@@ -35,7 +35,7 @@ const METHOD: Record<string, MessageKey> = {
 
 async function Payouts() {
   const [locale, t, fmt] = await Promise.all([getLocale(), getT(), getFormatter()]);
-  await requireRole(["admin"], locale, localeHref(locale, ROUTES.adminPayouts));
+  await requireArea("payments", locale, localeHref(locale, ROUTES.adminPayouts));
   const [queue, done, refundable] = await Promise.all([payoutQueue(), recentPayouts(), recentRefundable()]);
   // Where each vet wants the money (private; admins only).
   const accounts = await payoutAccountsFor(queue.map((v) => v.providerId));

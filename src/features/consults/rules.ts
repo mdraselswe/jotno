@@ -16,6 +16,8 @@ export interface ConsultTimes {
   openedAt: Date | null;
   firstReplyAt: Date | null;
   closesAt: Date | null;
+  /** The owner chose to wait longer: no automatic refund before this. */
+  refundAfter?: Date | null;
 }
 
 export interface ConsultPolicy {
@@ -31,14 +33,38 @@ export function closesAt(openedAt: Date, policy: ConsultPolicy): Date {
   return new Date(openedAt.getTime() + policy.openHours * 60 * MINUTE);
 }
 
-/** Active, the vet never replied, and the reply window has passed. */
+/** When the automatic refund happens if the vet still hasn't replied (the owner may have pushed it later). */
+export function refundDeadline(
+  c: Pick<ConsultTimes, "openedAt" | "refundAfter">,
+  replyWindowMinutes: number,
+): Date | null {
+  if (!c.openedAt) return null;
+  const usual = c.openedAt.getTime() + replyWindowMinutes * MINUTE;
+  return new Date(Math.max(usual, c.refundAfter?.getTime() ?? 0));
+}
+
+/** Active, the vet never replied, and the reply window (or the extra wait) has passed. */
 export function needsAutoRefund(c: ConsultTimes, now: Date, policy: ConsultPolicy): boolean {
-  return (
-    c.status === "active" &&
-    c.firstReplyAt === null &&
-    c.openedAt !== null &&
-    now.getTime() - c.openedAt.getTime() >= policy.replyWindowMinutes * MINUTE
-  );
+  const due = refundDeadline(c, policy.replyWindowMinutes);
+  return c.status === "active" && c.firstReplyAt === null && due !== null && now >= due;
+}
+
+/**
+ * "I'll wait longer for this vet": still no reply, the vet hasn't said they
+ * can't, and the refund can still move later without passing the cap.
+ * Returns the new refund time, or null when it can't be pushed.
+ */
+export function nextWait(
+  c: SwitchState,
+  now: Date,
+  wait: { replyWindowMinutes: number; extraWaitMinutes: number; maxWaitMinutes: number },
+): Date | null {
+  if (c.status !== "active" || c.kind !== "full" || c.firstReplyAt || c.handoffAt || !c.openedAt) return null;
+  const due = refundDeadline(c, wait.replyWindowMinutes);
+  if (!due || due <= now) return null;
+  const cap = c.openedAt.getTime() + wait.maxWaitMinutes * MINUTE;
+  const next = Math.min(due.getTime() + wait.extraWaitMinutes * MINUTE, cap);
+  return next > due.getTime() ? new Date(next) : null;
 }
 
 /** Active and its time is over (and it is not a refund case). */
@@ -59,8 +85,9 @@ export function canSend(
 /** Minutes left for the vet to reply before the automatic refund (null when not relevant). */
 export function replyMinutesLeft(c: ConsultTimes, now: Date, policy: ConsultPolicy): number | null {
   if (c.status !== "active" || c.firstReplyAt || !c.openedAt) return null;
-  const left = policy.replyWindowMinutes - (now.getTime() - c.openedAt.getTime()) / MINUTE;
-  return Math.max(0, Math.ceil(left));
+  const due = refundDeadline(c, policy.replyWindowMinutes);
+  if (!due) return null;
+  return Math.max(0, Math.ceil((due.getTime() - now.getTime()) / MINUTE));
 }
 
 export type ConsultRole = "owner" | "vet" | null;

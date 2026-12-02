@@ -8,7 +8,8 @@ import { business } from "@/config";
 import { articlePath, districtPath, ROUTES, vetPath } from "@/config/routes";
 import { DISTRICTS } from "@/content/geo";
 import { districtSlug } from "@/content/places";
-import { actionViewer, setRole, type Role } from "@/features/auth/server";
+import type { AdminScope } from "@/features/auth";
+import { actionArea, setRole, type Role } from "@/features/auth/server";
 import { notify } from "@/features/notifications/server";
 import { canPayout, vetBalance } from "@/features/payments";
 import { refundConsult, refundPlatform } from "@/features/payments/server";
@@ -27,8 +28,8 @@ const P = schema.providers;
 export type AdminResult = { ok: true } | { ok: false; error: MessageKey };
 const uuid = z.uuid();
 
-async function admin() {
-  return actionViewer(["admin"]);
+async function admin(scope: AdminScope) {
+  return actionArea(scope);
 }
 
 /** The vet's account and the language they use the app in (for pushes sent outside their own request). */
@@ -66,7 +67,7 @@ export async function verifyProvider(
   providerId: string,
   checks: readonly string[] = [],
 ): Promise<AdminResult> {
-  const me = await admin();
+  const me = await admin("vets");
   const ticked = checksSchema.safeParse([...new Set(checks)]);
   if (!me || !uuid.safeParse(providerId).success || !ticked.success)
     return { ok: false, error: "common.notAllowed" };
@@ -117,7 +118,7 @@ export async function verifyProvider(
 }
 
 export async function rejectProvider(providerId: string, reason: string): Promise<AdminResult> {
-  const me = await admin();
+  const me = await admin("vets");
   if (!me || !uuid.safeParse(providerId).success) return { ok: false, error: "common.notAllowed" };
   const why = reasonSchema.safeParse(reason);
   if (!why.success) return { ok: false, error: "adminui.reasonShort" };
@@ -137,7 +138,7 @@ export async function rejectProvider(providerId: string, reason: string): Promis
 }
 
 export async function suspendProvider(providerId: string, reason: string): Promise<AdminResult> {
-  const me = await admin();
+  const me = await admin("vets");
   if (!me || !uuid.safeParse(providerId).success) return { ok: false, error: "common.notAllowed" };
   const why = reasonSchema.safeParse(reason);
   if (!why.success) return { ok: false, error: "adminui.reasonShort" };
@@ -157,7 +158,7 @@ const featuredSchema = z.object({
 });
 
 export async function addFeatured(input: z.input<typeof featuredSchema>): Promise<AdminResult> {
-  const me = await admin();
+  const me = await admin("featured");
   const parsed = featuredSchema.safeParse(input);
   if (!me || !parsed.success) return { ok: false, error: "common.notAllowed" };
   const { providerId, districtId, days } = parsed.data;
@@ -192,7 +193,7 @@ export async function addFeatured(input: z.input<typeof featuredSchema>): Promis
 }
 
 export async function endFeatured(id: string): Promise<AdminResult> {
-  const me = await admin();
+  const me = await admin("featured");
   if (!me || !uuid.safeParse(id).success) return { ok: false, error: "common.notAllowed" };
   await db().update(schema.featuredSlots).set({ endsAt: new Date() }).where(eq(schema.featuredSlots.id, id));
   await audit(me.id, "featured.end", "featured", id);
@@ -215,7 +216,7 @@ const PAYOUT_METHOD_LABEL: Record<z.infer<typeof payoutSchema>["method"], Messag
 
 /** Records a payout that was sent by hand (bKash/Nagad/bank) and debits the vet's ledger. */
 export async function recordPayout(input: z.input<typeof payoutSchema>): Promise<AdminResult> {
-  const me = await admin();
+  const me = await admin("payments");
   const parsed = payoutSchema.safeParse(input);
   if (!me || !parsed.success) return { ok: false, error: "common.notAllowed" };
   const v = parsed.data;
@@ -278,7 +279,7 @@ export async function recordPayout(input: z.input<typeof payoutSchema>): Promise
 }
 
 export async function adminRefund(consultId: string, reason: string): Promise<AdminResult> {
-  const me = await admin();
+  const me = await admin("consults");
   if (!me || !uuid.safeParse(consultId).success) return { ok: false, error: "common.notAllowed" };
   const done = await refundConsult(consultId, reason.trim() || "admin", me.id);
   revalidatePath("/", "layout");
@@ -291,7 +292,7 @@ export async function adminRefund(consultId: string, reason: string): Promise<Ad
  * it), but the audit entry keeps a full copy so `restoreHidden` can put it back.
  */
 export async function resolveReport(id: string, hide: boolean): Promise<AdminResult> {
-  const me = await admin();
+  const me = await admin("reports");
   if (!me || !uuid.safeParse(id).success) return { ok: false, error: "common.notAllowed" };
   const meta = await db().transaction(async (tx) => {
     const [report] = await tx
@@ -382,7 +383,7 @@ async function rowExists(table: "questions" | "providers" | "profiles" | "consul
  * with an answer stay gone.
  */
 export async function restoreHidden(auditId: number): Promise<AdminResult> {
-  const me = await admin();
+  const me = await admin("reports");
   if (!me || me.role !== "admin" || !Number.isSafeInteger(auditId) || auditId < 1)
     return { ok: false, error: "common.notAllowed" };
   const A = schema.auditLog;
@@ -484,7 +485,7 @@ export async function restoreHidden(auditId: number): Promise<AdminResult> {
 
 /** Signed URL to a vet's verification document (admins only). */
 export async function adminDocumentUrl(documentId: string): Promise<string | null> {
-  const me = await admin();
+  const me = await admin("vets");
   if (!me || !uuid.safeParse(documentId).success) return null;
   const [doc] = await db()
     .select({ path: schema.providerDocuments.path })
@@ -505,7 +506,7 @@ const ROLES = ["owner", "vet", "admin"] as const satisfies readonly Role[];
  * the first time they open the dashboard.
  */
 export async function changeUserRole(userId: string, role: string): Promise<AdminResult> {
-  const me = await admin();
+  const me = await admin("users");
   if (!me || me.role !== "admin" || !uuid.safeParse(userId).success)
     return { ok: false, error: "common.notAllowed" };
   if (userId === me.id) return { ok: false, error: "manage.notYourself" };
@@ -517,7 +518,14 @@ export async function changeUserRole(userId: string, role: string): Promise<Admi
     .limit(1);
   if (!before) return { ok: false, error: "common.notAllowed" };
   if (before.role === role) return { ok: true };
+  // Making or unmaking an admin is the super admins' call (the team page).
+  if ((role === "admin" || before.role === "admin") && !(await actionArea("team")))
+    return { ok: false, error: "team.superOnly" };
   await setRole(userId, role as Role);
+  if (before.role === "admin") {
+    await db().delete(schema.adminGrants).where(eq(schema.adminGrants.adminId, userId));
+    await db().update(schema.profiles).set({ superAdmin: false }).where(eq(schema.profiles.id, userId));
+  }
   if (before.role === "vet" && role === "owner")
     await db()
       .update(P)
@@ -530,10 +538,16 @@ export async function changeUserRole(userId: string, role: string): Promise<Admi
 
 /** Admin: block (or unblock) sign-in. A blocked person is signed out on their next page load. */
 export async function setUserBlocked(userId: string, blocked: boolean): Promise<AdminResult> {
-  const me = await admin();
+  const me = await admin("users");
   if (!me || me.role !== "admin" || !uuid.safeParse(userId).success)
     return { ok: false, error: "common.notAllowed" };
   if (userId === me.id) return { ok: false, error: "manage.notYourself" };
+  const [target] = await db()
+    .select({ role: schema.profiles.role })
+    .from(schema.profiles)
+    .where(eq(schema.profiles.id, userId))
+    .limit(1);
+  if (target?.role === "admin" && !(await actionArea("team"))) return { ok: false, error: "team.superOnly" };
   const { error } = await supabaseAdmin().auth.admin.updateUserById(userId, {
     ban_duration: blocked ? "876000h" : "none",
   });
@@ -546,7 +560,7 @@ export async function setUserBlocked(userId: string, blocked: boolean): Promise<
 
 /** Admin: take an article down (back to draft) or put it back up. */
 export async function setArticlePublished(articleId: string, publish: boolean): Promise<AdminResult> {
-  const me = await admin();
+  const me = await admin("articles");
   if (!me || me.role !== "admin" || !uuid.safeParse(articleId).success)
     return { ok: false, error: "common.notAllowed" };
   const AR = schema.articles;
@@ -577,7 +591,7 @@ export async function setArticlePublished(articleId: string, publish: boolean): 
 }
 
 export async function adminDeleteArticle(articleId: string): Promise<AdminResult> {
-  const me = await admin();
+  const me = await admin("articles");
   if (!me || me.role !== "admin" || !uuid.safeParse(articleId).success)
     return { ok: false, error: "common.notAllowed" };
   const [row] = await db()
@@ -592,7 +606,7 @@ export async function adminDeleteArticle(articleId: string): Promise<AdminResult
 
 /** Admin: cancel a visit for the vet or owner; a paid booking fee goes to the refund queue. */
 export async function adminCancelAppointment(id: string, reason: string): Promise<AdminResult> {
-  const me = await admin();
+  const me = await admin("appointments");
   const why = reason.trim().slice(0, 200);
   if (!me || me.role !== "admin" || !uuid.safeParse(id).success)
     return { ok: false, error: "common.notAllowed" };
@@ -639,7 +653,7 @@ const readSchema = z.object({ consultId: z.uuid(), reason: z.string().trim().min
  * consult's timeline, and the access lasts 30 minutes.
  */
 export async function openConsultTranscript(consultId: string, reason: string): Promise<AdminResult> {
-  const me = await admin();
+  const me = await admin("consults");
   const parsed = readSchema.safeParse({ consultId, reason });
   if (!me) return { ok: false, error: "common.notAllowed" };
   if (!parsed.success) return { ok: false, error: "monitor.reasonShort" };

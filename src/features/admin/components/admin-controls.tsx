@@ -35,6 +35,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { SearchSelect } from "@/components/forms/search-select";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
@@ -69,7 +70,7 @@ import { VERIFY_CHECKS, verifyBlock, verifyOverrides, type VerifyCheck } from ".
 type Variant = "default" | "brand" | "outline" | "secondary" | "ghost" | "destructive";
 type Size = "default" | "sm" | "lg";
 
-function useAction() {
+export function useAction() {
   const t = useT();
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -90,7 +91,7 @@ function useAction() {
  * `reason` is set, asks why: the reason goes to the person and the audit
  * log), then runs the action. Used for everything that is hard to undo.
  */
-function ConfirmAction({
+export function ConfirmAction({
   label,
   icon: Icon,
   variant = "outline",
@@ -377,28 +378,27 @@ export function FeaturedForm({ vets }: { vets: { id: string; name: string; distr
     >
       <div className="grid gap-2 sm:col-span-2 lg:col-span-1">
         <Label htmlFor={`${id}-vet`}>{t("admin.vet")}</Label>
-        <NativeSelect id={`${id}-vet`} value={providerId} onChange={(e) => setProviderId(e.target.value)}>
-          {vets.map((v) => (
-            <option key={v.id} value={v.id}>
-              {v.name}
-            </option>
-          ))}
-        </NativeSelect>
+        <SearchSelect
+          id={`${id}-vet`}
+          value={providerId}
+          onChange={(v) => setProviderId(v ?? "")}
+          options={vets.map((v) => ({ value: v.id, label: v.name }))}
+        />
       </div>
       <div className="grid gap-2">
         <Label htmlFor={`${id}-district`}>{t("common.district")}</Label>
-        <NativeSelect
+        <SearchSelect
           id={`${id}-district`}
-          value={districtId}
-          onChange={(e) => setDistrictId(e.target.value)}
-        >
-          <option value="">{t("adminui.featured.everywhere")}</option>
-          {districts.map((d) => (
-            <option key={d.id} value={d.id}>
-              {locale === "bn" ? d.bn : d.en}
-            </option>
-          ))}
-        </NativeSelect>
+          value={districtId || null}
+          onChange={(v) => setDistrictId(v ?? "")}
+          options={districts.map((d) => ({
+            value: String(d.id),
+            label: locale === "bn" ? d.bn : d.en,
+            keywords: locale === "bn" ? d.en : d.bn,
+          }))}
+          placeholder={t("adminui.featured.everywhere")}
+          clearable
+        />
       </div>
       <div className="grid gap-2">
         <Label htmlFor={`${id}-days`}>{t("admin.days")}</Label>

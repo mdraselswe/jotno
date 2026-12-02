@@ -103,6 +103,7 @@ export type DemoRole = keyof typeof DEMO_ACCOUNTS;
 export async function demoSignIn(
   locale: string,
   role: DemoRole,
+  next?: string | null,
 ): Promise<{ ok: true; url: string } | { ok: false; error: MessageKey }> {
   if (
     !publicEnv.NEXT_PUBLIC_DEMO ||
@@ -120,7 +121,7 @@ export async function demoSignIn(
   });
   if (error) return { ok: false, error: "common.genericError" };
   const home = role === "admin" ? ROUTES.admin : role === "vet" ? ROUTES.dashboard : ROUTES.account;
-  return { ok: true, url: localeHref(locale, home) };
+  return { ok: true, url: safeNext(next, localeHref(locale, home), locale) };
 }
 
 export async function signOut(locale: string): Promise<void> {
@@ -181,9 +182,10 @@ export async function completeOnboarding(
   redirect(safeNext(next, localeHref(locale, role === "vet" ? ROUTES.dashboard : ROUTES.account), locale));
 }
 
-const profileSchema = onboardingSchema
-  .omit({ role: true })
-  .extend({ avatarPath: z.string().max(200).nullable().optional() });
+const profileSchema = onboardingSchema.omit({ role: true }).extend({
+  avatarPath: z.string().max(200).nullable().optional(),
+  gender: z.enum(["female", "male"]).nullable().optional(),
+});
 
 /** Settings page: name, phone, home area and photo. */
 export async function updateProfile(input: z.input<typeof profileSchema>): Promise<AuthResult> {
@@ -205,6 +207,7 @@ export async function updateProfile(input: z.input<typeof profileSchema>): Promi
       homeDistrictId: parsed.data.districtId ?? null,
       homeAreaId: parsed.data.areaId ?? null,
       avatarPath,
+      ...(parsed.data.gender === undefined ? {} : { gender: parsed.data.gender }),
     })
     .where(eq(schema.profiles.id, viewer.id));
   if (avatarPath !== viewer.avatarPath) {
@@ -220,6 +223,7 @@ export async function updateProfile(input: z.input<typeof profileSchema>): Promi
 export interface HeaderProfile {
   name: string | null;
   avatarUrl: string | null;
+  gender: "female" | "male" | null;
 }
 
 /**
@@ -246,5 +250,5 @@ export async function headerProfile(): Promise<HeaderProfile | null> {
     const google = meta.avatar_url ?? meta.picture;
     avatarUrl = typeof google === "string" && google.startsWith("https://") ? google : null;
   }
-  return { name: viewer.fullName, avatarUrl };
+  return { name: viewer.fullName, avatarUrl, gender: viewer.gender };
 }

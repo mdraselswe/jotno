@@ -313,33 +313,36 @@ async function Overview() {
               }
             />
           ) : (
-            waiting
-              .slice(0, 5)
-              .map((c, i) => (
-                <GroupedRow
-                  key={c.id}
-                  className="rv"
-                  style={{ "--i": i } as CSSProperties}
-                  href={href(chatPath(c.id))}
-                  lead={
-                    <UserAvatar
-                      user={{ name: c.otherName, email: null, avatarUrl: c.otherPhoto ?? null }}
-                      className="size-[2.125rem]"
-                    />
-                  }
-                  title={c.otherName ?? "—"}
-                  sub={`${fmt.date(c.createdAt, { hour: "numeric", minute: "2-digit" })} · ${c.summary}`}
-                  trail={
-                    !c.firstReplyAt ? (
-                      <StatusBadge tone="danger">{t("consult.new")}</StatusBadge>
-                    ) : c.unread > 0 ? (
-                      <StatusBadge tone="primary">
-                        {t("vetui.waiting.unread", { n: fmt.number(c.unread) })}
-                      </StatusBadge>
-                    ) : undefined
-                  }
-                />
-              ))
+            waiting.slice(0, 5).map((c, i) => (
+              <GroupedRow
+                key={c.id}
+                className="rv"
+                style={{ "--i": i } as CSSProperties}
+                href={href(chatPath(c.id))}
+                lead={
+                  <UserAvatar
+                    user={{
+                      name: c.otherName,
+                      email: null,
+                      avatarUrl: c.otherPhoto ?? null,
+                      role: "owner",
+                    }}
+                    className="size-[2.125rem]"
+                  />
+                }
+                title={c.otherName ?? "—"}
+                sub={`${fmt.date(c.createdAt, { hour: "numeric", minute: "2-digit" })} · ${c.summary}`}
+                trail={
+                  !c.firstReplyAt ? (
+                    <StatusBadge tone="danger">{t("consult.new")}</StatusBadge>
+                  ) : c.unread > 0 ? (
+                    <StatusBadge tone="primary">
+                      {t("vetui.waiting.unread", { n: fmt.number(c.unread) })}
+                    </StatusBadge>
+                  ) : undefined
+                }
+              />
+            ))
           )}
         </GroupedSection>
 

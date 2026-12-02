@@ -13,7 +13,7 @@ import { ROUTES } from "@/config/routes";
 import { districtName } from "@/content/places";
 import { AdminListSkeleton, EndFeaturedButton, FeaturedForm } from "@/features/admin";
 import { activeFeatured, verifiedVetOptions, adminMetadata } from "@/features/admin/server";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
 
@@ -23,7 +23,7 @@ export async function generateMetadata() {
 
 async function Featured() {
   const [locale, t, fmt] = await Promise.all([getLocale(), getT(), getFormatter()]);
-  await requireRole(["admin"], locale, localeHref(locale, ROUTES.adminFeatured));
+  await requireArea("featured", locale, localeHref(locale, ROUTES.adminFeatured));
   const [slots, vets] = await Promise.all([activeFeatured(), verifiedVetOptions()]);
   const now = new Date().getTime();
   type Row = (typeof slots)[number];

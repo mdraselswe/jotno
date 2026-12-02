@@ -1,4 +1,5 @@
 export { ArticleBody, articleHeadings, headingId } from "./components/article-body";
+export { ArticleEditorLazy } from "./components/article-editor-lazy";
 export {
   ArticleCard,
   ArticleCardSkeleton,
@@ -12,4 +13,4 @@ export {
   EMPTY_ARTICLE,
   type ArticleValues,
 } from "./components/article-form";
-export { parseBlocks, readingMinutes, type Block } from "./blocks";
+export { parseBlocks, plainText, readingMinutes, type Block } from "./blocks";

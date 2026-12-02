@@ -133,7 +133,7 @@ OWNER = uid("user", "owner")
 lines.append(f"update public.profiles set full_name = 'Farhana Akter', is_demo = true, onboarded = true where id = {q(OWNER)};")
 for key, _, name in OWNERS[1:]:
     lines.append(f"update public.profiles set full_name = {q(name)}, is_demo = true, onboarded = true where id = {q(uid('user', key))};")
-lines.append(f"update public.profiles set role = 'admin', is_demo = true, onboarded = true where id = {q(ADMIN)};")
+lines.append(f"update public.profiles set role = 'admin', super_admin = true, is_demo = true, onboarded = true where id = {q(ADMIN)};")
 PETS = [("mishu", "Mishu", "cat", "Deshi", "female", "2023-03-10", 3800), ("bagha", "Bagha", "dog", "Deshi", "male", "2021-08-01", 18000)]
 for key, name, sp, breed, sx, born, grams in PETS:
     pid = uid("pet", key)
