@@ -119,7 +119,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
         <LocaleProvider locale={locale}>
           <a
             href="#content"
-            className="fixed top-3 left-3 z-[100] -translate-y-20 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:translate-y-0"
+            className="fixed top-3 left-3 z-[100] -translate-y-20 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:translate-y-0 print:hidden"
           >
             {t("a11y.skip")}
           </a>

@@ -13,7 +13,6 @@ export {
   type ProductFormValues,
 } from "./components/admin-shop";
 export { CancelMyOrder } from "./components/my-order";
-export { InvoiceSheet, invoiceStanding, type InvoiceOrder } from "./components/invoice-sheet";
 export { CheckoutSteps, ORDER_TONE, OrderStatusBadge, OrderTimeline } from "./components/order-parts";
 export { CartSkeleton, CartView, type Buyer } from "./components/cart-view";
 export {

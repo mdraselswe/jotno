@@ -1,5 +1,8 @@
 import "server-only";
 
+// Printable sheets: server-rendered only, so their text stays out of the client bundle.
+export { InvoiceSheet, invoiceStanding, type InvoiceOrder } from "../components/invoice-sheet";
+
 export {
   activeProductSlugs,
   ADMIN_ORDERS_PAGE,
