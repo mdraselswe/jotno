@@ -908,32 +908,94 @@ svg.lucide {
   }
 }
 
-/* The header logo waves its paw now and then: a short tilt every 9 seconds,
-   still the rest of the time (rotate and translate only, composited). */
-@keyframes logo-wave {
+/* The logo's motion (components/brand/logo.tsx, LogoMotion). Each part moves
+   inside its own box; transform and opacity only, still with reduced motion.
+   intro: the toes pop up one by one, then the cross opens in the pad.
+   header: the intro, then a quiet toe tap every 7 seconds.
+   loader: the toes light up in turn (a "please wait" screen). */
+.logo-toe,
+.logo-pad,
+.logo-cross {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.logo-toe {
+  transform-origin: 50% 100%;
+}
+.logo-pad {
+  transform-origin: 50% 75%;
+}
+@keyframes logo-toe-pop {
+  from {
+    opacity: 0;
+    transform: translateY(45%) scale(0.2);
+  }
+}
+@keyframes logo-pad-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes logo-cross-in {
+  from {
+    transform: scale(0) rotate(-90deg);
+  }
+}
+@keyframes logo-tap {
   0%,
   9%,
   100% {
-    rotate: 0deg;
-    translate: 0 0;
+    transform: none;
   }
-  2% {
-    rotate: -14deg;
-    translate: 0 -2px;
-  }
-  4.5% {
-    rotate: 9deg;
-    translate: 0 -1px;
-  }
-  6.5% {
-    rotate: -4deg;
-    translate: 0 0;
+  3.5% {
+    transform: translateY(-16%);
   }
 }
-@utility logo-wave {
-  transform-origin: 50% 85%;
+@keyframes logo-glow {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: none;
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-14%);
+  }
+}
+@utility logo-intro {
   @media (prefers-reduced-motion: no-preference) {
-    animation: logo-wave 9s var(--ease-out-quart) 1.5s infinite;
+    & .logo-toe {
+      animation: logo-toe-pop 700ms var(--ease-spring) calc(300ms + var(--i, 0) * 70ms) both;
+    }
+    & .logo-pad {
+      animation: logo-pad-in 550ms var(--ease-out-expo) 50ms both;
+    }
+    & .logo-cross {
+      animation: logo-cross-in 750ms var(--ease-spring) 750ms both;
+    }
+  }
+}
+@utility logo-header {
+  @media (prefers-reduced-motion: no-preference) {
+    & .logo-toe {
+      animation:
+        logo-toe-pop 700ms var(--ease-spring) calc(300ms + var(--i, 0) * 70ms) both,
+        logo-tap 7s ease-in-out calc(4s + var(--i, 0) * 90ms) infinite;
+    }
+    & .logo-pad {
+      animation: logo-pad-in 550ms var(--ease-out-expo) 50ms both;
+    }
+    & .logo-cross {
+      animation: logo-cross-in 750ms var(--ease-spring) 750ms both;
+    }
+  }
+}
+@utility logo-loader {
+  @media (prefers-reduced-motion: no-preference) {
+    & .logo-toe {
+      animation: logo-glow 1.2s ease-in-out calc(var(--i, 0) * 140ms) infinite;
+    }
   }
 }
 

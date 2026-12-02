@@ -1,7 +1,8 @@
 import { isPast } from "@/lib/time";
-import { CheckCircle2, Clock, Phone, RefreshCw, XCircle, type LucideIcon } from "lucide-react";
+import { CheckCircle2, Phone, RefreshCw, XCircle, type LucideIcon } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { LogoMark } from "@/components/brand/logo";
 import { Private } from "@/components/layout/private-page";
 import { ButtonLink } from "@/components/ui/button-link";
 import { payPath, ROUTES } from "@/config/routes";
@@ -33,27 +34,23 @@ function Result({
   tone,
   title,
   sub,
-  live = false,
   children,
 }: {
-  icon: LucideIcon;
+  /** "loader": the Jotno mark's loader (something is still happening). */
+  icon: LucideIcon | "loader";
   tone: keyof typeof TONE;
   title: string;
   sub: string;
-  /** The icon pulses (something is still happening). */
-  live?: boolean;
   children?: ReactNode;
 }) {
   return (
     <section className="grid justify-items-center gap-4 rounded-(--radius-3xl) bg-card px-5 py-8 text-center shadow-(--shadow-card) companion-glow sm:px-8 sm:py-10">
       <span className={cn("relative grid size-16 msg-pop place-items-center rounded-full", TONE[tone])}>
-        {live ? (
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 rounded-full bg-current opacity-20 motion-safe:animate-ping"
-          />
-        ) : null}
-        <Icon aria-hidden="true" className="relative size-8" />
+        {Icon === "loader" ? (
+          <LogoMark motion="loader" className="size-10" />
+        ) : (
+          <Icon aria-hidden="true" className="relative size-8" />
+        )}
       </span>
       <div className="grid gap-1.5">
         <h1 className="title-display text-[1.75rem] sm:text-3xl">{title}</h1>
@@ -159,9 +156,8 @@ async function Pay({ params }: { params: Promise<{ id: string }> }) {
         <AutoRefresh />
         {steps(2)}
         <Result
-          icon={Clock}
+          icon="loader"
           tone="waiting"
-          live
           title={t("pay.reviewTitle")}
           sub={t("pay.reviewSub", { hours: settings.reviewHours })}
         >
