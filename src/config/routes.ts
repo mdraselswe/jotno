@@ -132,6 +132,8 @@ export const adminHelpPath = (id: string) => `/admin/help/${id}`;
 /** One help request, in the asker's own section (owners: account, vets: dashboard). */
 export const helpTicketPath = (id: string, vet = false) => `${vet ? "/dashboard" : "/account"}/help/${id}`;
 export const prescriptionPath = (consultId: string) => `/chat/${consultId}/prescription`;
+/** The public check behind the QR code on a printed prescription (a pharmacy scans it). */
+export const rxCheckPath = (consultId: string) => `/rx/${consultId}`;
 export const vetArticlePath = (id: string) => `/dashboard/articles/${id}`;
 export const adminProductPath = (id: string) => `/admin/shop/products/${id}`;
 export const adminOrderPath = (id: string) => `/admin/shop/orders/${id}`;

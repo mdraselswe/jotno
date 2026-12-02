@@ -1,8 +1,14 @@
 import type { ReactNode } from "react";
 import { DocLabel, DocSheet, DocStrip } from "@/components/layout/doc-sheet";
+import { site } from "@/config";
+import { publicEnv } from "@/config/env";
+import { rxCheckPath } from "@/config/routes";
 import { breedName, speciesName } from "@/content/places";
 import { petAge } from "@/features/pets";
+import { QrCode } from "@/features/share";
 import type { Formatter, Translate } from "@/i18n";
+import { localeHref } from "@/lib/locale-href";
+import { withTrailingSlash } from "@/lib/trailing-slash";
 import { followUpDay } from "../../prescription";
 
 /** What the printed prescription shows (the server's PrescriptionView fits it). */
@@ -67,6 +73,11 @@ export function PrescriptionSheet<Item extends PrescriptionDoc["items"][number]>
   itemExtra?: (item: Item) => ReactNode;
 }) {
   const ref = rx.consultId.slice(0, 8).toUpperCase();
+  // The QR code opens the public check (a pharmacy scans it to see the paper is real).
+  const check = new URL(
+    withTrailingSlash(localeHref(locale, rxCheckPath(rx.consultId))),
+    publicEnv.NEXT_PUBLIC_SITE_URL ?? site.url,
+  );
   const age = rx.pet ? petAge(rx.pet.birthDate, today) : null;
   const follow = followUpDay(rx.updatedAt, rx.followUpDays);
   const kind = rx.pet
@@ -211,15 +222,30 @@ export function PrescriptionSheet<Item extends PrescriptionDoc["items"][number]>
         </section>
       ) : null}
 
-      {/* Follow-up and signature stay together at the end, on one page. */}
+      {/* QR code, follow-up and signature stay together at the end, on one page. */}
       <div className="flex break-inside-avoid flex-wrap items-end justify-between gap-6 pt-2">
-        {follow ? (
-          <p className="rounded-(--radius-md) border border-border px-3 py-2 text-sm font-medium">
-            {t("rx.followUpOn", { date: fmt.date(new Date(`${follow}T00:00:00Z`), { dateStyle: "long" }) })}
-          </p>
-        ) : (
-          <span />
-        )}
+        <div className="flex min-w-0 items-end gap-3">
+          <QrCode
+            value={check.toString()}
+            label={t("rx.qrLabel", { ref })}
+            className="size-24 shrink-0 p-1 ring-1 ring-foreground/10 print:size-[24mm]"
+          />
+          <div className="grid min-w-0 gap-2">
+            {follow ? (
+              <p className="w-fit rounded-(--radius-md) border border-border px-3 py-2 text-sm font-medium">
+                {t("rx.followUpOn", {
+                  date: fmt.date(new Date(`${follow}T00:00:00Z`), { dateStyle: "long" }),
+                })}
+              </p>
+            ) : null}
+            <p className="grid gap-0.5 text-xs">
+              <span className="font-medium">{t("rx.qr")}</span>
+              <span className="max-w-56 break-all text-muted-foreground">
+                {`${check.host}${check.pathname}`}
+              </span>
+            </p>
+          </div>
+        </div>
         <div className="ms-auto grid justify-items-center text-center">
           <div className="h-12 print:h-10" />
           <div className="w-52 border-t border-foreground/50 pt-1 text-xs text-muted-foreground">
