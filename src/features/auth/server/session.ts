@@ -22,6 +22,7 @@ export interface Viewer {
   locale: string;
   homeDistrictId: number | null;
   homeAreaId: number | null;
+  gender: "female" | "male" | null;
 }
 
 /**
@@ -69,6 +70,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     locale: profile.locale,
     homeDistrictId: profile.homeDistrictId,
     homeAreaId: profile.homeAreaId,
+    gender: profile.gender === "female" || profile.gender === "male" ? profile.gender : null,
   };
 });
 

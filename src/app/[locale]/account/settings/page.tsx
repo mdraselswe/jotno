@@ -55,6 +55,7 @@ async function Settings() {
                 districtId: viewer.homeDistrictId,
                 areaId: viewer.homeAreaId,
                 avatarPath: viewer.avatarPath,
+                gender: viewer.gender,
               }}
             />
           </SectionCard>

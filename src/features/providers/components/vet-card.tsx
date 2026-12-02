@@ -1,13 +1,4 @@
-import {
-  BadgeCheck,
-  CalendarDays,
-  Home,
-  MapPin,
-  MessageCircle,
-  Siren,
-  Star,
-  Stethoscope,
-} from "lucide-react";
+import { BadgeCheck, CalendarDays, Home, MapPin, MessageCircle, Siren, Star } from "lucide-react";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -18,20 +9,21 @@ import type { Formatter, Translate } from "@/i18n";
 import { localeHref } from "@/lib/locale-href";
 import { taka } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { PersonArt } from "@/components/illustrations/person-art";
 import type { ProviderCard } from "../server/queries";
 
 export function VetPhoto({
   vet,
   className,
 }: {
-  vet: Pick<ProviderCard, "photoUrl" | "displayName" | "id">;
+  vet: Pick<ProviderCard, "photoUrl" | "displayName" | "id"> & Partial<Pick<ProviderCard, "gender">>;
   className?: string;
 }) {
   return (
     <ViewTransition name={`vet-photo-${vet.id}`}>
       <span
         className={cn(
-          "relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-tile-blue text-white",
+          "relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-secondary",
           className,
         )}
       >
@@ -39,7 +31,7 @@ export function VetPhoto({
           // eslint-disable-next-line @next/next/no-img-element -- storage URL at a small fixed size
           <img src={vet.photoUrl} alt="" className="size-full object-cover" loading="lazy" />
         ) : (
-          <Stethoscope aria-hidden="true" className="size-1/2" />
+          <PersonArt role="vet" gender={vet.gender ?? null} />
         )}
       </span>
     </ViewTransition>

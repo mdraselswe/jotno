@@ -256,6 +256,8 @@ export const businessSchema = z.object({
     packs: z.array(z.object({ days: z.number().int().min(1), price: poisha })).min(1),
     /** At most this many sponsored vets per district at once. */
     maxPerDistrict: z.number().int().min(1),
+    /** A full district: vets may still buy, starting when a place frees, at most this many days ahead. */
+    bookAheadDays: z.number().int().min(1),
   }),
   shop: z.object({
     deliveryInside: poisha,

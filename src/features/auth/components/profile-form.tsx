@@ -7,6 +7,7 @@ import { AreaPicker } from "@/components/forms/area-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
 import { ImageUpload } from "@/features/uploads";
 import type { MessageKey } from "@/i18n";
 import { useT } from "@/i18n/client";
@@ -22,6 +23,7 @@ export interface ProfileValues {
   districtId: number | null;
   areaId: number | null;
   avatarPath: string | null;
+  gender: "female" | "male" | null;
 }
 
 type Field = "name" | "phone";
@@ -54,6 +56,7 @@ export function ProfileForm({ initial }: { initial: ProfileValues }) {
         districtId: v.districtId ?? undefined,
         areaId: v.areaId ?? undefined,
         avatarPath: v.avatarPath,
+        gender: v.gender,
       });
       if (r.ok) {
         toast.success(t("common.saved"));
@@ -115,6 +118,27 @@ export function ProfileForm({ initial }: { initial: ProfileValues }) {
             </p>
           )}
         </div>
+      </div>
+      <div className="grid gap-2 sm:max-w-xs">
+        <Label htmlFor="pf-gender">{t("settings.gender")}</Label>
+        <NativeSelect
+          id="pf-gender"
+          value={v.gender ?? ""}
+          onChange={(e) =>
+            setV({
+              ...v,
+              gender: e.target.value === "female" || e.target.value === "male" ? e.target.value : null,
+            })
+          }
+          aria-describedby="pf-gender-hint"
+        >
+          <option value="">{t("settings.gender.none")}</option>
+          <option value="female">{t("settings.gender.female")}</option>
+          <option value="male">{t("settings.gender.male")}</option>
+        </NativeSelect>
+        <p id="pf-gender-hint" className="text-xs text-muted-foreground">
+          {t("settings.genderHint")}
+        </p>
       </div>
       <AreaPicker
         idPrefix="pf"

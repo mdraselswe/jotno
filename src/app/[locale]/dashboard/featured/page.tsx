@@ -1,4 +1,13 @@
-import { BadgeCheck, CircleAlert, History, Sparkles, TrendingUp, Trophy, Zap } from "lucide-react";
+import {
+  BadgeCheck,
+  CalendarClock,
+  CircleAlert,
+  History,
+  Sparkles,
+  TrendingUp,
+  Trophy,
+  Zap,
+} from "lucide-react";
 import { DataTable, PageHeader, SectionCard, StatusBadge, type Column } from "@/components/layout/app-ui";
 import { SuspenseReveal } from "@/components/motion/suspense-reveal";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -7,7 +16,7 @@ import { business } from "@/config";
 import { ROUTES } from "@/config/routes";
 import { districtName } from "@/content/places";
 import { FeaturedPlans } from "@/features/providers";
-import { myFeatured, requireVet } from "@/features/providers/server";
+import { featuredStart, myFeatured, requireVet } from "@/features/providers/server";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
 
@@ -34,6 +43,13 @@ async function Featured() {
   const verified = provider.status === "verified";
   const canBuy = verified && provider.districtId != null;
   const district = districtName(provider.districtId, locale) ?? "—";
+  // District full (or already featured): a new pack starts when a place frees.
+  const shortest = Math.min(...business.featured.packs.map((p) => p.days));
+  const startsOn =
+    canBuy && provider.districtId != null
+      ? await featuredStart({ providerId: provider.id, districtId: provider.districtId, days: shortest })
+      : null;
+  const queued = startsOn !== null && startsOn.getTime() > now + 60_000;
 
   const perks = [
     { icon: Trophy, text: t("featured.perk1") },
@@ -94,6 +110,19 @@ async function Featured() {
               {t("featured.activeUntil", { date: fmt.date(active.endsAt) })}
             </p>
           </div>
+        </div>
+      ) : null}
+
+      {queued && startsOn ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-(--radius-2xl) bg-soft-blue p-4 sm:px-5">
+          <CalendarClock aria-hidden="true" className="size-5 shrink-0 text-primary" />
+          <p className="min-w-0 flex-1 basis-48 text-sm text-pretty">
+            {t(active ? "featured.extendFrom" : "featured.queued", {
+              district,
+              n: fmt.number(business.featured.maxPerDistrict),
+              date: fmt.date(startsOn, { dateStyle: "long" }),
+            })}
+          </p>
         </div>
       ) : null}
 

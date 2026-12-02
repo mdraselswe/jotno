@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { AcKit } from "./ac-kit";
 import { ComponentGallery } from "./component-gallery";
 import { EditorPreview } from "./editor-preview";
+import { PersonArt } from "@/components/illustrations/person-art";
 import { InvoiceSheet } from "@/features/shop";
 import { CrashButton } from "./crash-button";
 
@@ -135,6 +136,22 @@ export default async function DevPage() {
         <section className="grid gap-4">
           <h2 className="text-xl font-semibold">Components</h2>
           <ComponentGallery />
+        </section>
+
+        <section id="avatars" className="grid gap-4">
+          <h2 className="text-xl font-semibold">Stand-in pictures (no photo)</h2>
+          <ul className="flex flex-wrap gap-4">
+            {(["owner", "vet", "admin"] as const).flatMap((role) =>
+              (["female", "male", null] as const).map((gender) => (
+                <li key={`${role}-${gender}`} className="grid justify-items-center gap-1 text-xs">
+                  <span className="grid size-16 overflow-hidden rounded-full bg-secondary">
+                    <PersonArt role={role} gender={gender} />
+                  </span>
+                  {role} · {gender ?? "—"}
+                </li>
+              )),
+            )}
+          </ul>
         </section>
 
         <section id="invoice" className="grid gap-4">

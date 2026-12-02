@@ -158,6 +158,8 @@ export const profiles = pgTable("profiles", {
   homeAreaId: integer("home_area_id"),
   onboarded: boolean("onboarded").notNull().default(false),
   isDemo: boolean("is_demo").notNull().default(false),
+  /** "female" | "male", only if they chose to say (it picks their stand-in picture). */
+  gender: text("gender"),
   /** An admin who may do everything and decides what other admins may do (admin_grants). */
   superAdmin: boolean("super_admin").notNull().default(false),
   createdAt: createdAt(),

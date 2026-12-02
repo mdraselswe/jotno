@@ -45,6 +45,7 @@ const business: BusinessConfig = {
       { days: 30, price: 100_000 },
     ],
     maxPerDistrict: 3,
+    bookAheadDays: 60,
   },
   shop: {
     deliveryInside: 6_000,

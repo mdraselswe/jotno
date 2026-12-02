@@ -66,7 +66,13 @@ async function Users({ searchParams }: { searchParams: Promise<SP> }) {
       cell: (u) => (
         <span className="flex min-w-0 items-center gap-3">
           <UserAvatar
-            user={{ name: u.fullName, email: u.email, avatarUrl: mediaUrl(u.avatarPath) }}
+            user={{
+              name: u.fullName,
+              email: u.email,
+              avatarUrl: mediaUrl(u.avatarPath),
+              role: u.role,
+              gender: u.gender === "female" || u.gender === "male" ? u.gender : null,
+            }}
             className="size-9"
           />
           <span className="grid min-w-0">

@@ -1,4 +1,4 @@
-import { ArrowLeft, BadgeCheck, Clock, MessageCircle, Stethoscope } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Clock, MessageCircle } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -28,6 +28,7 @@ import { contentAlternates } from "@/lib/metadata";
 import { OG_IMAGE_PATH, ogImages } from "@/lib/og";
 import { absoluteUrl, breadcrumbLd, ORGANIZATION_ID } from "@/lib/structured-data";
 import { cn } from "@/lib/utils";
+import { PersonArt } from "@/components/illustrations/person-art";
 
 export async function generateMetadata({
   params,
@@ -61,12 +62,9 @@ function VetAvatar({ photoUrl, className }: { photoUrl: string | null; className
   ) : (
     <span
       aria-hidden="true"
-      className={cn(
-        "grid shrink-0 place-items-center rounded-full bg-accent text-accent-foreground",
-        className,
-      )}
+      className={cn("grid shrink-0 place-items-center rounded-full bg-secondary", className)}
     >
-      <Stethoscope className="size-1/2" />
+      <PersonArt role="vet" />
     </span>
   );
 }

@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, gt, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { business } from "@/config";
 import { actionViewer } from "@/features/auth/server";
@@ -9,9 +9,10 @@ import type { MessageKey } from "@/i18n";
 import { db, schema } from "@/infrastructure/db";
 import { rateLimit } from "@/infrastructure/db/helpers";
 
+import { withinBooking } from "../featured-schedule";
+import { featuredStart, PARKED } from "./featured-queue";
+
 const F = schema.featuredSlots;
-/** Unpaid slots wait here (far future) so they never show until payment lands. */
-const PARKED = new Date("2999-01-01T00:00:00Z");
 
 export type FeaturedResult = { ok: true } | { ok: false; error: MessageKey };
 
@@ -36,12 +37,11 @@ export async function buyFeatured(locale: string, packIndex: number): Promise<Fe
   if (!vet || vet.status !== "verified") return { ok: false, error: "featured.verifiedOnly" };
   if (!vet.districtId) return { ok: false, error: "featured.needDistrict" };
 
+  // A full district still sells: the listing starts when a place frees (checked again at payment).
   const now = new Date();
-  const [{ active } = { active: 0 }] = await db()
-    .select({ active: sql<number>`count(*)::int` })
-    .from(F)
-    .where(and(eq(F.districtId, vet.districtId), gt(F.endsAt, now), sql`${F.startsAt} <= now()`));
-  if (Number(active) >= business.featured.maxPerDistrict) return { ok: false, error: "admin.featuredFull" };
+  const start = await featuredStart({ providerId: vet.id, districtId: vet.districtId, days: pack.days, now });
+  if (!withinBooking(start, now, business.featured.bookAheadDays))
+    return { ok: false, error: "featured.fullLong" };
 
   const [slot] = await db()
     .insert(F)

@@ -9,6 +9,7 @@ export { VetResultsList } from "./components/vet-results";
 export { PayoutAccountForm, PayoutAccountView } from "./components/payout-account";
 export { VetOfflineNotice } from "./components/vet-offline-notice";
 export { BuyFeaturedButton, FeaturedPlans } from "./components/buy-featured";
+export { nextFeaturedStart, withinBooking } from "./featured-schedule";
 export { PROFILE_ANCHOR, VetChecklist } from "./components/vet-checklist";
 export {
   missingDocs,

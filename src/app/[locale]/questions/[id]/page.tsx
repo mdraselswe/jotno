@@ -6,7 +6,6 @@ import {
   MessageCircleQuestion,
   PenLine,
   Siren,
-  Stethoscope,
 } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
@@ -24,6 +23,7 @@ import { answeringVet, getQuestion } from "@/features/questions/server";
 import { ShareButton } from "@/features/share";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
+import { PersonArt } from "@/components/illustrations/person-art";
 import { contentAlternates } from "@/lib/metadata";
 import { questionIdOf, questionRoute } from "@/lib/content-url";
 import { ogImages } from "@/lib/og";
@@ -50,11 +50,8 @@ function VetAvatar({ photoUrl }: { photoUrl: string | null }) {
     // eslint-disable-next-line @next/next/no-img-element -- storage URL at a small fixed size
     <img src={photoUrl} alt="" className="size-11 shrink-0 rounded-full object-cover" loading="lazy" />
   ) : (
-    <span
-      aria-hidden="true"
-      className="grid size-11 shrink-0 place-items-center rounded-full bg-tile-blue text-white"
-    >
-      <Stethoscope className="size-5" />
+    <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-secondary">
+      <PersonArt role="vet" />
     </span>
   );
 }

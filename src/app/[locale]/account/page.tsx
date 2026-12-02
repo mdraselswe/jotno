@@ -413,7 +413,7 @@ async function Overview() {
                   chevron={false}
                   lead={
                     <UserAvatar
-                      user={{ name: c.otherName, email: null, avatarUrl: c.otherPhoto }}
+                      user={{ name: c.otherName, email: null, avatarUrl: c.otherPhoto, role: "vet" }}
                       className="size-[2.125rem]"
                     />
                   }

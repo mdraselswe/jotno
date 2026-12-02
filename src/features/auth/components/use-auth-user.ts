@@ -13,6 +13,8 @@ export interface AuthUser {
   role: "owner" | "vet" | "admin";
   /** Photo URL: one uploaded on Jotno, else the vet photo, else the Google one. */
   avatarUrl: string | null;
+  /** Only when they chose to say (picks the stand-in picture). */
+  gender?: "female" | "male" | null;
 }
 
 /** One database read per person and photo (shared by every header on the page). */
@@ -86,7 +88,12 @@ export function useAuthUser(): AuthUser | null | undefined {
           if (!alive || !p) return;
           setUser((cur) =>
             cur && cur.id === next.id
-              ? { ...cur, name: p.name ?? cur.name, avatarUrl: p.avatarUrl ?? cur.avatarUrl }
+              ? {
+                  ...cur,
+                  name: p.name ?? cur.name,
+                  avatarUrl: p.avatarUrl ?? cur.avatarUrl,
+                  gender: p.gender,
+                }
               : cur,
           );
         });
