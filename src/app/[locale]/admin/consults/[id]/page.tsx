@@ -39,7 +39,7 @@ import {
   RefundButton,
 } from "@/features/admin";
 import { consultForAdmin, consultTimeline, type TimelineItem, adminMetadata } from "@/features/admin/server";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import { clock } from "@/features/consults";
 import { followUpChain, READ_GRANT_MINUTES } from "@/features/consults/server";
 import { refundReasonKey } from "@/features/payments";
@@ -68,7 +68,7 @@ const SYSTEM: Record<string, MessageKey> = {
 
 async function Detail({ params }: { params: Promise<{ id: string }> }) {
   const [{ id }, locale, t, fmt] = await Promise.all([params, getLocale(), getT(), getFormatter()]);
-  await requireRole(["admin"], locale, localeHref(locale, adminConsultPath(id)));
+  await requireArea("consults", locale, localeHref(locale, adminConsultPath(id)));
   const c = await consultForAdmin(id);
   if (!c) notFound();
   const [items, chain] = await Promise.all([

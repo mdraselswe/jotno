@@ -24,7 +24,7 @@ import {
   type RegisterFilter,
 } from "@/features/admin";
 import { ADMIN_PAGE, adminCounts, providersByStatus, adminMetadata } from "@/features/admin/server";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
 import { cn } from "@/lib/utils";
@@ -40,7 +40,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 async function Vets({ searchParams }: { searchParams: Promise<SP> }) {
   const [sp, locale, t, fmt] = await Promise.all([searchParams, getLocale(), getT(), getFormatter()]);
-  await requireRole(["admin"], locale, localeHref(locale, ROUTES.adminVets));
+  await requireArea("vets", locale, localeHref(locale, ROUTES.adminVets));
   const q = one(sp.q).trim().slice(0, 60);
   const status: Filter = (FILTERS as readonly string[]).includes(one(sp.status))
     ? (one(sp.status) as Filter)

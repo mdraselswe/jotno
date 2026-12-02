@@ -8,3 +8,16 @@ export { useSignInHref } from "./components/use-sign-in-href";
 export { isBdMobile, normalizePhone, phoneSchema } from "./phone";
 export { ProfileForm, SignOutButton, type ProfileValues } from "./components/profile-form";
 export { saveLocale } from "./server/locale";
+export { myAdminAccess } from "./server/admin-access-action";
+export {
+  ADMIN_AREAS,
+  GRANT_SPANS,
+  grantEnds,
+  isAdminArea,
+  liveAreas,
+  mayUse,
+  type AdminAccess,
+  type AdminArea,
+  type AdminScope,
+  type GrantSpan,
+} from "./admin-areas";

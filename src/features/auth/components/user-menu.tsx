@@ -4,6 +4,7 @@ import {
   CalendarDays,
   ChevronRight,
   LayoutDashboard,
+  LifeBuoy,
   LogOut,
   MessagesSquare,
   Package,
@@ -15,7 +16,7 @@ import {
 } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ButtonLink } from "@/components/ui/button-link";
 import {
   DropdownMenu,
@@ -98,6 +99,7 @@ export function UserMenu() {
   const locale = useLocale();
   const signOut = useSignOut();
   const signIn = useSignInHref();
+  const pathname = usePathname();
 
   if (user === undefined) return <Skeleton className="size-10 rounded-full" />;
   if (!user)
@@ -157,6 +159,13 @@ export function UserMenu() {
         <DropdownMenuSeparator className="my-2" />
         <DropdownMenuGroup className="grid gap-0.5">
           <MenuLink href={href(ROUTES.settings)} icon={Settings} label={t("account.settings")} />
+          <MenuLink
+            href={
+              `${href(user.role === "vet" ? ROUTES.vetHelp : ROUTES.help)}/?from=${encodeURIComponent(pathname)}` as Route
+            }
+            icon={LifeBuoy}
+            label={t("help.nav")}
+          />
           <DropdownMenuItem
             variant="destructive"
             onClick={() => void signOut()}

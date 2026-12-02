@@ -49,7 +49,7 @@ import {
   vetHandoffStats,
   vetMissedChats,
 } from "@/features/admin/server";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import { missingDocs, REQUIRED_DOCS, VetProfileForm, vetProfileValues } from "@/features/providers";
 import { getMyProvider } from "@/features/providers/server";
 import type { MessageKey } from "@/i18n";
@@ -82,7 +82,7 @@ const DOC_KIND: Record<string, MessageKey> = {
 
 async function Review({ params }: { params: Promise<{ id: string }> }) {
   const [{ id }, locale, t, fmt] = await Promise.all([params, getLocale(), getT(), getFormatter()]);
-  await requireRole(["admin"], locale, localeHref(locale, adminVetPath(id)));
+  await requireArea("vets", locale, localeHref(locale, adminVetPath(id)));
   const r = await providerForReview(id);
   if (!r) notFound();
   const p = r.p;

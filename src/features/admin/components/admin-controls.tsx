@@ -70,7 +70,7 @@ import { VERIFY_CHECKS, verifyBlock, verifyOverrides, type VerifyCheck } from ".
 type Variant = "default" | "brand" | "outline" | "secondary" | "ghost" | "destructive";
 type Size = "default" | "sm" | "lg";
 
-function useAction() {
+export function useAction() {
   const t = useT();
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -91,7 +91,7 @@ function useAction() {
  * `reason` is set, asks why: the reason goes to the person and the audit
  * log), then runs the action. Used for everything that is hard to undo.
  */
-function ConfirmAction({
+export function ConfirmAction({
   label,
   icon: Icon,
   variant = "outline",

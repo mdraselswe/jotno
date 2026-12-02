@@ -9,5 +9,6 @@ export {
   type Role,
   type Viewer,
 } from "./session";
+export { actionArea, adminAccess, requireArea } from "./admin-access";
 export { removeUnconfirmedAccounts } from "./jobs";
 export { headerProfile } from "./actions";

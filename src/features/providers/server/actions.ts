@@ -6,7 +6,7 @@ import { z } from "zod";
 import { business } from "@/config";
 import { LOCALES } from "@/config/locale";
 import { adminVetPath, ROUTES, vetPath } from "@/config/routes";
-import { actionViewer } from "@/features/auth/server";
+import { actionArea, actionViewer } from "@/features/auth/server";
 import { notify, notifyAdmins } from "@/features/notifications/server";
 import { ownsUpload } from "@/features/uploads/server";
 import { translator, type MessageKey } from "@/i18n";
@@ -89,7 +89,7 @@ export async function adminSaveVetProfile(
   providerId: string,
   input: VetProfileInput,
 ): Promise<VetResult> {
-  const viewer = await actionViewer(["admin"]);
+  const viewer = await actionArea("vets");
   if (!viewer || viewer.role !== "admin" || !z.uuid().safeParse(providerId).success)
     return { ok: false, error: "common.notAllowed" };
   const [row] = await db().select({ profileId: p.profileId }).from(p).where(eq(p.id, providerId)).limit(1);

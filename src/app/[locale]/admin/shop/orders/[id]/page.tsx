@@ -16,7 +16,7 @@ import { Private, PrivateHeading } from "@/components/layout/private-page";
 import { ButtonAnchor, ButtonLink } from "@/components/ui/button-link";
 import { adminOrderPath, ROUTES } from "@/config/routes";
 import { districtName } from "@/content/places";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import { WalletMark } from "@/features/payments";
 import {
   cancelReasonText,
@@ -53,7 +53,7 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
   const locale = await getLocale();
   const t = await getT();
   const fmt = await getFormatter();
-  await requireRole(["admin"], locale, localeHref(locale, adminOrderPath(id)));
+  await requireArea("shop", locale, localeHref(locale, adminOrderPath(id)));
   const o = await adminOrder(id);
   if (!o) notFound();
   const cod = o.paymentMethod === "cod";

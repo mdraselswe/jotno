@@ -2,7 +2,7 @@ import { FolderPlus, Tags } from "lucide-react";
 import { EmptyState, SectionCard, StatusBadge } from "@/components/layout/app-ui";
 import { Private, PrivateHeading } from "@/components/layout/private-page";
 import { ROUTES } from "@/config/routes";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import { CategoryForm, productArt } from "@/features/shop";
 import { categoriesWithCounts } from "@/features/shop/server";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
@@ -17,7 +17,7 @@ async function Categories() {
   const locale = await getLocale();
   const t = await getT();
   const fmt = await getFormatter();
-  await requireRole(["admin"], locale, localeHref(locale, ROUTES.adminCategories));
+  await requireArea("shop", locale, localeHref(locale, ROUTES.adminCategories));
   const rows = await categoriesWithCounts();
   const nextSort = Math.max(0, ...rows.map((r) => r.sort)) + 10;
   return (

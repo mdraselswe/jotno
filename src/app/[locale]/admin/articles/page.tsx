@@ -20,7 +20,7 @@ import {
   pageParam,
 } from "@/features/admin";
 import { ADMIN_PAGE, adminMetadata, listArticles } from "@/features/admin/server";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
 
@@ -35,7 +35,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 async function Articles({ searchParams }: { searchParams: Promise<SP> }) {
   const [sp, locale, t, fmt] = await Promise.all([searchParams, getLocale(), getT(), getFormatter()]);
-  await requireRole(["admin"], locale, localeHref(locale, ROUTES.adminArticles));
+  await requireArea("articles", locale, localeHref(locale, ROUTES.adminArticles));
   const raw = one(sp.status);
   const status: Filter = (FILTERS as readonly string[]).includes(raw) ? (raw as Filter) : "all";
   const page = pageParam(one(sp.page));

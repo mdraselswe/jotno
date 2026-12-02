@@ -11,6 +11,7 @@ const LINKS: readonly SectionLink[] = [
   { href: ROUTES.myAdoptions, label: "adopt.navMine", icon: "adoption" },
   { href: ROUTES.invite, label: "grow.nav.invite", icon: "invite" },
   { href: ROUTES.settings, label: "account.settings", icon: "settings" },
+  { href: ROUTES.help, label: "help.nav", icon: "help" },
 ];
 
 export default function AccountLayout({ children }: LayoutProps<"/[locale]/account">) {

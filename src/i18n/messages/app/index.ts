@@ -26,6 +26,8 @@ import { followup } from "./followup";
 import { couponText } from "./coupon";
 import { switchText } from "./switch";
 import { ac } from "./ac";
+import { team } from "./team";
+import { help } from "./help";
 
 /**
  * Jotno's UI text, one pack per area (both languages side by side).
@@ -58,6 +60,8 @@ const PACKS = [
   adopt,
   followup,
   switchText,
+  team,
+  help,
   couponText,
   ac,
 ] as const;

@@ -32,6 +32,16 @@ export {
   FactList,
 } from "./components/admin-ui";
 export { FilterChips } from "./components/filter-chips";
+export { AdminSectionLayout } from "./components/admin-section";
+export {
+  AddAdminForm,
+  AreaChips,
+  GrantForm,
+  MyAccess,
+  RemoveAdminButton,
+  RevokeAreaButton,
+  SuperToggle,
+} from "./components/team-controls";
 export { ReadConsultForm } from "./components/read-consult";
 export { AUDIT_ACTION_LABELS, auditActionLabel, auditActionName } from "./audit-labels";
 export { restorable, type HiddenContent } from "./restore";

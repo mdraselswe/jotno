@@ -15,6 +15,7 @@ import {
   ScrollText,
   Settings,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Stethoscope,
   Undo2,
@@ -37,9 +38,10 @@ import {
 } from "@/components/layout/grouped-list";
 import { SuspenseReveal } from "@/components/motion/suspense-reveal";
 import { ROUTES } from "@/config/routes";
-import { AdminOverviewSkeleton, listHref } from "@/features/admin";
+import { AdminOverviewSkeleton, listHref, MyAccess } from "@/features/admin";
 import { adminCounts, consultAlerts, adminMetadata } from "@/features/admin/server";
-import { requireRole } from "@/features/auth/server";
+import { isAdminArea, mayUse, type AdminScope } from "@/features/auth";
+import { requireRole, adminAccess } from "@/features/auth/server";
 import { platformSummary } from "@/features/payments/server";
 import type { MessageKey } from "@/i18n";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
@@ -51,6 +53,8 @@ export async function generateMetadata() {
 }
 
 interface Tile {
+  /** The admin area it belongs to (hidden from admins without it). */
+  area?: AdminScope;
   label: string;
   value: string;
   hint?: string;
@@ -73,9 +77,13 @@ function Group({ id, title, tiles }: { id: string; title: string; tiles: Tile[] 
   );
 }
 
-async function Overview() {
+async function Overview({ searchParams }: { searchParams: Promise<{ denied?: string | string[] }> }) {
   const [locale, t, fmt] = await Promise.all([getLocale(), getT(), getFormatter()]);
-  await requireRole(["admin"], locale, localeHref(locale, ROUTES.admin));
+  const me = await requireRole(["admin"], locale, localeHref(locale, ROUTES.admin));
+  const access = await adminAccess(me);
+  const can = (area?: AdminScope) => !area || mayUse(access, area);
+  const deniedRaw = (await searchParams).denied;
+  const denied = typeof deniedRaw === "string" && (isAdminArea(deniedRaw) || deniedRaw === "team");
   const [c, money, consults] = await Promise.all([adminCounts(), platformSummary(), consultAlerts()]);
   const to = (route: string, params: Record<string, string> = {}) =>
     listHref(localeHref(locale, route), params) as Route;
@@ -89,6 +97,7 @@ async function Overview() {
       value: n(consults.reports),
       hint: t("adminui.home.reportsHint"),
       icon: ShieldAlert,
+      area: "consults" as const,
       href: to(ROUTES.adminConsults, { show: "reported" }),
       tone: "danger" as const,
     },
@@ -99,6 +108,7 @@ async function Overview() {
       hint: t("adminui.home.refundsDueHint"),
       icon: Undo2,
       href: to(ROUTES.adminPayments),
+      area: "payments" as const,
       tone: "danger" as const,
     },
     {
@@ -107,6 +117,7 @@ async function Overview() {
       value: n(c.openReports),
       hint: t("adminui.home.openReportsHint"),
       icon: Flag,
+      area: "reports" as const,
       href: to(ROUTES.adminReports),
       tone: "danger" as const,
     },
@@ -116,6 +127,7 @@ async function Overview() {
       value: n(c.paymentsReview),
       hint: t("adminui.home.paymentsReviewHint"),
       icon: ReceiptText,
+      area: "payments" as const,
       href: to(ROUTES.adminPayments),
       tone: "warning" as const,
     },
@@ -126,6 +138,7 @@ async function Overview() {
       hint: t("adminui.home.pendingVetsHint"),
       icon: UserCheck,
       href: to(ROUTES.adminVets, { status: "pending" }),
+      area: "vets" as const,
       tone: "warning" as const,
     },
     {
@@ -134,6 +147,7 @@ async function Overview() {
       value: n(consults.late7),
       hint: t("adminui.home.lateHint"),
       icon: Clock,
+      area: "consults" as const,
       href: to(ROUTES.adminConsults, { show: "late" }),
       tone: "warning" as const,
     },
@@ -145,6 +159,7 @@ async function Overview() {
       value: n(c.paidOrders + c.placedOrders),
       hint: t("adminui.home.ordersHint"),
       icon: PackageCheck,
+      area: "shop" as const,
       href:
         c.placedOrders === 0
           ? to(ROUTES.adminShop, { status: "paid" })
@@ -153,25 +168,27 @@ async function Overview() {
             : to(ROUTES.adminShop),
       tone: "warning" as const,
     },
-  ].filter((a) => a.count > 0);
+  ].filter((a) => a.count > 0 && can(a.area));
 
-  const people: Tile[] = [
-    { label: t("admin.users"), value: n(c.users), icon: Users, href: to(ROUTES.adminUsers) },
-    {
-      label: t("adminui.home.owners"),
-      value: n(c.owners),
-      icon: Users,
-      href: to(ROUTES.adminUsers, { role: "owner" }),
-    },
-    {
-      label: t("admin.verifiedVets"),
-      value: n(c.verified),
-      icon: BadgeCheck,
-      href: to(ROUTES.adminVets, { status: "verified" }),
-      tone: "success",
-    },
-    { label: t("admin.openQuestions"), value: n(c.openQuestions), icon: MessageCircleQuestion },
-  ];
+  const people: Tile[] = (
+    [
+      { label: t("admin.users"), value: n(c.users), icon: Users, href: to(ROUTES.adminUsers) },
+      {
+        label: t("adminui.home.owners"),
+        value: n(c.owners),
+        icon: Users,
+        href: to(ROUTES.adminUsers, { role: "owner" }),
+      },
+      {
+        label: t("admin.verifiedVets"),
+        value: n(c.verified),
+        icon: BadgeCheck,
+        href: to(ROUTES.adminVets, { status: "verified" }),
+        tone: "success",
+      },
+      { label: t("admin.openQuestions"), value: n(c.openQuestions), icon: MessageCircleQuestion },
+    ] satisfies Tile[]
+  ).map((tile) => (tile.href && !can("users") && !can("vets") ? { ...tile, href: undefined } : tile));
   const care: Tile[] = [
     {
       label: t("admin.activeConsults"),
@@ -199,6 +216,8 @@ async function Overview() {
       href: to(ROUTES.adminConsults, { show: "calls" }),
     },
   ];
+  // Care numbers link to the chat monitor; without it they are plain numbers.
+  const careShown = care.map((tile) => (can("consults") ? tile : { ...tile, href: undefined }));
   const cash: Tile[] = [
     { label: t("admin.charges30"), value: taka(fmt, money.charges30), icon: Banknote },
     {
@@ -218,12 +237,20 @@ async function Overview() {
     },
   ];
 
-  const tasks: { href: Route; icon: LucideIcon; tone: TileTone; title: MessageKey; body: MessageKey }[] = [
+  const tasks: {
+    href: Route;
+    icon: LucideIcon;
+    tone: TileTone;
+    title: MessageKey;
+    body: MessageKey;
+    area: AdminScope;
+  }[] = [
     {
       href: to(ROUTES.adminVets, { status: "pending" }),
       icon: UserCheck,
       tone: "blue",
       title: "adminui.task.verify",
+      area: "vets" as const,
       body: "adminui.task.verifySub",
     },
     {
@@ -231,6 +258,7 @@ async function Overview() {
       icon: Wallet,
       tone: "green",
       title: "adminui.task.payments",
+      area: "payments" as const,
       body: "adminui.task.paymentsSub",
     },
     {
@@ -238,6 +266,7 @@ async function Overview() {
       icon: HandCoins,
       tone: "teal",
       title: "adminui.task.payouts",
+      area: "payments" as const,
       body: "adminui.task.payoutsSub",
     },
     {
@@ -245,6 +274,7 @@ async function Overview() {
       icon: Users,
       tone: "violet",
       title: "adminui.task.findPerson",
+      area: "users" as const,
       body: "adminui.task.findPersonSub",
     },
     {
@@ -252,6 +282,7 @@ async function Overview() {
       icon: Sparkles,
       tone: "amber",
       title: "adminui.task.feature",
+      area: "featured" as const,
       body: "adminui.task.featureSub",
     },
     {
@@ -259,6 +290,7 @@ async function Overview() {
       icon: Settings,
       tone: "gray",
       title: "adminui.task.settings",
+      area: "settings" as const,
       body: "adminui.task.settingsSub",
     },
     {
@@ -266,15 +298,32 @@ async function Overview() {
       icon: ScrollText,
       tone: "orange",
       title: "adminui.task.audit",
+      area: "audit" as const,
       body: "adminui.task.auditSub",
     },
   ];
 
+  const shownTasks = tasks.filter((task) => can(task.area));
+  if (can("team"))
+    shownTasks.push({
+      href: to(ROUTES.adminTeam),
+      icon: ShieldCheck,
+      tone: "blue",
+      title: "team.title",
+      body: "team.taskSub",
+      area: "team" as const,
+    });
   const waiting = attention.reduce((sum, a) => sum + a.count, 0);
 
   return (
     <div className="grid gap-6">
       <PageHeader title={t("admin.title")} sub={t("admin.sub")} icon={Gauge} />
+      {denied ? (
+        <p role="alert" className="rounded-(--radius-2xl) bg-soft-amber p-4 text-sm font-medium text-pretty">
+          {t("team.denied")}
+        </p>
+      ) : null}
+      {access && !access.super ? <MyAccess areas={access.areas} /> : null}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_18.75rem] xl:items-start">
         {/* Main column: what waits on the team, then the key numbers */}
@@ -322,62 +371,66 @@ async function Overview() {
             )}
           </section>
 
-          <Group id="care-title" title={t("adminui.home.care")} tiles={care} />
+          <Group id="care-title" title={t("adminui.home.care")} tiles={careShown} />
           <Group id="people-title" title={t("adminui.home.people")} tiles={people} />
         </div>
 
         {/* Rail: money at a glance, then shortcuts (below the main column on smaller screens) */}
         <aside className="grid min-w-0 content-start gap-6 xl:sticky xl:top-24">
-          <GroupedSection
-            id="money-title"
-            title={t("adminui.home.money")}
-            action={
-              <Link href={to(ROUTES.adminPayments)} className="text-primary hover:underline">
-                {t("common.seeAll")}
-              </Link>
-            }
-          >
-            {cash.map((m) => (
-              <GroupedRow
-                key={m.label}
-                href={m.href}
-                chevron={false}
-                wrap
-                lead={<IconTile icon={m.icon} tone={m.tone === "success" ? "green" : "gray"} />}
-                title={m.label}
-                sub={m.hint}
-                trail={
-                  <span className="font-heading text-base font-bold text-foreground tabular-nums">
-                    {m.value}
-                  </span>
-                }
-              />
-            ))}
-          </GroupedSection>
+          {can("payments") ? (
+            <GroupedSection
+              id="money-title"
+              title={t("adminui.home.money")}
+              action={
+                <Link href={to(ROUTES.adminPayments)} className="text-primary hover:underline">
+                  {t("common.seeAll")}
+                </Link>
+              }
+            >
+              {cash.map((m) => (
+                <GroupedRow
+                  key={m.label}
+                  href={m.href}
+                  chevron={false}
+                  wrap
+                  lead={<IconTile icon={m.icon} tone={m.tone === "success" ? "green" : "gray"} />}
+                  title={m.label}
+                  sub={m.hint}
+                  trail={
+                    <span className="font-heading text-base font-bold text-foreground tabular-nums">
+                      {m.value}
+                    </span>
+                  }
+                />
+              ))}
+            </GroupedSection>
+          ) : null}
 
-          <GroupedSection id="tasks-title" title={t("adminui.home.tasks")}>
-            {tasks.map(({ href, icon, tone, title, body }) => (
-              <GroupedRow
-                key={title}
-                href={href}
-                wrap
-                lead={<IconTile icon={icon} tone={tone} />}
-                title={t(title)}
-                sub={t(body)}
-              />
-            ))}
-          </GroupedSection>
+          {shownTasks.length > 0 ? (
+            <GroupedSection id="tasks-title" title={t("adminui.home.tasks")}>
+              {shownTasks.map(({ href, icon, tone, title, body }) => (
+                <GroupedRow
+                  key={title}
+                  href={href}
+                  wrap
+                  lead={<IconTile icon={icon} tone={tone} />}
+                  title={t(title)}
+                  sub={t(body)}
+                />
+              ))}
+            </GroupedSection>
+          ) : null}
         </aside>
       </div>
     </div>
   );
 }
 
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: PageProps<"/[locale]/admin">) {
   const t = await getT();
   return (
     <SuspenseReveal fallback={<AdminOverviewSkeleton label={t("loading.label")} />}>
-      <Overview />
+      <Overview searchParams={searchParams} />
     </SuspenseReveal>
   );
 }

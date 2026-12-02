@@ -4,7 +4,7 @@ import { and, eq, gt, gte, inArray, ne, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { business } from "@/config";
 import { ROUTES } from "@/config/routes";
-import { actionViewer } from "@/features/auth/server";
+import { actionArea, actionViewer } from "@/features/auth/server";
 import type { MessageKey } from "@/i18n";
 import { db, schema } from "@/infrastructure/db";
 import { audit, rateLimit } from "@/infrastructure/db/helpers";
@@ -76,7 +76,7 @@ export async function claimGoldFeatured(locale: string): Promise<GrowResult> {
  * restored, or given now if it was flagged from the start).
  */
 export async function setInviteStatus(refereeId: string, status: "ok" | "flagged"): Promise<GrowResult> {
-  const viewer = await actionViewer(["admin"]);
+  const viewer = await actionArea("referrals");
   if (!viewer) return { ok: false, error: "common.notAllowed" };
   const RF = schema.referrals;
   const P = schema.points;

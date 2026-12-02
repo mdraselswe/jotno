@@ -14,7 +14,7 @@ import { Private, PrivateHeading } from "@/components/layout/private-page";
 import { ButtonAnchor, ButtonLink } from "@/components/ui/button-link";
 import { adminOrderPath, adminProductPath, ROUTES } from "@/config/routes";
 import { districtName } from "@/content/places";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import { WalletMark } from "@/features/payments";
 import { ORDER_STATUS, ORDER_STATUSES, OrderStatusBadge, type OrderStatus } from "@/features/shop";
 import { ADMIN_ORDERS_PAGE, adminOrders, lowStockProducts, orderCounts } from "@/features/shop/server";
@@ -40,7 +40,7 @@ async function Orders({
   const locale = await getLocale();
   const t = await getT();
   const fmt = await getFormatter();
-  await requireRole(["admin"], locale, localeHref(locale, ROUTES.adminShop));
+  await requireArea("shop", locale, localeHref(locale, ROUTES.adminShop));
   const raw = one(sp.status);
   const status: Filter =
     raw === "all" || (ORDER_STATUSES as readonly string[]).includes(raw ?? "") ? (raw as Filter) : "open";

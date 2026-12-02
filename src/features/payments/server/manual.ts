@@ -4,7 +4,8 @@ import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { adminOrderPath, payPath, ROUTES } from "@/config/routes";
-import { actionViewer } from "@/features/auth/server";
+import type { AdminScope } from "@/features/auth";
+import { actionArea, actionViewer } from "@/features/auth/server";
 import { notify, notifyAdmins } from "@/features/notifications/server";
 import { availableMethods, trxIdSchema, walletFee, WALLETS } from "@/features/settings";
 import { getSettings } from "@/features/settings/server";
@@ -123,13 +124,13 @@ export async function chooseCashOnDelivery(locale: string, paymentId: string): P
   return { ok: true };
 }
 
-async function admin() {
-  return actionViewer(["admin"]);
+async function admin(scope: AdminScope) {
+  return actionArea(scope);
 }
 
 /** Admin: the money is in the wallet. Applies the payment (opens the chat, confirms the booking…). */
 export async function approvePayment(locale: string, paymentId: string): Promise<PayResult> {
-  const me = await admin();
+  const me = await admin("payments");
   if (!me || !uuid.safeParse(paymentId).success) return { ok: false, error: "common.notAllowed" };
   const [p] = await db().select().from(P).where(eq(P.id, paymentId)).limit(1);
   if (!p || p.status !== "review") return { ok: false, error: "pay.notOpen" };
@@ -141,7 +142,7 @@ export async function approvePayment(locale: string, paymentId: string): Promise
 
 /** Admin: couldn't find that transfer. The payer sees why and can send the trx id again. */
 export async function rejectPayment(locale: string, paymentId: string, reason: string): Promise<PayResult> {
-  const me = await admin();
+  const me = await admin("payments");
   const text = reason.trim().slice(0, 200);
   if (!me || !uuid.safeParse(paymentId).success || text.length < 3)
     return { ok: false, error: "admin.reasonHint" };
@@ -168,7 +169,7 @@ export async function markRefundSent(
   paymentId: string,
   reference: string,
 ): Promise<PayResult> {
-  const me = await admin();
+  const me = await admin("payments");
   const ref = reference.trim().slice(0, 40);
   if (!me || !uuid.safeParse(paymentId).success || ref.length < 4) return { ok: false, error: "pay.invalid" };
   const [p] = await db()

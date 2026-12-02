@@ -14,7 +14,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { adminConsultPath, adoptPath, questionPath, ROUTES } from "@/config/routes";
 import { AdminListSkeleton, listHref, ReportActions } from "@/features/admin";
 import { openReports, adminMetadata } from "@/features/admin/server";
-import { requireRole } from "@/features/auth/server";
+import { requireArea } from "@/features/auth/server";
 import type { MessageKey } from "@/i18n";
 import { getFormatter, getLocale, getT } from "@/i18n/server";
 import { localeHref } from "@/lib/locale-href";
@@ -33,7 +33,7 @@ const ENTITY: Record<string, { label: MessageKey; tone: BadgeTone }> = {
 
 async function Reports() {
   const [locale, t, fmt] = await Promise.all([getLocale(), getT(), getFormatter()]);
-  await requireRole(["admin"], locale, localeHref(locale, ROUTES.adminReports));
+  await requireArea("reports", locale, localeHref(locale, ROUTES.adminReports));
   const reports = await openReports();
 
   const target = (entity: string, id: string): Route | null =>
