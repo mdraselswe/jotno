@@ -7,6 +7,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Suspense } from "react";
+import { LogoMark } from "@/components/brand/logo";
 import { OwnerScene } from "@/components/illustrations/join-scenes";
 import { ROUTES } from "@/config/routes";
 import { LoginForm, LoginFormSkeleton } from "@/features/auth";
@@ -39,8 +40,11 @@ export default async function LoginPage() {
           aria-hidden="true"
           className="pointer-events-none absolute -end-24 -top-24 size-72 rounded-full bg-highlight/30 blur-3xl"
         />
-        {/* Not a heading: it sits before the form's h1, and headings must run in order. */}
-        <p className="relative max-w-md title-display text-4xl">{t("ownerui.login.brandTitle")}</p>
+        <div className="relative grid gap-5">
+          <LogoMark motion="intro" className="size-14 text-primary-foreground" />
+          {/* Not a heading: it sits before the form's h1, and headings must run in order. */}
+          <p className="max-w-md title-display text-4xl">{t("ownerui.login.brandTitle")}</p>
+        </div>
         <ul className="relative grid gap-3">
           {BENEFITS.map(([Icon, key]) => (
             <li key={key} className="flex items-center gap-3 text-base font-medium">
