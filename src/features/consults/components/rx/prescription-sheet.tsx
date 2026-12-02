@@ -45,6 +45,8 @@ export interface PrescriptionDoc {
     birthDate: string | null;
     weightGrams: number | null;
   } | null;
+  /** A follow-up: the earlier visit's date and reference, printed under the date. */
+  followUpOf?: { at: Date; ref: string } | null;
 }
 
 /**
@@ -122,6 +124,14 @@ export function PrescriptionSheet<Item extends PrescriptionDoc["items"][number]>
       meta={[
         { label: t("rx.date"), value: fmt.date(rx.updatedAt, { dateStyle: "long" }) },
         { label: t("rx.ref"), value: ref },
+        ...(rx.followUpOf
+          ? [
+              {
+                label: t("rx.followUpOfLabel"),
+                value: `${fmt.date(rx.followUpOf.at, { dateStyle: "medium" })} · ${rx.followUpOf.ref}`,
+              },
+            ]
+          : []),
       ]}
       head={
         <>

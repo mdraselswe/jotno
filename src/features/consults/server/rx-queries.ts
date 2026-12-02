@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, lt, ne, sql } from "drizzle-orm";
 import type { RxItem } from "@/infrastructure/db/schema";
 import { db, schema } from "@/infrastructure/db";
 import { adminCanRead, participant } from "./participant";
@@ -43,6 +43,8 @@ export interface PrescriptionView {
     weightGrams: number | null;
   } | null;
   summary: string;
+  /** A follow-up: when the earlier visit was, and its reference. */
+  followUpOf: { at: Date; ref: string } | null;
 }
 
 /** The prescription data the vet can edit (or null when none yet). Vet only. */
@@ -84,7 +86,8 @@ export async function getPrescription(
   if (!row) return null;
 
   const ids = row.x.items.map((i) => i.productId).filter((x): x is string => Boolean(x));
-  const [products, pets] = await Promise.all([
+  const parentId = row.c.followUpOf;
+  const [products, pets, parents] = await Promise.all([
     ids.length
       ? db()
           .select({
@@ -103,7 +106,15 @@ export async function getPrescription(
     row.x.patientId
       ? db().select().from(schema.patients).where(eq(schema.patients.id, row.x.patientId)).limit(1)
       : Promise.resolve([]),
+    parentId
+      ? db()
+          .select({ openedAt: schema.consults.openedAt, createdAt: schema.consults.createdAt })
+          .from(schema.consults)
+          .where(eq(schema.consults.id, parentId))
+          .limit(1)
+      : Promise.resolve([]),
   ]);
+  const parent = parents[0];
   const byId = new Map(
     products
       .filter((pr) => pr.active)
@@ -152,7 +163,48 @@ export async function getPrescription(
         }
       : null,
     summary: row.c.summary,
+    followUpOf:
+      parentId && parent
+        ? { at: parent.openedAt ?? parent.createdAt, ref: parentId.slice(0, 8).toUpperCase() }
+        : null,
   };
+}
+
+/** An earlier prescription the vet can copy medicines from. */
+export interface PreviousRx {
+  at: Date;
+  diagnosis: string;
+  items: RxItem[];
+}
+
+/**
+ * The vet's latest earlier prescription for this pet (the chat this one follows
+ * up first), so a follow-up can start from the same medicines. Vet only.
+ */
+export async function previousRxForVet(
+  c: { id: string; providerId: string; patientId: string | null; followUpOf: string | null; createdAt: Date },
+  vetId: string,
+): Promise<PreviousRx | null> {
+  if (!c.patientId) return null;
+  const p = await participant(c.id, vetId);
+  if (!p || p.role !== "vet") return null;
+  const X = schema.prescriptions;
+  const C = schema.consults;
+  const [row] = await db()
+    .select({ at: X.updatedAt, diagnosis: X.diagnosis, items: X.items })
+    .from(X)
+    .innerJoin(C, eq(C.id, X.consultId))
+    .where(
+      and(
+        eq(C.providerId, c.providerId),
+        eq(C.patientId, c.patientId),
+        ne(C.id, c.id),
+        lt(C.createdAt, c.createdAt),
+      ),
+    )
+    .orderBy(desc(c.followUpOf ? sql`${C.id} = ${c.followUpOf}` : sql`false`), desc(X.updatedAt))
+    .limit(1);
+  return row && row.items.length > 0 ? row : null;
 }
 
 /** What the public check page shows: enough to match a printed prescription, nothing medical. */

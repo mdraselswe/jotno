@@ -15,7 +15,11 @@ npx supabase link --project-ref <ref>
 npx supabase db push            # migrations
 psql "$DATABASE_URL_DIRECT" -f supabase/seeds/01_reference.sql   # districts, areas, species, breeds
 psql "$DATABASE_URL_DIRECT" -f supabase/seeds/02_demo.sql        # optional: demo vets/Q&A for the preview
+psql "$DATABASE_URL_DIRECT" -f supabase/seeds/03_demo_extra.sql  # optional: more demo shop data
+psql "$DATABASE_URL_DIRECT" -f supabase/seeds/05_demo_long_rx.sql # optional: a 14-medicine prescription for print tests
 ```
+
+- A seed that clears the demo consults (a demo-activity seed) deletes the long prescription too: run `05_demo_long_rx.sql` again after it.
 
 - Storage buckets `media` (public) and `private` come from the migration.
 - Auth → URL configuration: site URL = the workers.dev URL; redirect URL `https://<site>/auth/callback/`.

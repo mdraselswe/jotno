@@ -1642,7 +1642,7 @@ body::before {
   /* The footer's height on paper; the room kept free for it on every page. */
   --doc-foot: 24mm;
   /* A built page box is laid out as a full A4 page, so it splits the content
-     where Chrome's A4 printout does (see .doc-pages below for Letter). */
+     where Chrome's A4 printout does (printed smaller, see .doc-slot below). */
   --doc-page-h: 297mm;
 }
 
@@ -1685,12 +1685,26 @@ body::before {
   html[data-print="paged"] body > :not(.doc-pages, .doc-measure) {
     display: none !important;
   }
-  /* Printed at 93% (276mm tall) and centred: an A4 page box then fits US Letter
-     paper too, which iPhones often print and save PDFs on. */
   html[data-print="paged"] .doc-pages {
     display: block;
-    zoom: 0.93;
-    width: fit-content;
-    margin-inline: auto;
+  }
+  /* Each printed page is a slot 279mm tall (US Letter's height, which iPhones
+     often print and save PDFs on; it fits A4 too) holding the A4 page box drawn
+     at 93.9%. A transform leaves the layout alone, so nothing grows past the
+     slot and spills onto the next sheet (zoom did, in iOS). */
+  html[data-print="paged"] .doc-slot {
+    position: relative;
+    height: 279mm;
+    overflow: hidden;
+    break-after: page;
+  }
+  html[data-print="paged"] .doc-slot:last-child {
+    break-after: auto;
+  }
+  html[data-print="paged"] .doc-slot > .doc-page {
+    position: absolute;
+    inset: 0 0 auto;
+    transform: scale(0.939);
+    transform-origin: top center;
   }
 }

@@ -6,6 +6,7 @@ import {
   rxErrors,
   rxSchema,
   withoutBlankRows,
+  withPrevious,
   RX_MAX_ITEMS,
 } from "./prescription";
 
@@ -54,6 +55,29 @@ describe("withoutBlankRows", () => {
   it("drops untouched rows only", () => {
     const half = { ...emptyRxItem(), name: "Drops" };
     expect(withoutBlankRows([emptyRxItem(), item, half])).toEqual([item, half]);
+  });
+});
+
+describe("withPrevious", () => {
+  const prev = (name: string) => ({ ...item, name, note: "" });
+  it("adds the earlier medicines in place of an untouched form", () => {
+    const r = withPrevious([emptyRxItem()], [prev("A"), prev("B")]);
+    expect(r.added).toBe(2);
+    expect(r.items.map((i) => i.name)).toEqual(["A", "B"]);
+  });
+  it("keeps what the vet wrote and skips a medicine already listed (any case)", () => {
+    const r = withPrevious([{ ...item, name: "a " }], [prev("A"), prev("B")]);
+    expect(r.added).toBe(1);
+    expect(r.items.map((i) => i.name)).toEqual(["a ", "B"]);
+  });
+  it("stops at the most medicines a prescription can hold", () => {
+    const full = Array.from({ length: RX_MAX_ITEMS - 1 }, (_, i) => ({ ...item, name: `M${i}` }));
+    const r = withPrevious(full, [prev("X"), prev("Y")]);
+    expect(r.added).toBe(1);
+    expect(r.items).toHaveLength(RX_MAX_ITEMS);
+  });
+  it("leaves one blank row when there is nothing at all", () => {
+    expect(withPrevious([emptyRxItem()], []).items).toEqual([emptyRxItem()]);
   });
 });
 
