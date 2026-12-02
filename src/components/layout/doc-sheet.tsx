@@ -157,11 +157,29 @@ const SHEET_TOES = MARK_TOES.map(([cx, cy, rx, ry, r]) => {
   return `M${x1} ${y1}A${rx} ${ry} ${r} 1 0 ${x2} ${y2}A${rx} ${ry} ${r} 1 0 ${x1} ${y1}Z`;
 }).join("");
 
+/** The cross's two rounded bars (vertical, then horizontal) as one outline, so even-odd cuts it out once. */
+function crossOutline(): string {
+  const [v, h] = MARK_CROSS;
+  if (!v || !h) return "";
+  const n = (x: number) => +x.toFixed(2);
+  const [vx, vy, vw, vh, r] = v;
+  const [hx, hy, hw, hh] = h;
+  const [vr, vb, hr, hb] = [vx + vw, vy + vh, hx + hw, hy + hh];
+  const arc = (x: number, y: number) => `A${r} ${r} 0 0 1 ${n(x)} ${n(y)}`;
+  return [
+    `M${n(vx + r)} ${vy}H${n(vr - r)}${arc(vr, vy + r)}V${hy}`,
+    `H${n(hr - r)}${arc(hr, hy + r)}V${n(hb - r)}${arc(hr - r, hb)}H${vr}`,
+    `V${n(vb - r)}${arc(vr - r, vb)}H${n(vx + r)}${arc(vx, vb - r)}V${hb}`,
+    `H${n(hx + r)}${arc(hx, hb - r)}V${n(hy + r)}${arc(hx + r, hy)}H${vx}V${n(vy + r)}${arc(vx + r, vy)}Z`,
+  ].join("");
+}
+const SHEET_CROSS = crossOutline();
+
 function SheetMark({ className }: { className?: string }) {
   return (
     <svg viewBox={MARK_VIEWBOX} aria-hidden="true" className={cn("shrink-0 fill-primary", className)}>
       <path d={SHEET_TOES} />
-      <path d={`${MARK_PAD}${MARK_CROSS}`} fillRule="evenodd" />
+      <path d={`${MARK_PAD}${SHEET_CROSS}`} fillRule="evenodd" />
     </svg>
   );
 }
