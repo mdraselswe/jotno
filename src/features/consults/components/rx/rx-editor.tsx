@@ -1,6 +1,17 @@
 "use client";
 
-import { CalendarCheck, Link2, Loader2, Pill, Plus, Send, Stethoscope, Trash2, X } from "lucide-react";
+import {
+  CalendarCheck,
+  CopyPlus,
+  Link2,
+  Loader2,
+  Pill,
+  Plus,
+  Send,
+  Stethoscope,
+  Trash2,
+  X,
+} from "lucide-react";
 import { useEffect, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -24,7 +35,9 @@ import {
   RX_MAX_ITEMS,
   rxErrors,
   withoutBlankRows,
+  withPrevious,
   type RxErrors,
+  type RxPrevious,
   type RxInput,
   type RxItemInput,
 } from "../../prescription";
@@ -170,6 +183,7 @@ export function RxEditor({
   consultId,
   initial,
   linkedNames,
+  previous = null,
   patient,
   open: openProp,
   onOpenChange,
@@ -178,6 +192,8 @@ export function RxEditor({
   initial: RxInput | null;
   /** Shop product names for lines already linked (id → name). */
   linkedNames: Record<string, string>;
+  /** The vet's last prescription for this pet (a follow-up): its medicines can be copied in. */
+  previous?: RxPrevious | null;
   /** Who it is for, shown at the top so the vet writes for the right pet. */
   patient?: { pet: string | null; owner: string; complaint: string };
   /** Controlled from outside (the chat menu): no trigger button is drawn then. */
@@ -207,6 +223,19 @@ export function RxEditor({
   const filled = withoutBlankRows(items).length;
   const followDays = Number.parseInt(followUp, 10);
   const hasFollow = Number.isFinite(followDays) && followDays > 0;
+
+  // Medicines from the last prescription that are not in the list yet.
+  const copyable = previous ? withPrevious(items, previous.items).added : 0;
+  function copyPrevious() {
+    if (!previous) return;
+    const next = withPrevious(items, previous.items);
+    setItems(next.items);
+    setNames((n) => ({
+      ...n,
+      ...Object.fromEntries(previous.items.flatMap((i) => (i.productId ? [[i.productId, i.name]] : []))),
+    }));
+    toast.success(t("rx.prev.added", { n: fmt.number(next.added) }));
+  }
 
   const update = (i: number, patch: Partial<RxItemInput>) =>
     setItems((list) => list.map((it, j) => (j === i ? { ...it, ...patch } : it)));
@@ -301,6 +330,26 @@ export function RxEditor({
             </Section>
 
             <Section n={2} icon={Pill} title={t("rx.medicines")} hint={t("rx.medicinesHint")}>
+              {previous ? (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-(--radius-xl) bg-info/10 p-3">
+                  <p className="grid min-w-0 flex-1 basis-48 gap-0.5 text-sm">
+                    <span className="font-semibold">{t("rx.prev.label", { date: previous.date })}</span>
+                    <span className="line-clamp-2 text-xs text-muted-foreground">
+                      {previous.items.map((i) => i.name).join(", ")}
+                    </span>
+                  </p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={copyable === 0}
+                    onClick={copyPrevious}
+                  >
+                    <CopyPlus aria-hidden="true" />
+                    {copyable === 0 ? t("rx.prev.none") : t("rx.prev.add", { n: fmt.number(copyable) })}
+                  </Button>
+                </div>
+              ) : null}
               <ol className="grid gap-3">
                 {items.map((it, i) => {
                   const n = i + 1;

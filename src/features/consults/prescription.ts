@@ -29,6 +29,33 @@ export type RxInput = z.input<typeof rxSchema>;
 export type Rx = z.output<typeof rxSchema>;
 export type RxItemInput = z.input<typeof rxItemSchema>;
 
+/** The vet's last prescription for the pet, offered in a follow-up to copy from. */
+export interface RxPrevious {
+  /** Already formatted for the reader ("25 Nov 2026"). */
+  date: string;
+  items: RxItemInput[];
+}
+
+/**
+ * The form's rows with an earlier prescription's medicines added: blank rows
+ * dropped, a medicine already in the list (same name) not added twice, at most
+ * RX_MAX_ITEMS. Returns the new rows and how many were added.
+ */
+export function withPrevious(
+  items: RxItemInput[],
+  previous: readonly RxItemInput[],
+): { items: RxItemInput[]; added: number } {
+  const kept = withoutBlankRows(items);
+  const key = (name: string) => name.trim().toLowerCase();
+  const have = new Set(kept.map((i) => key(i.name)));
+  const extra = previous
+    .filter((i) => key(i.name) && !have.has(key(i.name)))
+    .slice(0, Math.max(0, RX_MAX_ITEMS - kept.length))
+    .map((i) => ({ ...i, note: i.note ?? "" }));
+  const next = [...kept, ...extra];
+  return { items: next.length > 0 ? next : [emptyRxItem()], added: extra.length };
+}
+
 /** A blank medicine row for the form. */
 export const emptyRxItem = (): RxItemInput => ({
   name: "",

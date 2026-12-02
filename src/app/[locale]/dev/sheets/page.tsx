@@ -113,6 +113,7 @@ async function Sheets({ searchParams }: Pick<PageProps<"/[locale]/dev/sheets">, 
             summary: "Vomiting twice since last night, soft stool, eating less. Drinking normally.",
             advice: long ? `${advice}\n\n${advice}` : advice,
             followUpDays: 5,
+            followUpOf: long ? { at: new Date(Date.UTC(2026, 10, 25, 9, 0)), ref: "9F8E7D6C" } : null,
             vet: {
               displayName: "Dr. Arifur Rahman",
               title: "Small-animal vet",
