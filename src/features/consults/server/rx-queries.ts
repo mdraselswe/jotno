@@ -2,6 +2,7 @@ import "server-only";
 import { and, desc, eq, inArray, lt, ne, sql } from "drizzle-orm";
 import type { RxItem } from "@/infrastructure/db/schema";
 import { db, schema } from "@/infrastructure/db";
+import type { Viewer } from "@/features/auth/server";
 import { adminCanRead, participant } from "./participant";
 
 export interface RxProduct {
@@ -60,14 +61,11 @@ export async function rxForVet(consultId: string, vetId: string) {
 }
 
 /** For the two people in the consult, or an admin holding a logged reading grant. */
-export async function getPrescription(
-  consultId: string,
-  viewer: { id: string; role: string },
-): Promise<PrescriptionView | null> {
+export async function getPrescription(consultId: string, viewer: Viewer): Promise<PrescriptionView | null> {
   if (!/^[0-9a-f-]{36}$/.test(consultId)) return null;
   const p = await participant(consultId, viewer.id);
   const role =
-    p?.role ?? (viewer.role === "admin" && (await adminCanRead(viewer.id, consultId)) ? "admin" : null);
+    p?.role ?? (viewer.role === "admin" && (await adminCanRead(viewer, consultId)) ? "admin" : null);
   if (!role) return null;
 
   const [row] = await db()

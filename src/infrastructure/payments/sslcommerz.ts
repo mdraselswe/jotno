@@ -60,10 +60,11 @@ export function sslcommerzGateway(config: Config): PaymentGateway {
 
     async verify(fields): Promise<VerifiedPayment> {
       const valId = fields.val_id;
-      const paymentId = fields.value_a || fields.tran_id || "";
+      // Without a val_id nothing is verified (fail/cancel callbacks, or a forged post), so
+      // no payment id is trusted: the payment stays pending and its hold expires on its own.
       if (!valId) {
         return {
-          paymentId,
+          paymentId: "",
           gatewayTxId: "",
           amount: 0,
           status: fields.status === "CANCELLED" ? "cancelled" : "failed",
@@ -75,7 +76,8 @@ export function sslcommerzGateway(config: Config): PaymentGateway {
       const data = (await (await fetch(url)).json()) as Record<string, string>;
       const ok = data.status === "VALID" || data.status === "VALIDATED";
       return {
-        paymentId: data.value_a || data.tran_id || paymentId,
+        // Only the validator's answer names the payment; never the posted fields.
+        paymentId: data.value_a || data.tran_id || "",
         gatewayTxId: data.bank_tran_id || data.val_id || valId,
         amount: Math.round(Number(data.amount ?? "0") * 100),
         status: ok && data.currency_type === "BDT" ? "paid" : "failed",

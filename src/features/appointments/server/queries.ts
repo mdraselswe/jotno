@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, gte, inArray, lt } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lt } from "drizzle-orm";
 import { business } from "@/config";
 import { db, schema } from "@/infrastructure/db";
 import { freeSlots, nextDays, type OpeningHours } from "../slots";
@@ -136,6 +136,5 @@ export async function appointmentsToRemind(hours = 3) {
     .from(A)
     .innerJoin(schema.providers, eq(schema.providers.id, A.providerId))
     .innerJoin(schema.profiles, eq(schema.profiles.id, A.ownerId))
-    .where(and(eq(A.status, "confirmed"), gte(A.startsAt, now), lt(A.startsAt, until)))
-    .then((rows) => rows.filter((r) => !r.remindedAt));
+    .where(and(eq(A.status, "confirmed"), isNull(A.remindedAt), gte(A.startsAt, now), lt(A.startsAt, until)));
 }

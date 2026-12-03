@@ -7,7 +7,7 @@ import { publicEnv } from "@/config/env";
 import { chatPath, orderPath, payPath, ROUTES } from "@/config/routes";
 import { notify, notifyAdmins } from "@/features/notifications/server";
 import { openQuick } from "@/features/quick/server";
-import { givePointsBack, onFirstPayment } from "@/features/referrals/server";
+import { givePointsBack, onFirstPayment, onPaymentRefunded } from "@/features/referrals/server";
 import { confirmCouponUse, PaymentInReview, releaseOrder } from "@/features/shop/server";
 import { featuredStart } from "@/features/providers/server";
 import { db, schema } from "@/infrastructure/db";
@@ -241,9 +241,13 @@ async function applyPaid(payment: PaymentRow, locale: string) {
       const [c] = await db()
         .update(schema.consults)
         .set({ status: "active", openedAt: now, closesAt: closes })
-        .where(eq(schema.consults.id, payment.refId))
+        .where(and(eq(schema.consults.id, payment.refId), eq(schema.consults.status, "pending_payment")))
         .returning();
-      if (!c) return;
+      // Paid for a chat that was cancelled meanwhile (its hold expired): the money goes back.
+      if (!c) {
+        await refundPayment(payment, "target_gone");
+        return;
+      }
       // Points the owner spent come out of Jotno's commission, never the vet's share; a vet's
       // code comes out of the vet's share (the commission is on the full fee).
       const pointsOff = c.pointsUsed * 100;
@@ -300,9 +304,15 @@ async function applyPaid(payment: PaymentRow, locale: string) {
       const [a] = await db()
         .update(schema.appointments)
         .set({ status: "confirmed" })
-        .where(eq(schema.appointments.id, payment.refId))
+        .where(
+          and(eq(schema.appointments.id, payment.refId), eq(schema.appointments.status, "pending_payment")),
+        )
         .returning();
-      if (!a) return;
+      // Paid for a visit that was cancelled meanwhile: the money goes back.
+      if (!a) {
+        await refundPayment(payment, "target_gone");
+        return;
+      }
       await writeLedger(
         platformRows({ amount: payment.amount, paymentId: payment.id, refId: a.id, memo: "booking fee" }),
       );
@@ -371,6 +381,12 @@ async function applyPaid(payment: PaymentRow, locale: string) {
         .set({ status: "paid" })
         .where(and(eq(schema.orders.id, payment.refId), eq(schema.orders.status, "pending_payment")))
         .returning({ id: schema.orders.id, userId: schema.orders.userId, number: schema.orders.number });
+      // A wallet payment for an order that was cancelled meanwhile: nothing to sell, the money
+      // goes back. (Cash on delivery is marked paid after delivery, so its order has moved on.)
+      if (!moved && payment.gateway !== "cod") {
+        await refundPayment(payment, "target_gone");
+        return;
+      }
       await writeLedger(
         platformRows({
           amount: payment.amount,
@@ -406,19 +422,24 @@ export async function refundPayment(
   payment: PaymentRow,
   reason: string,
 ): Promise<{ ok: boolean; reference?: string }> {
+  let note = reason;
   if (payment.gateway !== "manual" && payment.gateway !== "cod" && usesGateway() && payment.gatewayTxId) {
-    const result = await gateway().refund({
-      gatewayTxId: payment.gatewayTxId,
-      amount: payment.amount,
-      reason,
-    });
-    await db().update(P).set({ status: "refunded", refundedAt: new Date() }).where(eq(P.id, payment.id));
-    return result;
+    const result = await gateway()
+      .refund({ gatewayTxId: payment.gatewayTxId, amount: payment.amount, reason })
+      .catch(() => ({ ok: false as const, reference: undefined }));
+    if (result.ok) {
+      await db().update(P).set({ status: "refunded", refundedAt: new Date() }).where(eq(P.id, payment.id));
+      await onPaymentRefunded(payment.userId);
+      return result;
+    }
+    // The gateway refused or failed: an admin sends it by hand, like a manual refund.
+    note = `${reason} (gateway refund failed)`;
   }
-  await db().update(P).set({ status: "refund_due", note: reason }).where(eq(P.id, payment.id));
+  await db().update(P).set({ status: "refund_due", note }).where(eq(P.id, payment.id));
+  await onPaymentRefunded(payment.userId);
   await notifyAdmins("payment.refund_due", {
     title: "Refund to send",
-    body: `${reason} · ৳${(payment.amount + payment.fee) / 100}`,
+    body: `${note} · ৳${(payment.amount + payment.fee) / 100}`,
     url: ROUTES.adminPayments,
     tag: `refund-${payment.id}`,
   });

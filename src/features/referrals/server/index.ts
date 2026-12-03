@@ -10,6 +10,7 @@ export {
   inviteSummary,
   levelOf,
   onFirstPayment,
+  onPaymentRefunded,
   paidInvites,
   pointsOf,
   recordSignup,

@@ -58,6 +58,10 @@ Stack: Next.js 16 (App Router, Turbopack, React Compiler, typed routes) · React
 
 `.claude/skills/`: `add-page`, `add-feature`, `add-motion`, `rebrand`, `update-dependencies`. Other AI tools: read the same `SKILL.md` files.
 
+Reviews and checks: `senior-frontend` (any UI change; `scripts/check_ui.mjs` against the local preview, e.g. `http://localhost:3100/`), `frontend-design` (new looks; the brief is ADR 0017), `code-reviewer` (before merging a branch), `vulnerability-scanner` (anything touching money, auth, private data or uploads).
+
+Agents in `.claude/agents/` (each starts with the Jotno rules): `code-architect` (blueprint before a feature), `fullstack-developer` / `frontend-developer` / `backend-developer` (build it), `database-architect` (every migration; tests it on the local Supabase), `debugger`, `search-specialist` (web research), `ui-ux-designer` (critic only). Tools that did not fit Jotno are parked in `.claude/_retired/` (not loaded).
+
 ## Definition of done
 
 Acceptance criteria met · works 360px→desktop, light/dark, keyboard · loading/empty/error states · no hard-coded project values · unit + e2e tests green · `pnpm check` passes in the current mode and `pnpm build:other` still builds (unless locked) · every language has the new text · docs/ADR updated if a decision changed.

@@ -83,7 +83,8 @@ async function refundPart(source: PaymentRow, amount: number, consultId: string,
   };
   if (source.gateway !== "manual" && source.gateway !== "cod" && usesGateway() && source.gatewayTxId) {
     try {
-      await gateway().refund({ gatewayTxId: source.gatewayTxId, amount, reason });
+      const result = await gateway().refund({ gatewayTxId: source.gatewayTxId, amount, reason });
+      if (!result.ok) throw new Error("gateway refund refused");
       await db()
         .insert(P)
         .values({ ...base, status: "refunded", refundedAt: new Date() });

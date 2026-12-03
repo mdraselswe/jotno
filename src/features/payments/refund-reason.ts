@@ -14,6 +14,7 @@ const REASONS = new Map<string, MessageKey>([
   ["owner_switch", "payAdmin.reasonOwnerSwitch"],
   ["transfer_rest", "payAdmin.reasonTransferRest"],
   ["transfer_failed", "payAdmin.reasonTransferFailed"],
+  ["target_gone", "payAdmin.reasonTargetGone"],
 ]);
 
 /** The message key for a refund reason code, or null when the note is already plain text. */

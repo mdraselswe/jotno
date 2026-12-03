@@ -1,9 +1,9 @@
 "use server";
 
-import { and, asc, eq, ilike, or, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { ADMIN_AREAS, GRANT_SPANS, grantEnds, normalizePhone, type AdminArea } from "@/features/auth";
+import { ADMIN_AREAS, GRANT_SPANS, grantEnds, type AdminArea } from "@/features/auth";
 import { actionArea, setRole } from "@/features/auth/server";
 import { db, schema } from "@/infrastructure/db";
 import { audit, rateLimit } from "@/infrastructure/db/helpers";
@@ -131,12 +131,15 @@ export async function addAdmin(contact: string): Promise<AdminResult> {
   if (!(await rateLimit(`team-add:${me.id}`, 20, 3600))) return { ok: false, error: "common.tooMany" };
   const raw = contact.trim().slice(0, 120);
   if (raw.length < 5) return { ok: false, error: "team.notFound" };
-  const phone = raw.includes("@") ? null : normalizePhone(raw) || null;
-  const [person] = await db()
+  // The exact sign-in email only: phone numbers are typed by people and never verified, and a
+  // pattern match ("_" in ilike) could pick a look-alike account that then looks like the teammate.
+  if (!raw.includes("@")) return { ok: false, error: "team.notFound" };
+  const found = await db()
     .select({ id: Pr.id, role: Pr.role })
     .from(Pr)
-    .where(or(ilike(Pr.email, raw.toLowerCase()), phone ? eq(Pr.phone, phone) : undefined))
-    .limit(1);
+    .where(eq(sql`lower(${Pr.email})`, raw.toLowerCase()))
+    .limit(2);
+  const person = found.length === 1 ? found[0] : undefined;
   if (!person) return { ok: false, error: "team.notFound" };
   if (person.role === "admin") return { ok: false, error: "team.already" };
   await setRole(person.id, "admin");

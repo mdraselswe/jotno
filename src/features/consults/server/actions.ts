@@ -388,7 +388,7 @@ async function chatFileUrl(messageId: string, file: "image" | "audio"): Promise<
   if (!m?.path) return null;
   const p = await participant(m.consultId, viewer.id);
   // Admins only while they hold a logged reading grant for this consult.
-  if (!p && !(viewer.role === "admin" && (await adminCanRead(viewer.id, m.consultId)))) return null;
+  if (!p && !(viewer.role === "admin" && (await adminCanRead(viewer, m.consultId)))) return null;
   return storage.signedUrl(m.path, 600);
 }
 

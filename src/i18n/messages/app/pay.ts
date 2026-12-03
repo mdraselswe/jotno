@@ -81,6 +81,7 @@ export const pay = pack(
     "payAdmin.reasonOwnerSwitch": "No reply in time; the owner chose a refund",
     "payAdmin.reasonTransferRest": "Chat moved to a vet with a lower fee: the rest goes back",
     "payAdmin.reasonTransferFailed": "A switch to another vet didn't happen: the difference goes back",
+    "payAdmin.reasonTargetGone": "Paid after the chat, booking or order was already cancelled: send it back",
     "settingsAdmin.title": "Settings",
     "settingsAdmin.sub":
       "Wallet numbers, charges, cash on delivery and delivery fees. Changes apply right away.",
@@ -273,6 +274,7 @@ export const pay = pack(
     "payAdmin.reasonOwnerSwitch": "সময়মতো উত্তর আসেনি; মালিক টাকা ফেরত চেয়েছেন",
     "payAdmin.reasonTransferRest": "কম ফি-র ডাক্তারের কাছে চ্যাট গেছে: বাকি টাকা ফেরত",
     "payAdmin.reasonTransferFailed": "অন্য ডাক্তারের কাছে সরানো হয়নি: বাড়তি টাকা ফেরত",
+    "payAdmin.reasonTargetGone": "চ্যাট, বুকিং বা অর্ডার আগেই বাতিল হয়েছিল, পরে টাকা এসেছে: ফেরত দিন",
     "settingsAdmin.title": "সেটিংস",
     "settingsAdmin.sub": "ওয়ালেট নম্বর, চার্জ, ক্যাশ অন ডেলিভারি আর ডেলিভারি ফি। পরিবর্তন সাথে সাথে চালু হয়।",
     "settingsAdmin.invalid": "সংখ্যাগুলো দেখুন: ফোন নম্বর 01XXXXXXXXX আর টাকা ঋণাত্মক হতে পারে না।",
