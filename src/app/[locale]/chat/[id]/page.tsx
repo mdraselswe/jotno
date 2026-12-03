@@ -29,6 +29,7 @@ import {
   pastVisits,
   PastVisitsList,
   PreviousChatCard,
+  previousRxForVet,
   rxForVet,
   SharedRxList,
   SwitchVetPanel,
@@ -68,8 +69,21 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
   // Vet, after an ended chat: ask the owner to book a follow-up (until one is booked).
   const mayAsk =
     isVet && (mayAskFollowUp(c, now, business.consult.followUp.maxDays) || c.followUpAskedAt !== null);
-  const [rx, visits, parentStartedAt, children] = await Promise.all([
+  const [rx, previousRx, visits, parentStartedAt, children] = await Promise.all([
     mayRx ? rxForVet(c.id, viewer.id) : null,
+    // A follow-up (or a later visit for the same pet) can start from the last prescription.
+    mayRx
+      ? previousRxForVet(
+          {
+            id: c.id,
+            providerId: c.vet.id,
+            patientId: c.pet?.id ?? null,
+            followUpOf: c.followUpOf,
+            createdAt: c.createdAt,
+          },
+          viewer.id,
+        )
+      : null,
     // The vet's own earlier chats with this owner and pet.
     isVet
       ? pastVisits({ id: c.id, providerId: c.vet.id, ownerId: c.ownerId, patientId: c.pet?.id ?? null })
@@ -204,6 +218,12 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
               linkedNames: Object.fromEntries(
                 (rx?.items ?? []).flatMap((i) => (i.productId ? [[i.productId, i.name]] : [])),
               ),
+              previous: previousRx
+                ? {
+                    date: fmt.date(previousRx.at, { dateStyle: "medium" }),
+                    items: previousRx.items.map((i) => ({ ...i, note: i.note ?? "" })),
+                  }
+                : null,
             }
           : null
       }

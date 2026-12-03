@@ -26,7 +26,7 @@ import { useLocale, useT } from "@/i18n/client";
 import { localeHref } from "@/lib/locale-href";
 import { cn } from "@/lib/utils";
 import { countsAsReply, parseCallLine } from "../calls";
-import type { RxInput } from "../prescription";
+import type { RxInput, RxPrevious } from "../prescription";
 import { markRead, sendMessage } from "../server/actions";
 import type { ChatMessage } from "../server/queries";
 import { ConsultCall, type CallPlacer, type CallSignals } from "./call/consult-call";
@@ -148,7 +148,12 @@ export function ChatRoom({
   /** Vet: may end the chat now. */
   canClose: boolean;
   /** Vet: may write or change the prescription now. */
-  rx: { initial: RxInput | null; linkedNames: Record<string, string> } | null;
+  rx: {
+    initial: RxInput | null;
+    linkedNames: Record<string, string>;
+    /** The vet's last prescription for this pet, to copy medicines from. */
+    previous?: RxPrevious | null;
+  } | null;
   /** Why nobody can write here (shown instead of the message box). */
   readOnlyReason: string | null;
   /** Admin view: the owner's name (their bubbles are on the right). */
@@ -721,6 +726,7 @@ export function ChatRoom({
             consultId={consultId}
             initial={rx.initial}
             linkedNames={rx.linkedNames}
+            previous={rx.previous ?? null}
             patient={{ pet: details.pet, owner: other.name, complaint: details.summary }}
             open={rxOpen}
             onOpenChange={setRxOpen}

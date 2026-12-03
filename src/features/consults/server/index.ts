@@ -9,6 +9,7 @@ export { adminCanRead, READ_GRANT_MINUTES } from "./participant";
 export {
   getPrescription,
   getPrescriptionCheck,
+  previousRxForVet,
   rxForVet,
   type PrescriptionCheck,
   type PrescriptionView,
