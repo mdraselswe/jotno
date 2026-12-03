@@ -41,7 +41,9 @@ export function LoginForm() {
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
-  const [error, setError] = useState<string | null>(callbackError ? t("auth.callbackError") : null);
+  const [error, setError] = useState<string | null>(
+    callbackError === "demo" ? t("auth.demoNoSignup") : callbackError ? t("auth.callbackError") : null,
+  );
   const [wait, setWait] = useState(0);
   const [pending, start] = useTransition();
 

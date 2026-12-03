@@ -17,6 +17,7 @@ import { supabaseAdmin, supabaseServer } from "@/infrastructure/supabase/server"
 import type { MessageKey } from "@/i18n";
 import { localeHref } from "@/lib/locale-href";
 import { isDemoHost } from "../demo-host";
+import { isSignupRefused } from "../demo-signup";
 import { safeNext } from "../next-path";
 import { phoneSchema } from "../phone";
 import { getViewer, setRole } from "./session";
@@ -52,8 +53,14 @@ export async function sendCode(
     email: parsed.data,
     // The email shows the 6-digit code; where the template only has a link
     // (Supabase's default), the link signs in through /auth/callback instead.
-    options: { shouldCreateUser: true, emailRedirectTo: await callbackUrl(locale, next) },
+    // The demo site opens no new accounts: a code goes only to an address that already has one.
+    options: {
+      shouldCreateUser: !publicEnv.NEXT_PUBLIC_DEMO,
+      emailRedirectTo: await callbackUrl(locale, next),
+    },
   });
+  if (error && publicEnv.NEXT_PUBLIC_DEMO && isSignupRefused(error))
+    return { ok: false, error: "auth.demoNoSignup" };
   if (error) return { ok: false, error: error.status === 429 ? "common.tooMany" : "common.genericError" };
   return { ok: true };
 }
