@@ -43,29 +43,37 @@ export async function claimGoldFeatured(locale: string): Promise<GrowResult> {
   const F = schema.featuredSlots;
   const now = new Date();
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-  const [used] = await db()
-    .select({ id: F.id })
-    .from(F)
-    .where(and(eq(F.providerId, vet.id), eq(F.source, "referral_gold"), gte(F.createdAt, monthStart)))
-    .limit(1);
-  if (used) return { ok: false, error: "grow.goldUsed" };
-  const [{ active } = { active: 0 }] = await db()
-    .select({ active: sql<number>`count(*)::int` })
-    .from(F)
-    .where(and(eq(F.districtId, vet.districtId), gt(F.endsAt, now), sql`${F.startsAt} <= now()`));
-  if (Number(active) >= business.featured.maxPerDistrict) return { ok: false, error: "admin.featuredFull" };
-
-  const [slot] = await db()
-    .insert(F)
-    .values({
-      providerId: vet.id,
-      districtId: vet.districtId,
-      startsAt: now,
-      endsAt: addDays(now, business.referral.goldFeaturedDays),
-      source: "referral_gold",
-      createdBy: viewer.id,
-    })
-    .returning({ id: F.id });
+  const districtId = vet.districtId;
+  // Check and insert under one lock per district: parallel clicks can't take two free weeks
+  // or push the district past its cap.
+  const claimed = await db().transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`featured:${districtId}`}))`);
+    const [used] = await tx
+      .select({ id: F.id })
+      .from(F)
+      .where(and(eq(F.providerId, vet.id), eq(F.source, "referral_gold"), gte(F.createdAt, monthStart)))
+      .limit(1);
+    if (used) return { error: "grow.goldUsed" as const };
+    const [{ active } = { active: 0 }] = await tx
+      .select({ active: sql<number>`count(*)::int` })
+      .from(F)
+      .where(and(eq(F.districtId, districtId), gt(F.endsAt, now), sql`${F.startsAt} <= now()`));
+    if (Number(active) >= business.featured.maxPerDistrict) return { error: "admin.featuredFull" as const };
+    const [slot] = await tx
+      .insert(F)
+      .values({
+        providerId: vet.id,
+        districtId,
+        startsAt: now,
+        endsAt: addDays(now, business.referral.goldFeaturedDays),
+        source: "referral_gold",
+        createdBy: viewer.id,
+      })
+      .returning({ id: F.id });
+    return { slot };
+  });
+  if (claimed.error) return { ok: false, error: claimed.error };
+  const slot = claimed.slot;
   await audit(viewer.id, "featured.gold", "featured_slot", slot?.id ?? null);
   revalidatePath(localeHref(locale, ROUTES.vetPromote));
   return { ok: true };

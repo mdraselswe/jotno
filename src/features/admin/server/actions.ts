@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { business } from "@/config";
+import { publicEnv } from "@/config/env";
 import { articlePath, districtPath, ROUTES, vetPath } from "@/config/routes";
 import { DISTRICTS } from "@/content/geo";
 import { districtSlug } from "@/content/places";
@@ -220,40 +221,44 @@ export async function recordPayout(input: z.input<typeof payoutSchema>): Promise
   const parsed = payoutSchema.safeParse(input);
   if (!me || !parsed.success) return { ok: false, error: "common.notAllowed" };
   const v = parsed.data;
-  const rows = await db()
-    .select({
-      kind: schema.ledgerEntries.kind,
-      amount: schema.ledgerEntries.amount,
-      availableAt: schema.ledgerEntries.availableAt,
-    })
-    .from(schema.ledgerEntries)
-    .where(
-      and(
-        eq(schema.ledgerEntries.providerId, v.providerId),
-        sql`${schema.ledgerEntries.kind} in ('vet_payable','payout')`,
-      ),
-    );
-  if (!canPayout(vetBalance(rows, new Date()), v.amount, 1))
-    return { ok: false, error: "admin.payoutTooMuch" };
-  const [payout] = await db()
-    .insert(schema.payouts)
-    .values({
-      providerId: v.providerId,
-      amount: v.amount,
-      method: v.method,
-      reference: v.reference,
-      createdBy: me.id,
-    })
-    .returning({ id: schema.payouts.id });
-  await db()
-    .insert(schema.ledgerEntries)
-    .values({
+  // One payout per vet at a time: the balance check and the debit happen under one lock,
+  // so a double click or two admins can't pay the same money twice.
+  const recorded = await db().transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`payout:${v.providerId}`}))`);
+    const rows = await tx
+      .select({
+        kind: schema.ledgerEntries.kind,
+        amount: schema.ledgerEntries.amount,
+        availableAt: schema.ledgerEntries.availableAt,
+      })
+      .from(schema.ledgerEntries)
+      .where(
+        and(
+          eq(schema.ledgerEntries.providerId, v.providerId),
+          sql`${schema.ledgerEntries.kind} in ('vet_payable','payout')`,
+        ),
+      );
+    if (!canPayout(vetBalance(rows, new Date()), v.amount, 1)) return false;
+    const [payout] = await tx
+      .insert(schema.payouts)
+      .values({
+        providerId: v.providerId,
+        amount: v.amount,
+        method: v.method,
+        reference: v.reference,
+        createdBy: me.id,
+      })
+      .returning({ id: schema.payouts.id });
+    await tx.insert(schema.ledgerEntries).values({
       kind: "payout",
       providerId: v.providerId,
       refId: payout?.id ?? null,
       amount: -v.amount,
       memo: `${v.method} ${v.reference}`,
     });
+    return true;
+  });
+  if (!recorded) return { ok: false, error: "admin.payoutTooMuch" };
   await audit(me.id, "payout.record", "provider", v.providerId, {
     amount: v.amount,
     method: v.method,
@@ -498,6 +503,20 @@ export async function adminDocumentUrl(documentId: string): Promise<string | nul
   return storage.signedUrl(doc.path, 120);
 }
 
+/**
+ * On the demo site anyone can open admin with the public button, so admin changes reach only the
+ * seeded demo people, never real visitors who signed up there to try it.
+ */
+async function demoTargetOk(profileId: string): Promise<boolean> {
+  if (!publicEnv.NEXT_PUBLIC_DEMO) return true;
+  const [row] = await db()
+    .select({ isDemo: schema.profiles.isDemo })
+    .from(schema.profiles)
+    .where(eq(schema.profiles.id, profileId))
+    .limit(1);
+  return row?.isDemo === true;
+}
+
 const ROLES = ["owner", "vet", "admin"] as const satisfies readonly Role[];
 
 /**
@@ -510,6 +529,7 @@ export async function changeUserRole(userId: string, role: string): Promise<Admi
   if (!me || me.role !== "admin" || !uuid.safeParse(userId).success)
     return { ok: false, error: "common.notAllowed" };
   if (userId === me.id) return { ok: false, error: "manage.notYourself" };
+  if (!(await demoTargetOk(userId))) return { ok: false, error: "common.notAllowed" };
   if (!(ROLES as readonly string[]).includes(role)) return { ok: false, error: "common.notAllowed" };
   const [before] = await db()
     .select({ role: schema.profiles.role })
@@ -542,6 +562,7 @@ export async function setUserBlocked(userId: string, blocked: boolean): Promise<
   if (!me || me.role !== "admin" || !uuid.safeParse(userId).success)
     return { ok: false, error: "common.notAllowed" };
   if (userId === me.id) return { ok: false, error: "manage.notYourself" };
+  if (!(await demoTargetOk(userId))) return { ok: false, error: "common.notAllowed" };
   const [target] = await db()
     .select({ role: schema.profiles.role })
     .from(schema.profiles)
@@ -617,6 +638,18 @@ export async function adminCancelAppointment(id: string, reason: string): Promis
     .where(and(eq(A.id, id), sql`${A.status} in ('pending_payment', 'confirmed')`))
     .returning({ ownerId: A.ownerId, providerId: A.providerId, startsAt: A.startsAt });
   if (!row) return { ok: false, error: "common.notAllowed" };
+  // An unpaid booking's payment closes with it, so nobody pays for a cancelled visit later.
+  // (One already waiting for review is refunded when approved: see applyPaid.)
+  await db()
+    .update(schema.payments)
+    .set({ status: "cancelled" })
+    .where(
+      and(
+        eq(schema.payments.purpose, "appointment"),
+        eq(schema.payments.refId, id),
+        eq(schema.payments.status, "pending"),
+      ),
+    );
   const refunded = await refundPlatform("appointment", id, why || "cancelled by Jotno", me.id);
   await audit(me.id, "appointment.admin_cancel", "appointment", id, { reason: why, refunded });
   // Each side hears it in their own language.

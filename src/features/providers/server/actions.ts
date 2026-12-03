@@ -365,7 +365,8 @@ export async function savePayoutAccount(input: PayoutAccountInput): Promise<VetR
 
 /** Signed URL to view one of my own documents. */
 export async function viewMyDocument(id: string): Promise<string | null> {
-  const viewer = await actionViewer(["vet", "admin"]);
+  // The vet's own documents only. Admins open them through adminDocumentUrl (vets area, audited).
+  const viewer = await actionViewer(["vet"]);
   if (!viewer) return null;
   const [row] = await db()
     .select({ path: schema.providerDocuments.path, profileId: p.profileId })
@@ -373,7 +374,7 @@ export async function viewMyDocument(id: string): Promise<string | null> {
     .innerJoin(p, eq(p.id, schema.providerDocuments.providerId))
     .where(eq(schema.providerDocuments.id, id))
     .limit(1);
-  if (!row || (viewer.role !== "admin" && row.profileId !== viewer.id)) return null;
+  if (!row || row.profileId !== viewer.id) return null;
   return storage.signedUrl(row.path, 120);
 }
 

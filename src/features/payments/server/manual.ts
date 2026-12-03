@@ -1,11 +1,11 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { adminOrderPath, payPath, ROUTES } from "@/config/routes";
 import type { AdminScope } from "@/features/auth";
-import { actionArea, actionViewer } from "@/features/auth/server";
+import { actionArea, actionViewer, adminAccess } from "@/features/auth/server";
 import { notify, notifyAdmins } from "@/features/notifications/server";
 import { availableMethods, trxIdSchema, walletFee, WALLETS } from "@/features/settings";
 import { getSettings } from "@/features/settings/server";
@@ -55,6 +55,22 @@ export async function submitManualPayment(
   const settings = await getSettings();
   if (!availableMethods(settings, p.purpose, p.amount).includes(parsed.data.method))
     return { ok: false, error: "pay.methodOff" };
+
+  // A TrxID Jotno itself sent out (a refund, a vet payout) shows in the wallet history with the
+  // same number and amount, but it is money going out, never a payment coming in.
+  const trx = parsed.data.trxId;
+  const [outgoing] = await db()
+    .select({ one: sql`1` })
+    .from(P)
+    .where(sql`upper(trim(${P.refundRef})) = ${trx}`)
+    .unionAll(
+      db()
+        .select({ one: sql`1` })
+        .from(schema.payouts)
+        .where(sql`upper(${schema.payouts.reference}) like ${`%${trx}%`}`),
+    )
+    .limit(1);
+  if (outgoing) return { ok: false, error: "pay.trxUsed" };
 
   const fee = walletFee(p.amount, settings[parsed.data.method]);
   const moved = await db()
@@ -134,6 +150,9 @@ export async function approvePayment(locale: string, paymentId: string): Promise
   if (!me || !uuid.safeParse(paymentId).success) return { ok: false, error: "common.notAllowed" };
   const [p] = await db().select().from(P).where(eq(P.id, paymentId)).limit(1);
   if (!p || p.status !== "review") return { ok: false, error: "pay.notOpen" };
+  // A team member given the payments area can't approve their own payment: another admin
+  // checks it. Super admins (the owners) may, so they can test the flow end to end.
+  if (p.userId === me.id && !(await adminAccess(me))?.super) return { ok: false, error: "common.notAllowed" };
   const done = await markPaid(p, { from: ["review"], locale, reviewedBy: me.id });
   if (!done) return { ok: false, error: "pay.notOpen" };
   revalidatePath("/[locale]/admin/payments", "page");

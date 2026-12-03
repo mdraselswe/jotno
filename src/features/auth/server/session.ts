@@ -8,6 +8,7 @@ import { ROUTES } from "@/config/routes";
 import { db, schema } from "@/infrastructure/db";
 import { supabaseAdmin, supabaseServer } from "@/infrastructure/supabase/server";
 import { localeHref } from "@/lib/locale-href";
+import { usedPassword } from "../amr";
 
 export type Role = "owner" | "vet" | "admin";
 
@@ -35,12 +36,17 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
   if (!claims?.sub) return null;
+  // Jotno signs people in with an email code or Google only. Supabase Auth also answers a
+  // password sign-up sent straight to it with the public key, which proves nothing about the
+  // address: such sessions count only on the demo site (its seeded accounts use a password).
+  if (!publicEnv.NEXT_PUBLIC_DEMO && usedPassword(claims.amr)) return null;
 
   const [row] = await db()
     .select({
       profile: schema.profiles,
       // An admin can block someone; their token stays valid until it expires, so check here too.
       blocked: sql<boolean>`coalesce((select u.banned_until > now() from auth.users u where u.id = "profiles"."id"), false)`,
+      emailConfirmed: sql<boolean>`coalesce((select u.email_confirmed_at is not null from auth.users u where u.id = "profiles"."id"), false)`,
     })
     .from(schema.profiles)
     .where(eq(schema.profiles.id, claims.sub))
@@ -54,7 +60,8 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   // First admins come from ADMIN_EMAILS (no admin exists to promote them).
   const email =
     (profile.email ?? (typeof claims.email === "string" ? claims.email : null))?.toLowerCase() ?? null;
-  if (email && profile.role !== "admin" && serverEnv().ADMIN_EMAILS.includes(email)) {
+  // Only for an address its owner has proved (an email code or Google), never one typed at sign-up.
+  if (email && row.emailConfirmed && profile.role !== "admin" && serverEnv().ADMIN_EMAILS.includes(email)) {
     await setRole(profile.id, "admin");
     profile.role = "admin";
   }

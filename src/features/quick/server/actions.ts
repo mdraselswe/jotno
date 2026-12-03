@@ -1,11 +1,11 @@
 "use server";
 
-import { and, eq, isNotNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { business } from "@/config";
-import { chatPath, quickRequestPath, ROUTES } from "@/config/routes";
+import { chatPath, payPath, quickRequestPath, ROUTES } from "@/config/routes";
 import { actionViewer } from "@/features/auth/server";
 import { notify } from "@/features/notifications/server";
 import { commissionFor, paidRows } from "@/features/payments";
@@ -262,24 +262,54 @@ export async function upgradeQuick(locale: string, consultId: string): Promise<Q
     .innerJoin(schema.providers, eq(schema.providers.id, C.providerId))
     .where(and(eq(C.id, consultId), eq(C.ownerId, viewer.id)))
     .limit(1);
-  if (!row || row.c.kind !== "quick" || row.c.status === "refunded" || row.vetStatus !== "verified")
+  // Only an open quick chat can be upgraded (the button shows only then), and only once:
+  // each upgrade is priced as "vet fee minus the quick fee", so repeats would be discounts.
+  if (!row || row.c.kind !== "quick" || row.c.status !== "active" || row.vetStatus !== "verified")
     return { ok: false, error: "common.notAllowed" };
   if (!(await rateLimit(`upgrade:${viewer.id}`, 10, 3600))) return { ok: false, error: "common.tooMany" };
 
   const fee = upgradeFee(row.vetFee, row.c.fee);
   const commission = commissionFor(fee, await chatCommissionBps(viewer.id, row.vetProfileId));
-  const [full] = await db()
-    .insert(C)
-    .values({
-      ownerId: viewer.id,
-      providerId: row.c.providerId,
-      patientId: row.c.patientId,
-      fee,
-      commission,
-      summary: row.c.summary,
-      upgradedFrom: row.c.id,
-    })
-    .returning({ id: C.id });
+  const made = await db().transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`upgrade:${row.c.id}`}))`);
+    const [earlier] = await tx
+      .select({ id: C.id, status: C.status })
+      .from(C)
+      .where(and(eq(C.upgradedFrom, row.c.id), inArray(C.status, ["pending_payment", "active", "closed"])))
+      .limit(1);
+    if (earlier) return { earlier };
+    const [full] = await tx
+      .insert(C)
+      .values({
+        ownerId: viewer.id,
+        providerId: row.c.providerId,
+        patientId: row.c.patientId,
+        fee,
+        commission,
+        summary: row.c.summary,
+        upgradedFrom: row.c.id,
+      })
+      .returning({ id: C.id });
+    return { full };
+  });
+  if (made.earlier) {
+    // Already upgraded: an unpaid upgrade goes back to its payment page; a paid one is done.
+    if (made.earlier.status !== "pending_payment") return { ok: false, error: "common.notAllowed" };
+    const [open] = await db()
+      .select({ id: schema.payments.id })
+      .from(schema.payments)
+      .where(
+        and(
+          eq(schema.payments.purpose, "consult"),
+          eq(schema.payments.refId, made.earlier.id),
+          inArray(schema.payments.status, ["pending", "review"]),
+        ),
+      )
+      .limit(1);
+    if (!open) return { ok: false, error: "common.notAllowed" };
+    redirect(localeHref(locale, payPath(open.id)) as never);
+  }
+  const full = made.full;
   if (!full) return { ok: false, error: "common.genericError" };
   const url = await beginPayment({
     userId: viewer.id,

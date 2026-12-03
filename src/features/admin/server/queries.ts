@@ -1,9 +1,11 @@
 import "server-only";
 import { and, desc, eq, gt, ilike, inArray, isNotNull, isNull, lte, ne, or, sql } from "drizzle-orm";
 import { business } from "@/config";
+import { publicEnv } from "@/config/env";
 import { vetBalance } from "@/features/payments";
 import { db, schema } from "@/infrastructure/db";
 import { mediaUrl } from "@/infrastructure/storage";
+import { maskEmail, maskPhone } from "@/lib/mask-contact";
 import { nameKey } from "@/lib/bangla-name";
 import { bvcKey } from "@/lib/bvc";
 import type { RegisterFilter } from "../bvc-match";
@@ -430,7 +432,7 @@ export async function listUsers(q: string, role: UserRoleFilter, page = 1) {
   const PF = schema.profiles;
   const term = q.trim().slice(0, 60);
   const like = `%${term.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
-  return db()
+  const rows = await db()
     .select({
       id: PF.id,
       fullName: PF.fullName,
@@ -456,6 +458,10 @@ export async function listUsers(q: string, role: UserRoleFilter, page = 1) {
     .orderBy(desc(PF.createdAt))
     .limit(USERS_PAGE + 1)
     .offset((Math.max(1, page) - 1) * USERS_PAGE);
+  // The demo site's admin button is public: real visitors who signed up there to try it keep
+  // their email and phone to themselves (the seeded demo people show in full).
+  if (!publicEnv.NEXT_PUBLIC_DEMO) return rows;
+  return rows.map((r) => (r.isDemo ? r : { ...r, email: maskEmail(r.email), phone: maskPhone(r.phone) }));
 }
 
 /** Admin: every article (drafts too), newest first (a page of 50, plus one). */

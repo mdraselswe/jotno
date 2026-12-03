@@ -3,6 +3,7 @@ import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db, schema } from "@/infrastructure/db";
 import { mediaUrl } from "@/infrastructure/storage";
 import { roleIn, type ConsultRole } from "../rules";
+import type { Viewer } from "@/features/auth/server";
 import { adminCanRead } from "./participant";
 
 const C = schema.consults;
@@ -96,10 +97,7 @@ export const toChatMessage = (m: typeof M.$inferSelect): ChatMessage => ({
  * only during a read grant: after they gave a reason, logged as
  * "consult.read" (see adminCanRead). Anyone else gets null.
  */
-export async function getConsult(
-  id: string,
-  viewer: { id: string; role: string },
-): Promise<ConsultView | null> {
+export async function getConsult(id: string, viewer: Viewer): Promise<ConsultView | null> {
   if (!/^[0-9a-f-]{36}$/.test(id)) return null;
   const [row] = await db()
     .select({
@@ -120,7 +118,7 @@ export async function getConsult(
     .limit(1);
   if (!row) return null;
   const role = roleIn({ ownerId: row.c.ownerId, providerProfileId: row.vetProfileId }, viewer.id);
-  if (!role && !(viewer.role === "admin" && (await adminCanRead(viewer.id, id)))) return null;
+  if (!role && !(viewer.role === "admin" && (await adminCanRead(viewer, id)))) return null;
 
   const [messages, petRows, review, next] = await Promise.all([
     db().select().from(M).where(eq(M.consultId, id)).orderBy(asc(M.createdAt)),

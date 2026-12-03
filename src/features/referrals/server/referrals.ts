@@ -181,6 +181,44 @@ export async function onFirstPayment(userId: string): Promise<void> {
   await tell(r.referrerId, "referral.paid", "grow.pushPaidTitle", "grow.pushPaidBody", amount);
 }
 
+/**
+ * A payment of an invited person was refunded. If they have nothing paid left, the inviter's
+ * first-payment reward is taken back (still-unspent points void) and the invite stops counting
+ * as paid, so money that comes back can't farm points or levels. A later real payment earns it again.
+ */
+export async function onPaymentRefunded(userId: string): Promise<void> {
+  const [kept] = await db()
+    .select({ id: schema.payments.id })
+    .from(schema.payments)
+    .where(
+      and(
+        eq(schema.payments.userId, userId),
+        eq(schema.payments.status, "paid"),
+        sql`${schema.payments.refundOf} is null`,
+      ),
+    )
+    .limit(1);
+  if (kept) return;
+  const [r] = await db()
+    .update(RF)
+    .set({ firstPaidAt: null })
+    .where(and(eq(RF.refereeId, userId), sql`${RF.firstPaidAt} is not null`))
+    .returning({ referrerId: RF.referrerId });
+  if (!r) return;
+  await db()
+    .update(P)
+    .set({ status: "void" })
+    .where(
+      and(
+        eq(P.userId, r.referrerId),
+        eq(P.kind, "first_paid"),
+        eq(P.refType, "referral"),
+        eq(P.refId, userId),
+        eq(P.status, "available"),
+      ),
+    );
+}
+
 async function tell(
   userId: string,
   kind: string,

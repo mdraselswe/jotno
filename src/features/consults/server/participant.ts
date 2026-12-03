@@ -1,5 +1,8 @@
 import "server-only";
 import { and, eq, gt } from "drizzle-orm";
+import { publicEnv } from "@/config/env";
+import { mayUse } from "@/features/auth";
+import { adminAccess, type Viewer } from "@/features/auth/server";
 import { db, schema } from "@/infrastructure/db";
 import { roleIn } from "../rules";
 
@@ -26,7 +29,22 @@ export const READ_GRANT_MINUTES = 30;
  * An admin may read a consult's messages only for 30 minutes after writing why
  * (audit log "consult.read", see the admin action openConsultTranscript).
  */
-export async function adminCanRead(adminId: string, consultId: string): Promise<boolean> {
+export async function adminCanRead(viewer: Viewer, consultId: string): Promise<boolean> {
+  // The grant lasts 30 minutes only while the admin still has the consults area.
+  if (viewer.role !== "admin") return false;
+  const access = await adminAccess(viewer);
+  if (!access || !mayUse(access, "consults")) return false;
+  // Demo site (public admin button): only the seeded demo people's chats, never real visitors'.
+  if (publicEnv.NEXT_PUBLIC_DEMO) {
+    const [c] = await db()
+      .select({ isDemo: schema.profiles.isDemo })
+      .from(C)
+      .innerJoin(schema.profiles, eq(schema.profiles.id, C.ownerId))
+      .where(eq(C.id, consultId))
+      .limit(1);
+    if (!c?.isDemo) return false;
+  }
+  const adminId = viewer.id;
   const A = schema.auditLog;
   const [row] = await db()
     .select({ id: A.id })
