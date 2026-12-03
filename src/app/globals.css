@@ -1641,9 +1641,13 @@ body::before {
 :root {
   /* The footer's height on paper; the room kept free for it on every page. */
   --doc-foot: 24mm;
-  /* A built page box is laid out as a full A4 page, so it splits the content
-     where Chrome's A4 printout does (printed smaller, see .doc-slot below). */
-  --doc-page-h: 297mm;
+  /* A built page box (WebKit) is 210mm wide and 1.25 times as tall. iOS ignores
+     @page size and margins: it lays the page out in its own printable area and
+     shrinks anything wider, so only the box's shape is ours to set. The
+     narrowest area it gives (US Letter less its margins and Safari's footer) is
+     about 1.3 times as tall as wide, so a 1.25 box fits on one sheet whatever
+     the paper, printer or iOS version; a page that fits 297mm does not. */
+  --doc-page-h: 262mm;
 }
 
 /* The built page boxes: off screen, shown instead of the sheet when WebKit prints. */
@@ -1677,8 +1681,8 @@ body::before {
   .doc-body :is(li, tr, dl, p) {
     break-inside: avoid;
   }
-  /* WebKit: exactly the paper's width (it would scale a wider layout down), and
-     only the page boxes (a child of <body>), not the page around them. */
+  /* WebKit: only the page boxes (a child of <body>), not the page around them,
+     210mm wide (iOS shrinks that to its printable width, height alike). */
   html[data-print="paged"] body {
     width: 210mm;
   }
@@ -1688,23 +1692,12 @@ body::before {
   html[data-print="paged"] .doc-pages {
     display: block;
   }
-  /* Each printed page is a slot 279mm tall (US Letter's height, which iPhones
-     often print and save PDFs on; it fits A4 too) holding the A4 page box drawn
-     at 93.9%. A transform leaves the layout alone, so nothing grows past the
-     slot and spills onto the next sheet (zoom did, in iOS). */
-  html[data-print="paged"] .doc-slot {
-    position: relative;
-    height: 279mm;
-    overflow: hidden;
-    break-after: page;
-  }
-  html[data-print="paged"] .doc-slot:last-child {
-    break-after: auto;
-  }
-  html[data-print="paged"] .doc-slot > .doc-page {
-    position: absolute;
-    inset: 0 0 auto;
-    transform: scale(0.939);
-    transform-origin: top center;
+  /* No fixed height, clipping or transform around the page boxes: each is
+     --doc-page-h tall and starts a new sheet. */
+  html[data-print="paged"],
+  html[data-print="paged"] body {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
   }
 }

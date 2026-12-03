@@ -143,14 +143,6 @@ function buildPages(sheet: HTMLElement, out: HTMLElement) {
     start += best;
   } while (start < total);
 
-  // Each page in a slot of the printed size (globals.css): the A4 page shrinks into it.
-  out.replaceChildren(
-    ...pages.map((page) => {
-      const slot = document.createElement("div");
-      slot.className = "doc-slot";
-      slot.append(page);
-      return slot;
-    }),
-  );
+  out.replaceChildren(...pages);
   host.remove();
 }
