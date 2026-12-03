@@ -148,6 +148,13 @@
       "when": 1796176656651,
       "tag": "20261202015736_profile_gender",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796299372303,
+      "tag": "20261203120252_keep_history_on_user_delete",
+      "breakpoints": true
     }
   ]
 }

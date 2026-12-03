@@ -410,7 +410,7 @@ export const patients = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     ownerId: uuid("owner_id")
       .notNull()
-      .references(() => profiles.id, { onDelete: "cascade" }),
+      .references(() => profiles.id, { onDelete: "restrict" }),
     kind: patientKind("kind").notNull().default("ANIMAL"),
     name: text("name").notNull(),
     speciesId: integer("species_id").references(() => species.id),
@@ -587,7 +587,7 @@ export const consults = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     ownerId: uuid("owner_id")
       .notNull()
-      .references(() => profiles.id, { onDelete: "cascade" }),
+      .references(() => profiles.id, { onDelete: "restrict" }),
     providerId: uuid("provider_id")
       .notNull()
       .references(() => providers.id),
@@ -770,7 +770,7 @@ export const reviews = pgTable(
     appointmentId: uuid("appointment_id"),
     ownerId: uuid("owner_id")
       .notNull()
-      .references(() => profiles.id, { onDelete: "cascade" }),
+      .references(() => profiles.id, { onDelete: "restrict" }),
     providerId: uuid("provider_id")
       .notNull()
       .references(() => providers.id, { onDelete: "cascade" }),
@@ -796,7 +796,7 @@ export const appointments = pgTable(
       .references(() => providers.id),
     ownerId: uuid("owner_id")
       .notNull()
-      .references(() => profiles.id, { onDelete: "cascade" }),
+      .references(() => profiles.id, { onDelete: "restrict" }),
     patientId: uuid("patient_id").references(() => patients.id, { onDelete: "set null" }),
     startsAt: tstz("starts_at").notNull(),
     endsAt: tstz("ends_at").notNull(),
@@ -1091,7 +1091,7 @@ export const quickRequests = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     ownerId: uuid("owner_id")
       .notNull()
-      .references(() => profiles.id, { onDelete: "cascade" }),
+      .references(() => profiles.id, { onDelete: "restrict" }),
     patientId: uuid("patient_id").references(() => patients.id, { onDelete: "set null" }),
     speciesId: integer("species_id").references(() => species.id),
     summary: text("summary").notNull(),

@@ -15,6 +15,13 @@ export async function removeUnconfirmedAccounts(): Promise<{ removed: number }> 
       and u.last_sign_in_at is null
       and u.created_at < now() - interval '7 days'
       and not exists (select 1 from public.profiles p where p.id = u.id and p.onboarded)
+      -- A person's pets, chats and bookings are never deleted with them (the foreign keys
+      -- refuse), so skip anyone who somehow has one rather than fail the whole clean-up.
+      and not exists (select 1 from public.patients x where x.owner_id = u.id)
+      and not exists (select 1 from public.consults x where x.owner_id = u.id)
+      and not exists (select 1 from public.appointments x where x.owner_id = u.id)
+      and not exists (select 1 from public.quick_requests x where x.owner_id = u.id)
+      and not exists (select 1 from public.reviews x where x.owner_id = u.id)
     returning u.id
   `);
   return { removed: rows.length };

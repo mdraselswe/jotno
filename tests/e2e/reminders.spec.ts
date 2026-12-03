@@ -18,6 +18,8 @@ const MESSENGER_UA =
 async function cleanUp(project: string) {
   const db = sql();
   try {
+    // Pets (and their health records) are never deleted with their owner: remove them first.
+    await db`delete from public.patients where owner_id in (select id from auth.users where email = ${email(project)})`;
     await db`delete from auth.users where email = ${email(project)}`;
   } finally {
     await db.end();
